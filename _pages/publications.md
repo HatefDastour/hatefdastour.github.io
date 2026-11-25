@@ -7,6 +7,8 @@ author_profile: true
 
 ## Peer-reviewed Journal Publications
 
+1. Aryal, S., **Dastour, H.**, Farjad, B., Achari, G., Gupta, A., and Hassan, Q.K., 2026. [Remote Sensing and Machine Learning for Multi-Depth Soil Moisture Modeling in Agricultural Alberta](https://doi.org/10.3390/rs18234036){:target="_blank"}. *Remote Sensing*, 18(23), p.4036.
+
 1. **Dastour, H.**, 2026. [The Winter Fire Paradox: Rapid Phenological Recovery Masks Invasive Dominance in Southern California Chaparral](https://doi.org/10.1109/IGARSS60577.2026.11730390){:target="_blank"}. In *IGARSS 2026 - 2026 IEEE International Geoscience and Remote Sensing Symposium*, pp. 1842–1845.
 
 1. Alfaro, N. and **Dastour, H.**, 2026. [Multi-Sensor Snow Cover Monitoring in the Peruvian Cordillera Blanca](https://doi.org/10.1109/IGARSS60577.2026.11730401){:target="_blank"}. In *IGARSS 2026 - 2026 IEEE International Geoscience and Remote Sensing Symposium*, pp. 2716–2720.
