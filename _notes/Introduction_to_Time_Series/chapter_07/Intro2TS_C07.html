@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7. Advanced Methods for Time Series &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/Intro2TS_C07';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.1.1. Advanced Forecasting: Problem Setup and Model Choice" href="Intro2TS_C07S01.html" />
+    <link rel="prev" title="6.7. Evaluating and Calibrating Predictive Uncertainty" href="../chapter_06/Intro2TS_C06S07.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">7. Advanced Methods for Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Advanced Methods for Time Series</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-and-evaluating-an-advanced-method">7.1. Choosing and evaluating an advanced method</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="advanced-methods-for-time-series">
+<h1><span class="section-number">7. </span>Advanced Methods for Time Series<a class="headerlink" href="#advanced-methods-for-time-series" title="Link to this heading">#</a></h1>
+<p>This chapter broadens the forecasting toolkit beyond the methods introduced earlier. It connects neural architectures designed for direct multi-step forecasting, pretrained time-series foundation models, feature-based classification, and Prophet’s interpretable trend-and-seasonality framework.</p>
+<p>The methods answer different questions:</p>
+<ol class="arabic simple">
+<li><p><strong>N-BEATS and N-HiTS:</strong> How can neural networks produce accurate multi-horizon forecasts from a univariate history?</p></li>
+<li><p><strong>Foundation models:</strong> Can a model pretrained on many series forecast a new series without task-specific training?</p></li>
+<li><p><strong>Time-series classification:</strong> How can shape, frequency, and other signal characteristics be transformed into features for classification?</p></li>
+<li><p><strong>Prophet:</strong> How can trend, recurring seasons, holidays, and known events be combined in an interpretable model?</p></li>
+<li><p><strong>Model comparison:</strong> How should methods be evaluated across datasets with different frequencies, patterns, and operational constraints?</p></li>
+</ol>
+<div class="tip admonition">
+<p class="admonition-title">Chapter learning objectives</p>
+<ul class="simple">
+<li><p>Explain the backcast/forecast structure of N-BEATS and the multi-scale design of N-HiTS.</p></li>
+<li><p>Describe zero-shot forecasting and the limits of pretrained time-series foundation models.</p></li>
+<li><p>Build a leakage-safe feature-extraction and classification workflow for time series.</p></li>
+<li><p>Express Prophet’s trend, seasonal, event, and regressor components.</p></li>
+<li><p>Model changepoints, changing seasonal patterns, transformations, and known regressors.</p></li>
+<li><p>Compare methods with realistic temporal or group-aware validation and suitable metrics.</p></li>
+</ul>
+</div>
+<p>The methods in this chapter are not interchangeable. Forecasting predicts future values; classification assigns labels to complete or partial sequences. The correct method begins with a clearly stated target and evaluation design.</p>
+<p>The <a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html"><span class="std std-doc">running case study</span></a> provides a common forecasting benchmark for considering these advanced methods. Classification instead requires labeled examples and an appropriate group-aware or temporal split.</p>
+<p>Each section includes a worked calculation, a code demonstration, and practice exercises. The code examples use illustrative synthetic data; some require additional model-specific libraries.</p>
+<p>The saved example outputs were generated with Python 3.11.17, NumPy 1.26.4, pandas 2.3.3, PyTorch 2.2.2, NeuralForecast 3.0.2, tsfresh 0.22.0, Prophet 1.6.0, and Chronos 1.5.3 with Transformers 4.48.3. The Chronos example specifies the model revision used. Results and runtime may differ with other versions or hardware; model weights are needed only to rerun that example, not to read the book.</p>
+<section id="choosing-and-evaluating-an-advanced-method">
+<h2><span class="section-number">7.1. </span>Choosing and evaluating an advanced method<a class="headerlink" href="#choosing-and-evaluating-an-advanced-method" title="Link to this heading">#</a></h2>
+<p>Begin with a simple baseline matched to the task, such as seasonal naive for a seasonal forecast or a majority-class classifier for a labeled classification problem. Then ask whether additional accuracy or useful functionality justifies the advanced method’s requirements.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="table-c07-method-considerations">
+<caption><span class="caption-number">Table 7.1 </span><span class="caption-text">Choosing an advanced time series method</span><a class="headerlink" href="#table-c07-method-considerations" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Consideration</p></th>
+<th class="head"><p>Questions to ask</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Data and availability</p></td>
+<td><p>Are there enough relevant histories or labeled examples? Are future regressors known when the prediction is issued?</p></td>
+</tr>
+<tr class="row-odd"><td><p>Model provenance</p></td>
+<td><p>Which model version, training data description, cutoff date, and license are available? Could pretraining have included the evaluation series or its future observations? If provenance is unclear, report possible overlap rather than assuming independence.</p></td>
+</tr>
+<tr class="row-even"><td><p>Cost and deployment</p></td>
+<td><p>What are the training and inference time, memory, hardware, dependencies, and model download requirements? Can the intended environment meet latency, privacy, and update needs?</p></td>
+</tr>
+<tr class="row-odd"><td><p>Benefit</p></td>
+<td><p>Does the method improve on the same baseline, origins, horizons, and metrics on validation data? Is the improvement material for the intended decision?</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For example, compare a zero-shot foundation forecast and seasonal naive over the same rolling origins and horizon, using only histories available at each origin. Record the model revision and any known pretraining overlap; reserve a later period or independent series for final evaluation. This design still cannot rule out unknown pretraining contamination.</p>
+<p>Classification answers a different question. When multiple sequences come from the same person, device, or other source, keep related sequences within the same split to prevent group leakage. If deployment predicts future groups or events, also respect the relevant temporal ordering. Fit feature extraction and preprocessing on training data only, and use measures suited to the class balance and costs, such as per-class precision and recall, macro-averaged F1, and a confusion matrix. Forecast MAE is not a classification metric.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../chapter_06/Intro2TS_C06S07.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">6.7. </span>Evaluating and Calibrating Predictive Uncertainty</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="Intro2TS_C07S01.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.1.1. </span>Advanced Forecasting: Problem Setup and Model Choice</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-and-evaluating-an-advanced-method">7.1. Choosing and evaluating an advanced method</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

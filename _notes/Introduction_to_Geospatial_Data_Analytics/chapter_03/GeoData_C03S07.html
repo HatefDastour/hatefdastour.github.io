@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
   
@@ -364,9 +364,10 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatialite-a-spatial-database-in-a-single-file">3.7.10. SpatiaLite: A Spatial Database in a Single File</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-postgis-and-spatialite">3.7.11. Choosing Between PostGIS and SpatiaLite</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.7.12. Key Terms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.7.13. Review Questions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.7.14. Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-many-sites-would-a-name-filter-remove">3.7.12. How Many Sites Would a Name Filter Remove?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.7.13. Key Terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.7.14. Review Questions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.7.15. Summary</a></li>
 </ul>
             </nav>
         </div>
@@ -1537,8 +1538,60 @@ SpatiaLite metadata and system tables (22):
 <p>Using the <code class="docutils literal notranslate"><span class="pre">world.gpkg</span></code> database from this section, write a spatial SQL query that lists the five countries containing the most populated places, and another that returns each country’s area in square kilometers after reprojecting to EPSG:6933. Then draw a bounding-box window of your own choosing over the 300,000-point table, and report how much faster the indexed read is than reading everything. Finally, write two sentences on whether you would use PostGIS or SpatiaLite for a dataset that five analysts edit daily, and why.</p>
 </div>
 </section>
+<section id="how-many-sites-would-a-name-filter-remove">
+<h2><span class="section-number">3.7.12. </span>How Many Sites Would a Name Filter Remove?<a class="headerlink" href="#how-many-sites-would-a-name-filter-remove" title="Link to this heading">#</a></h2>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">COUNT(*)</span></code> with <code class="docutils literal notranslate"><span class="pre">COUNT(site_name)</span></code>. The first counts every row. The second skips SQL nulls, but still counts empty strings. This question needs only attributes, so we can use an in-memory SQLite table without a spatial extension.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"chapter_03"</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">parks</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="s2">"Parks_Sites_20261019.geojson"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">db</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">":memory:"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">parks</span><span class="p">[[</span><span class="s2">"planning_category"</span><span class="p">,</span> <span class="s2">"site_name"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_sql</span><span class="p">(</span><span class="s2">"sites"</span><span class="p">,</span> <span class="n">db</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">        SELECT planning_category, COUNT(*) AS total,</span>
+<span class="s2">               COUNT(site_name) AS named,</span>
+<span class="s2">               COUNT(*) - COUNT(site_name) AS unnamed</span>
+<span class="s2">        FROM sites</span>
+<span class="s2">        GROUP BY planning_category</span>
+<span class="s2">        ORDER BY unnamed DESC, planning_category</span>
+<span class="s2">    """</span><span class="p">,</span> <span class="n">db</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Total missing names:"</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"unnamed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>    planning_category  total  named  unnamed
+SUBNEIGHBOURHOOD PARK   1918    166     1752
+   NEIGHBOURHOOD PARK    360    128      232
+       COMMUNITY PARK    320    159      161
+          LINEAR PARK    163      9      154
+             NON-PARK     63      7       56
+        DISTRICT PARK    106     62       44
+        REGIONAL PARK     84     83        1
+        ATHLETIC PARK      6      6        0
+          PARKS DEPOT     16     16        0
+Total missing names: 2400
+</pre></div>
+</div>
+</div>
+</div>
+<p>The query exposes two separate choices. Should an unnamed site count? Should a record categorized as <code class="docutils literal notranslate"><span class="pre">NON-PARK</span></code> or <code class="docutils literal notranslate"><span class="pre">PARKS</span> <span class="pre">DEPOT</span></code> count? One question concerns missing attributes and the other concerns the definition of a destination. <a class="reference internal" href="GeoData_C03S08.html"><span class="doc std std-doc">Section 3.8</span></a> tests them separately.</p>
+</section>
 <section id="key-terms">
-<h2><span class="section-number">3.7.12. </span>Key Terms<a class="headerlink" href="#key-terms" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.7.13. </span>Key Terms<a class="headerlink" href="#key-terms" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table" id="spatial-db-key-terms">
 <caption><span class="caption-number">Table 3.44 </span><span class="caption-text">Key Terms for Spatial Databases</span><a class="headerlink" href="#spatial-db-key-terms" title="Link to this table">#</a></caption>
 <thead>
@@ -1582,7 +1635,7 @@ SpatiaLite metadata and system tables (22):
 </div>
 </section>
 <section id="review-questions">
-<h2><span class="section-number">3.7.13. </span>Review Questions<a class="headerlink" href="#review-questions" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.7.14. </span>Review Questions<a class="headerlink" href="#review-questions" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Give three reasons why a file-based workflow fails for a 20 GB layer edited by five analysts.</p></li>
 <li><p>What two promises does <code class="docutils literal notranslate"><span class="pre">GEOMETRY(MultiPolygon,</span> <span class="pre">4326)</span></code> make about a column?</p></li>
@@ -1593,7 +1646,7 @@ SpatiaLite metadata and system tables (22):
 </ol>
 </section>
 <section id="summary">
-<h2><span class="section-number">3.7.14. </span>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.7.15. </span>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
 <p>Spatial databases extend the relational model so that geometry is a first-class data type. They move computation to the data, keep shared datasets consistent and safe, and scale far beyond what a file loaded into memory can handle. <strong>PostGIS</strong> adds spatial types, a large function library, and GiST indexes to PostgreSQL for multi-user, production-grade work. <strong>SpatiaLite</strong> offers the same spatial SQL in a portable single file. Three ideas carry most of the practical weight: store data in a CRS appropriate for the measurements you need, write queries that can use the spatial index, and make geometry types consistent <em>before</em> loading. Python and GeoPandas then serve as the analysis and visualization layer on top.</p>
 <p>The final section of the chapter turns from infrastructure to workflow: it walks through a complete geospatial ETL pipeline from raw download to an analysis-ready, database-loaded layer, together with the licensing and governance questions that come with data you did not create.</p>
 </section>
@@ -1709,9 +1762,10 @@ SpatiaLite metadata and system tables (22):
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatialite-a-spatial-database-in-a-single-file">3.7.10. SpatiaLite: A Spatial Database in a Single File</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-postgis-and-spatialite">3.7.11. Choosing Between PostGIS and SpatiaLite</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.7.12. Key Terms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.7.13. Review Questions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.7.14. Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-many-sites-would-a-name-filter-remove">3.7.12. How Many Sites Would a Name Filter Remove?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.7.13. Key Terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.7.14. Review Questions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.7.15. Summary</a></li>
 </ul>
   </nav></div>
 

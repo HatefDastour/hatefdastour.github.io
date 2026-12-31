@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.1.8. Comparing Advanced Methods in Practice &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/Intro2TS_C07S08';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="8. References" href="../References.html" />
+    <link rel="prev" title="7.1.7. Prophet: Changepoints, Regressors, and Validation" href="Intro2TS_C07S07.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Comparing Advanced Methods in Practice</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-contrasting-datasets">7.1.8.1. 1. Three contrasting datasets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-fair-experimental-protocol">7.1.8.2. 2. A fair experimental protocol</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-metrics-with-care">7.1.8.3. 3. Choose metrics with care</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method-by-data-reasoning">7.1.8.4. 4. Method-by-data reasoning</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#temperature">7.1.8.4.1. Temperature</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#financial-data">7.1.8.4.2. Financial data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-demand">7.1.8.4.3. Energy demand</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-is-a-separate-task">7.1.8.5. 5. Classification is a separate task</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#avoid-overclaiming-from-a-single-test-window">7.1.8.6. 6. Avoid overclaiming from a single test window</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-considerations">7.1.8.7. 7. Deployment considerations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#suggested-model-selection-workflow">7.1.8.8. 8. Suggested model-selection workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-comparison-two-forecast-origins">7.1.8.9. 9. Worked comparison: two forecast origins</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.8.10. Practice exercises</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="comparing-advanced-methods-in-practice">
+<h1><span class="section-number">7.1.8. </span>Comparing Advanced Methods in Practice<a class="headerlink" href="#comparing-advanced-methods-in-practice" title="Link to this heading">#</a></h1>
+<section id="three-contrasting-datasets">
+<h2><span class="section-number">7.1.8.1. </span>1. Three contrasting datasets<a class="headerlink" href="#three-contrasting-datasets" title="Link to this heading">#</a></h2>
+<p>A useful model comparison tests methods on series with different structures. Consider:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="table-c07-comparison-datasets">
+<caption><span class="caption-number">Table 7.4 </span><span class="caption-text">Datasets for model comparison</span><a class="headerlink" href="#table-c07-comparison-datasets" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>Frequency and structure</p></th>
+<th class="head"><p>Main challenge</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Equity-market price</p></td>
+<td><p>Daily, nonstationary level and volatility changes</p></td>
+<td><p>Shocks, scale changes, weak predictable signal</p></td>
+</tr>
+<tr class="row-odd"><td><p>City temperature</p></td>
+<td><p>Monthly, strong annual seasonality</p></td>
+<td><p>Short history and long seasonal horizon</p></td>
+</tr>
+<tr class="row-even"><td><p>Energy demand</p></td>
+<td><p>Daily, trend, weekly seasonality, noise</p></td>
+<td><p>Multiple scales and forecast horizon</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The point is not to find one universal winner. A method that performs well on a stable seasonal series may struggle with financial shocks or event-driven demand.</p>
+</section>
+<section id="a-fair-experimental-protocol">
+<h2><span class="section-number">7.1.8.2. </span>2. A fair experimental protocol<a class="headerlink" href="#a-fair-experimental-protocol" title="Link to this heading">#</a></h2>
+<p>For each dataset:</p>
+<ol class="arabic simple">
+<li><p>Parse dates, sort chronologically, and verify frequency and missingness.</p></li>
+<li><p>Define the target and horizon before fitting.</p></li>
+<li><p>Split the final period off as test data; use a validation interval or rolling origins for tuning.</p></li>
+<li><p>Fit transformations and feature selection on training data only.</p></li>
+<li><p>Train candidates using only information available at each forecast origin.</p></li>
+<li><p>Evaluate every candidate on the same timestamps and forecast horizon.</p></li>
+<li><p>Record point errors, uncertainty measures when available, runtime, and assumptions.</p></li>
+</ol>
+<p>A 70/30 chronological split can be a first experiment, but it is not always statistically adequate. For short monthly series, a 30% test split may include only a few annual cycles. Rolling-origin evaluation can reveal variability across years.</p>
+</section>
+<section id="choose-metrics-with-care">
+<h2><span class="section-number">7.1.8.3. </span>3. Choose metrics with care<a class="headerlink" href="#choose-metrics-with-care" title="Link to this heading">#</a></h2>
+<p>For numerical forecasts, MAE and RMSE provide errors in the target’s units. MAPE is only appropriate when actual values are safely away from zero and percentage error is meaningful. It is not appropriate for temperatures in degrees Celsius because zero is arbitrary; use MAE and RMSE in degrees Celsius instead. For financial prices, consider whether predicting price levels or returns matches the decision.</p>
+<p>For probabilistic forecasts, report interval coverage and width or a proper probabilistic score. For time-series classification, use PR AUC, recall, precision, and class-specific errors under imbalance.</p>
+<p>Do not compare metrics computed on different target scales without careful normalization or explanation. A temperature MAE and an energy-demand MAE cannot be ranked directly if their units and scales differ.</p>
+</section>
+<section id="method-by-data-reasoning">
+<h2><span class="section-number">7.1.8.4. </span>4. Method-by-data reasoning<a class="headerlink" href="#method-by-data-reasoning" title="Link to this heading">#</a></h2>
+<section id="temperature">
+<h3><span class="section-number">7.1.8.4.1. </span>Temperature<a class="headerlink" href="#temperature" title="Link to this heading">#</a></h3>
+<p>A strong annual pattern suggests seasonal-naive and seasonal models as essential baselines. N-BEATS interpretable bases may represent trend and seasonality; N-HiTS may help when the horizon and temporal scales are longer; a foundation model offers a zero-shot comparison. Evaluate the last years and examine seasonal phase.</p>
+</section>
+<section id="financial-data">
+<h3><span class="section-number">7.1.8.4.2. </span>Financial data<a class="headerlink" href="#financial-data" title="Link to this heading">#</a></h3>
+<p>A price level can be nonstationary and subject to abrupt shocks. A log transform may stabilize proportional variability, while Prophet can encode trend and known calendars. External regressors are useful only when their future values are genuinely available. Benchmark naive or drift forecasts and inspect performance across volatile periods.</p>
+</section>
+<section id="energy-demand">
+<h3><span class="section-number">7.1.8.4.3. </span>Energy demand<a class="headerlink" href="#energy-demand" title="Link to this heading">#</a></h3>
+<p>Daily energy series may contain weekday structure, long-term trend, and short-term fluctuation. N-HiTS can model multiple scales; Prophet can represent trend, weekly seasonality, and known events. Compare horizon-specific errors, especially peak demand periods, and consider whether future weather or holiday covariates can be supplied.</p>
+</section>
+</section>
+<section id="classification-is-a-separate-task">
+<h2><span class="section-number">7.1.8.5. </span>5. Classification is a separate task<a class="headerlink" href="#classification-is-a-separate-task" title="Link to this heading">#</a></h2>
+<p>The feature-based vibration example is not a forecasting benchmark. It predicts whether a signal segment belongs to a class. Evaluate that task with stratified or group-aware classification folds, a confusion matrix, precision/recall, and a threshold chosen for the consequences of missed faults and false alarms.</p>
+<p>When a dataset contains multiple segments per machine, split by machine. Otherwise, train and test may share highly similar signals from the same source, inflating performance.</p>
+</section>
+<section id="avoid-overclaiming-from-a-single-test-window">
+<h2><span class="section-number">7.1.8.6. </span>6. Avoid overclaiming from a single test window<a class="headerlink" href="#avoid-overclaiming-from-a-single-test-window" title="Link to this heading">#</a></h2>
+<p>Test errors are estimates from a finite set of outcomes. A small advantage can be noise, especially for short monthly series or rare events. Repeated origins, confidence intervals for metrics, and stability across seeds help distinguish robust gains from lucky splits.</p>
+<p>Results should state:</p>
+<ul class="simple">
+<li><p>date range and frequency;</p></li>
+<li><p>forecast horizon and evaluation cutoffs;</p></li>
+<li><p>baseline methods;</p></li>
+<li><p>preprocessing and covariate availability;</p></li>
+<li><p>metric definitions;</p></li>
+<li><p>model and software configuration;</p></li>
+<li><p>limitations, including shifts or short history.</p></li>
+</ul>
+<p>Do not report example metrics as universal facts. Re-run experiments for the specific data and environment.</p>
+</section>
+<section id="deployment-considerations">
+<h2><span class="section-number">7.1.8.7. </span>7. Deployment considerations<a class="headerlink" href="#deployment-considerations" title="Link to this heading">#</a></h2>
+<p>Forecast accuracy is only one deployment criterion:</p>
+<ul class="simple">
+<li><p>Does the method meet latency and hardware requirements?</p></li>
+<li><p>Can it be retrained on schedule?</p></li>
+<li><p>Are future regressors actually available?</p></li>
+<li><p>Can users understand the forecast or uncertainty?</p></li>
+<li><p>Does it degrade gracefully under missing data or distribution shift?</p></li>
+<li><p>Is the decision based on a point, quantile, interval, or class threshold?</p></li>
+</ul>
+<p>A smaller, interpretable model may be preferable to a large foundation model if performance is similar and cost or reliability matters more.</p>
+</section>
+<section id="suggested-model-selection-workflow">
+<h2><span class="section-number">7.1.8.8. </span>8. Suggested model-selection workflow<a class="headerlink" href="#suggested-model-selection-workflow" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Define task and information set
+             ↓
+Build naive and domain-specific baselines
+             ↓
+Choose candidate methods from data structure
+             ↓
+Tune using temporal/group-aware validation
+             ↓
+Compare forecasts, errors, diagnostics, and cost
+             ↓
+Freeze decisions and evaluate the final test set
+             ↓
+Monitor performance after deployment
+</pre></div>
+</div>
+<div class="important admonition">
+<p class="admonition-title">Final perspective</p>
+<p>Advanced forecasting methods expand the available representations; they do not remove the need for careful experimental design. A credible model is one that beats an appropriate baseline on the intended task, uses only information available at forecast time, and remains useful under realistic validation.</p>
+</div>
+</section>
+<section id="worked-comparison-two-forecast-origins">
+<h2><span class="section-number">7.1.8.9. </span>9. Worked comparison: two forecast origins<a class="headerlink" href="#worked-comparison-two-forecast-origins" title="Link to this heading">#</a></h2>
+<p>Consider the series <span class="math notranslate nohighlight">\([10,20,30,40,11,21,31,41,12,22,32,42,\ldots]\)</span> with a four-period season. At the origin immediately after 41, seasonal naive forecasts <span class="math notranslate nohighlight">\([11,21,31,41]\)</span>; the next actual values are <span class="math notranslate nohighlight">\([12,22,32,42]\)</span>. Its MAE is 1. Last-value naive forecasts <span class="math notranslate nohighlight">\([41,41,41,41]\)</span>, with MAE <span class="math notranslate nohighlight">\((29+19+9+1)/4=14.5\)</span>.</p>
+<p>The following expanding-window backtest repeats the comparison at two origins. It is an illustration of validation, not a final test or evidence of a universal ranking. No model is fitted on future observations.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">41</span><span class="p">,</span>
+                   <span class="mi">12</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">43</span><span class="p">])</span>
+<span class="n">horizon</span> <span class="o">=</span> <span class="n">period</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">origin</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">]:</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="n">values</span><span class="p">[:</span><span class="n">origin</span><span class="p">]</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">origin</span><span class="p">:</span><span class="n">origin</span> <span class="o">+</span> <span class="n">horizon</span><span class="p">]</span>
+    <span class="n">forecasts</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"last_value"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">horizon</span><span class="p">),</span>
+        <span class="s2">"seasonal_naive"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="n">period</span><span class="p">:],</span> <span class="n">horizon</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">prediction</span> <span class="ow">in</span> <span class="n">forecasts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">lead</span><span class="p">,</span> <span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">predicted</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">prediction</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">origin</span><span class="p">,</span> <span class="n">lead</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="n">observed</span> <span class="o">-</span> <span class="n">predicted</span><span class="p">)))</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"origin"</span><span class="p">,</span> <span class="s2">"lead"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"absolute_error"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MAE by model:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">errors</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)[</span><span class="s2">"absolute_error"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">MAE by model and lead:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">errors</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"lead"</span><span class="p">])[</span><span class="s2">"absolute_error"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>MAE by model:
+model
+last_value        14.5
+seasonal_naive     1.0
+Name: absolute_error, dtype: float64
+
+MAE by model and lead:
+model           lead
+last_value      1       29.0
+                2       19.0
+                3        9.0
+                4        1.0
+seasonal_naive  1        1.0
+                2        1.0
+                3        1.0
+                4        1.0
+Name: absolute_error, dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>Across these two origins, the seasonal-naive MAE is 1.0 and the last-value MAE is 14.5. The lead-time breakdown shows why the latter average is large: its error decreases from 29 at lead 1 to 1 at lead 4. These numbers reflect the deliberately simple repeated pattern, not a universal model ranking.</p>
+</section>
+<section id="practice-exercises">
+<h2><span class="section-number">7.1.8.10. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Recalculate both MAEs at the second origin. Why is using the previous actual season valid there?</p></li>
+<li><p>Extend the example to an eight-step horizon without accessing future actuals when generating forecasts.</p></li>
+<li><p>Explain why a vibration classifier should not be ranked against these forecasting methods using MAE.</p></li>
+</ol>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C07S07.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.1.7. </span>Prophet: Changepoints, Regressors, and Validation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../References.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">8. </span>References</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-contrasting-datasets">7.1.8.1. 1. Three contrasting datasets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-fair-experimental-protocol">7.1.8.2. 2. A fair experimental protocol</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-metrics-with-care">7.1.8.3. 3. Choose metrics with care</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method-by-data-reasoning">7.1.8.4. 4. Method-by-data reasoning</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#temperature">7.1.8.4.1. Temperature</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#financial-data">7.1.8.4.2. Financial data</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-demand">7.1.8.4.3. Energy demand</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-is-a-separate-task">7.1.8.5. 5. Classification is a separate task</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#avoid-overclaiming-from-a-single-test-window">7.1.8.6. 6. Avoid overclaiming from a single test window</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment-considerations">7.1.8.7. 7. Deployment considerations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#suggested-model-selection-workflow">7.1.8.8. 8. Suggested model-selection workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-comparison-two-forecast-origins">7.1.8.9. 9. Worked comparison: two forecast origins</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.8.10. Practice exercises</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

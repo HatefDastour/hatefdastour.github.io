@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
   
@@ -716,6 +716,8 @@ table. On the Columbia graph the comparison and the cost function are:</p>
     <span class="n">weight</span><span class="o">=</span><span class="s2">"travel_time"</span><span class="p">,</span>
 <span class="p">)</span>
 
+<span class="k">if</span> <span class="n">distance_route</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">time_route</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Check direction and connectivity between the snapped nodes."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"distance route nodes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">distance_route</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"time route nodes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">time_route</span><span class="p">))</span>
 </pre></div>
@@ -751,7 +753,7 @@ time route nodes: 13
 </details>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>distance (m): 1134.1625754239046
-time (s): 98.9447276988518
+time (s): 99.16586129491198
 </pre></div>
 </div>
 </div>
@@ -770,8 +772,8 @@ time (s): 98.9447276988518
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>distance route (length m, time s): (np.float64(1134.1625754239046), 107.34951487773185)
-time route     (length m, time s): (np.float64(1135.4146831285439), 98.9447276988518)
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>distance route (length m, time s): (np.float64(1134.1625754239046), 107.60154572061475)
+time route     (length m, time s): (np.float64(1135.4146831285439), 99.16586129491198)
 </pre></div>
 </div>
 </div>
@@ -856,8 +858,7 @@ time route: 1,600 m / 1,000 m straight line = detour factor 1.60
 </div>
 <p>The distance route has a factor of 1.00 because the street runs straight, and the time route
 has 1.60. A high factor is not an error by itself, but it is a prompt to ask whether the
-network, the cost, or the snapped points explain it. On Columbia the factor is computed from
-the original coordinates:</p>
+network, the cost, or the snapped points explain it. For Columbia, use the snapped graph nodes at both ends of the street route and the direct line.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -865,25 +866,24 @@ the original coordinates:</p>
 <p class="expanded admonition-title">Hide code cell source</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">straight_line_m</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">great_circle</span><span class="p">(</span>
-    <span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">destination</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">destination</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-<span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">G_routing</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">origin_node</span><span class="p">],</span> <span class="n">G_routing</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">destination_node</span><span class="p">]</span>
+<span class="n">straight_line_m</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">great_circle</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span>
 <span class="n">network_m</span> <span class="o">=</span> <span class="n">route_cost</span><span class="p">(</span><span class="n">G_routing</span><span class="p">,</span> <span class="n">distance_route</span><span class="p">,</span> <span class="s2">"length"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">straight_line_m</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The snapped endpoints coincide. Choose a distinct pair."</span><span class="p">)</span>
 <span class="n">detour_factor</span> <span class="o">=</span> <span class="n">network_m</span> <span class="o">/</span> <span class="n">straight_line_m</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"detour factor:"</span><span class="p">,</span> <span class="n">detour_factor</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Network: </span><span class="si">{</span><span class="n">network_m</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m, direct: </span><span class="si">{</span><span class="n">straight_line_m</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m, ratio: </span><span class="si">{</span><span class="n">detour_factor</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>detour factor: 1.4312913941734
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Network: 1134.2 m, direct: 809.7 m, ratio: 1.401
 </pre></div>
 </div>
 </div>
 </div>
-<p>A factor of 1.43 means about 1,134 m of street for a straight line of 792 m. As the text
-above advises, the reference should join the snapped nodes, whereas this one joins the
-original coordinates, so any snap error is included in the factor.</p>
+<p>The street route covers 1,134.2 m between nodes about 809.7 m apart. The detour factor is <strong>1.40</strong>, so the route is about 40% longer than the direct line. The original input coordinates are only about 792 m apart. Using those coordinates in the denominator would mix two different trips. Report the distances from the original locations to their snapped nodes separately.</p>
 <p>For multiple destinations, create a distance matrix and then apply a route-ordering
 method. A nearest-neighbor order is fast but is not guaranteed to be optimal <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id251" title="Daniel J. Rosenkrantz, Richard E. Stearns, and Philip M. Lewis, Ii. An Analysis of Several Heuristics for the Traveling Salesman Problem. SIAM Journal on Computing, 6(3):563–581, September 1977. URL: https://epubs.siam.org/doi/10.1137/0206041 (visited on 2026-10-26), doi:10.1137/0206041.">Rosenkrantz <em>et al.</em>, 1977</a>]</span>; larger
 problems need a documented optimization method. The toy below places a depot and four stops
@@ -1071,7 +1071,7 @@ u v key
 </details>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>distance route: passed all checks, length = 1,134.2
-time route: passed all checks, travel_time = 98.9
+time route: passed all checks, travel_time = 99.2
 </pre></div>
 </div>
 </div>

@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.1.6. Prophet: Trend, Seasonality, and Events &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/Intro2TS_C07S06';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.1.7. Prophet: Changepoints, Regressors, and Validation" href="Intro2TS_C07S07.html" />
+    <link rel="prev" title="7.1.5. Feature-Based Time-Series Classification" href="Intro2TS_C07S05.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Prophet: Trend, Seasonality, and Events</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-decomposable-forecasting-model">7.1.6.1. 1. A decomposable forecasting model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#piecewise-trend">7.1.6.2. 2. Piecewise trend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#seasonality-with-fourier-series">7.1.6.3. 3. Seasonality with Fourier series</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holidays-and-event-effects">7.1.6.4. 4. Holidays and event effects</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#additive-and-multiplicative-seasonality">7.1.6.5. 5. Additive and multiplicative seasonality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-format-and-basic-workflow">7.1.6.6. 6. Data format and basic workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#component-plots">7.1.6.7. 7. Component plots</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-retail-demand">7.1.6.8. 8. Example: retail demand</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-prophet-is-a-good-candidate">7.1.6.9. 9. When Prophet is a good candidate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-additive-components">7.1.6.10. 10. Worked calculation: additive components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.6.11. Practice exercises</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="prophet-trend-seasonality-and-events">
+<h1><span class="section-number">7.1.6. </span>Prophet: Trend, Seasonality, and Events<a class="headerlink" href="#prophet-trend-seasonality-and-events" title="Link to this heading">#</a></h1>
+<section id="a-decomposable-forecasting-model">
+<h2><span class="section-number">7.1.6.1. </span>1. A decomposable forecasting model<a class="headerlink" href="#a-decomposable-forecasting-model" title="Link to this heading">#</a></h2>
+<p>Prophet represents a time series as a combination of trend, seasonality, event effects, and noise:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-80c42d2f-2a1f-41b5-aeb5-6091fff1d9c4">
+<span class="eqno">(7.17)<a class="headerlink" href="#equation-80c42d2f-2a1f-41b5-aeb5-6091fff1d9c4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+y(t)=g(t)+s(t)+h(t)+\varepsilon_t,
+\end{equation}\]</div>
+<p>where:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(g(t)\)</span> is the long-term trend;</p></li>
+<li><p><span class="math notranslate nohighlight">\(s(t)\)</span> represents recurring periodic patterns;</p></li>
+<li><p><span class="math notranslate nohighlight">\(h(t)\)</span> represents holidays or other known events;</p></li>
+<li><p><span class="math notranslate nohighlight">\(\varepsilon_t\)</span> is unexplained variation.</p></li>
+</ul>
+<p>The decomposition gives a readable modeling structure. It does not guarantee that each component is uniquely identifiable: trend and seasonality can compete to explain the same variation, especially with short histories.</p>
+</section>
+<section id="piecewise-trend">
+<h2><span class="section-number">7.1.6.2. </span>2. Piecewise trend<a class="headerlink" href="#piecewise-trend" title="Link to this heading">#</a></h2>
+<p>For a piecewise linear trend, Prophet starts with a rate <span class="math notranslate nohighlight">\(k\)</span> and offset <span class="math notranslate nohighlight">\(m\)</span>. At candidate changepoints <span class="math notranslate nohighlight">\(s_j\)</span>, the trend rate can change by <span class="math notranslate nohighlight">\(\delta_j\)</span>. One form is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-82b362be-86de-4a55-9776-e5a5a3185bdb">
+<span class="eqno">(7.18)<a class="headerlink" href="#equation-82b362be-86de-4a55-9776-e5a5a3185bdb" title="Permalink to this equation">#</a></span>\[\begin{equation}
+g(t)=\left(k+\mathbf{a}(t)^\top\boldsymbol{\delta}\right)t
++\left(m+\mathbf{a}(t)^\top\boldsymbol{\gamma}\right),
+\end{equation}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{a}(t)\)</span> indicates which changepoints have occurred by time <span class="math notranslate nohighlight">\(t\)</span>, and <span class="math notranslate nohighlight">\(\boldsymbol{\gamma}\)</span> adjusts the intercept so the piecewise trend remains continuous.</p>
+<p>Prophet places candidate changepoints in the historical period and uses regularization to avoid unnecessary changes. A changepoint marks a possible change in trend rate, not necessarily a known external event or a causal explanation.</p>
+<p>For quantities with a meaningful saturation limit, a logistic trend can be used with a specified capacity. Saturation assumptions should be justified: selecting an arbitrary cap can distort long-range forecasts.</p>
+</section>
+<section id="seasonality-with-fourier-series">
+<h2><span class="section-number">7.1.6.3. </span>3. Seasonality with Fourier series<a class="headerlink" href="#seasonality-with-fourier-series" title="Link to this heading">#</a></h2>
+<p>Periodic patterns can be represented by a Fourier series. For period <span class="math notranslate nohighlight">\(P\)</span> and Fourier order <span class="math notranslate nohighlight">\(K\)</span>:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-f4bf32c8-2c60-46de-9fa3-87906a4822f4">
+<span class="eqno">(7.19)<a class="headerlink" href="#equation-f4bf32c8-2c60-46de-9fa3-87906a4822f4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+s(t)=\sum_{k=1}^{K}
+\left[
+a_k\cos\left(\frac{2\pi kt}{P}\right)
++b_k\sin\left(\frac{2\pi kt}{P}\right)
+\right].
+\end{equation}\]</div>
+<p>The Fourier order controls flexibility. A higher order can fit more complex seasonal shapes but may overfit noise. Prophet can model yearly and weekly seasonality when supported by data and can include custom periods when a plausible repeating cycle is known.</p>
+<p>Daily seasonality is usually inappropriate for data recorded once per day. Seasonal frequency should match the observation frequency and the scientific or business process.</p>
+</section>
+<section id="holidays-and-event-effects">
+<h2><span class="section-number">7.1.6.4. </span>4. Holidays and event effects<a class="headerlink" href="#holidays-and-event-effects" title="Link to this heading">#</a></h2>
+<p>Known holidays can affect observations near their dates. Prophet represents event effects using indicators, often with windows before and after the event. A custom holiday table specifies event names, dates, and optional windows.</p>
+<p>Events should be:</p>
+<ul class="simple">
+<li><p>defined from information genuinely known in advance;</p></li>
+<li><p>supported by enough historical occurrences to estimate effects;</p></li>
+<li><p>separated from ordinary recurring seasonality when their influence is distinct.</p></li>
+</ul>
+<p>For one-off disruptions, such as a lockdown, an event indicator can describe the temporary effect. If the disruption permanently changes the level or pattern, a temporary holiday effect alone is inadequate.</p>
+</section>
+<section id="additive-and-multiplicative-seasonality">
+<h2><span class="section-number">7.1.6.5. </span>5. Additive and multiplicative seasonality<a class="headerlink" href="#additive-and-multiplicative-seasonality" title="Link to this heading">#</a></h2>
+<p>In an additive model, seasonal amplitude is roughly constant:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-5dbdbe74-c52b-4b8f-ac9f-4aacdb1e2236">
+<span class="eqno">(7.20)<a class="headerlink" href="#equation-5dbdbe74-c52b-4b8f-ac9f-4aacdb1e2236" title="Permalink to this equation">#</a></span>\[\begin{equation}
+y(t)=g(t)+s(t)+h(t)+\varepsilon_t.
+\end{equation}\]</div>
+<p>In a multiplicative model, seasonal amplitude changes with the level:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-1f912f00-458e-47be-8e1e-615596b31622">
+<span class="eqno">(7.21)<a class="headerlink" href="#equation-1f912f00-458e-47be-8e1e-615596b31622" title="Permalink to this equation">#</a></span>\[\begin{equation}
+y(t)=g(t)\left(1+s(t)\right)\left(1+h(t)\right)+\varepsilon_t.
+\end{equation}\]</div>
+<p>For example, a 10% seasonal increase may be small at low demand and large at high demand. Log-transforming a positive series can turn multiplicative variation into approximately additive variation:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-1f8437f8-95b0-4fe2-a581-b66871f09a2d">
+<span class="eqno">(7.22)<a class="headerlink" href="#equation-1f8437f8-95b0-4fe2-a581-b66871f09a2d" title="Permalink to this equation">#</a></span>\[\begin{equation}
+z_t=\log(y_t),\qquad
+\hat y_t=\exp(\hat z_t).
+\end{equation}\]</div>
+<p>Because exponentiation is nonlinear, simply exponentiating a forecast on the log scale generally yields a median-like quantity, not necessarily an unbiased mean on the original scale. The appropriate back-transformation depends on the forecast summary and error measure.</p>
+</section>
+<section id="data-format-and-basic-workflow">
+<h2><span class="section-number">7.1.6.6. </span>6. Data format and basic workflow<a class="headerlink" href="#data-format-and-basic-workflow" title="Link to this heading">#</a></h2>
+<p>Prophet expects a dataframe with a date column <code class="docutils literal notranslate"><span class="pre">ds</span></code> and target column <code class="docutils literal notranslate"><span class="pre">y</span></code>:</p>
+<p>The following standalone example uses synthetic daily demand and requires NumPy, pandas, and Prophet. It holds out the final 90 days and reports error on the original scale.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">prophet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Prophet</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">365</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"ds"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2019-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"D"</span><span class="p">),</span>
+    <span class="s2">"y"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">0.02</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">7</span><span class="p">)</span>
+         <span class="o">+</span> <span class="mi">15</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mf">365.25</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+<span class="p">})</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="o">-</span><span class="mi">90</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">90</span><span class="p">:]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Prophet</span><span class="p">(</span><span class="n">yearly_seasonality</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">weekly_seasonality</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">daily_seasonality</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
+<span class="n">forecast</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[[</span><span class="s2">"ds"</span><span class="p">]])</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">forecast</span><span class="p">[[</span><span class="s2">"ds"</span><span class="p">,</span> <span class="s2">"yhat"</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">"ds"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Test MAE:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">comparison</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">-</span> <span class="n">comparison</span><span class="p">[</span><span class="s2">"yhat"</span><span class="p">])))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>          ds           y        yhat
+0 2021-10-02  101.442285  101.145302
+1 2021-10-03   96.716298   95.968588
+2 2021-10-04   96.586574   97.559144
+3 2021-10-05  106.700655  105.619400
+4 2021-10-06  113.802177  113.315209
+Test MAE: 1.424729472588374
+</pre></div>
+</div>
+</div>
+</div>
+<p>For this seeded synthetic series, the saved final 90-day MAE is about 1.42 in the target units. This is one holdout for one model; compare it with a suitable baseline and additional validation origins before drawing conclusions about its usefulness.</p>
+<p>The future dataframe here contains only timestamps, so it is suitable only when no additional regressors are required. Forecast <code class="docutils literal notranslate"><span class="pre">yhat</span></code> is the point estimate; lower and upper prediction bounds express model uncertainty under Prophet’s assumptions.</p>
+</section>
+<section id="component-plots">
+<h2><span class="section-number">7.1.6.7. </span>7. Component plots<a class="headerlink" href="#component-plots" title="Link to this heading">#</a></h2>
+<p>Component plots show the fitted trend, seasonal contributions, and event effects. They are useful for asking:</p>
+<ul class="simple">
+<li><p>Is the fitted trend plausible beyond the training period?</p></li>
+<li><p>Does weekly or yearly seasonality match domain expectations?</p></li>
+<li><p>Are event effects supported by repeated examples?</p></li>
+<li><p>Is the model using an implausibly flexible seasonal pattern to fit noise?</p></li>
+</ul>
+<a class="reference internal image-reference" href="../_images/prophet_components.png"><img alt="Trend and seasonal components of a Prophet forecast" class="align-center" src="../_images/prophet_components.png" style="width: 90%;" />
+</a>
+<p>Component plots explain how the model is assembled. They do not show that the components are causal or uniquely determined by the data.</p>
+</section>
+<section id="example-retail-demand">
+<h2><span class="section-number">7.1.6.8. </span>8. Example: retail demand<a class="headerlink" href="#example-retail-demand" title="Link to this heading">#</a></h2>
+<p>Daily retail sales may contain a rising trend, weekly shopping patterns, and peaks around holidays. Prophet can represent these separately:</p>
+<ol class="arabic simple">
+<li><p>Use the trend to model long-term growth.</p></li>
+<li><p>Add weekly seasonality for day-of-week behavior.</p></li>
+<li><p>Add recurring holiday dates and any justified pre/post-event windows.</p></li>
+<li><p>Evaluate forecasts on future dates that contain complete holiday cycles.</p></li>
+</ol>
+<p>If a major promotion is planned and its date is known, it may be a future event feature. Its magnitude is not known unless supplied by a plan or estimated from past promotions. Avoid encoding realized future sales information as a predictor.</p>
+</section>
+<section id="when-prophet-is-a-good-candidate">
+<h2><span class="section-number">7.1.6.9. </span>9. When Prophet is a good candidate<a class="headerlink" href="#when-prophet-is-a-good-candidate" title="Link to this heading">#</a></h2>
+<p>Prophet is often a practical baseline when:</p>
+<ul class="simple">
+<li><p>the series has interpretable trend and seasonal components;</p></li>
+<li><p>the dates of holidays or events are known;</p></li>
+<li><p>missing observations or outliers are present;</p></li>
+<li><p>component-level explanations are useful to stakeholders.</p></li>
+</ul>
+<p>It may be less suitable for extremely high-frequency signals, series with no stable trend or seasonality, settings requiring rich multivariate interactions, or future prediction dominated by unpredictable shocks.</p>
+<div class="important admonition">
+<p class="admonition-title">Key takeaways</p>
+<ul class="simple">
+<li><p>Prophet combines trend, seasonal, and event contributions.</p></li>
+<li><p>Changepoints allow trend-rate changes and are regularized to discourage excess flexibility.</p></li>
+<li><p>Fourier order controls seasonal complexity.</p></li>
+<li><p>Log transforms can help multiplicative variation but require careful inverse transformation.</p></li>
+<li><p>Component plots aid diagnosis; they do not prove causal structure.</p></li>
+</ul>
+</div>
+</section>
+<section id="worked-calculation-additive-components">
+<h2><span class="section-number">7.1.6.10. </span>10. Worked calculation: additive components<a class="headerlink" href="#worked-calculation-additive-components" title="Link to this heading">#</a></h2>
+<p>Suppose the trend contribution for a date is 100, weekly seasonality contributes 12, and an event contributes <span class="math notranslate nohighlight">\(-5\)</span>. Ignoring observation noise, the additive prediction is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-49155c19-2aee-4a2f-bde3-b6440f5332e0">
+<span class="eqno">(7.23)<a class="headerlink" href="#equation-49155c19-2aee-4a2f-bde3-b6440f5332e0" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\hat y = 100+12-5=107.
+\end{equation}\]</div>
+<p>Components sum to the forecast in this additive illustration; their values are fitted associations, not proof that the event caused the entire change.</p>
+</section>
+<section id="practice-exercises">
+<h2><span class="section-number">7.1.6.11. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Calculate the forecast if the trend is 120, seasonal effect is <span class="math notranslate nohighlight">\(-8\)</span>, and event effect is 5.</p></li>
+<li><p>Explain how additive and multiplicative seasonalities differ as the trend level grows.</p></li>
+<li><p>Compare Prophet with a weekly seasonal-naive forecast on exactly the same holdout dates.</p></li>
+</ol>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C07S05.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.1.5. </span>Feature-Based Time-Series Classification</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="Intro2TS_C07S07.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.1.7. </span>Prophet: Changepoints, Regressors, and Validation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-decomposable-forecasting-model">7.1.6.1. 1. A decomposable forecasting model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#piecewise-trend">7.1.6.2. 2. Piecewise trend</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#seasonality-with-fourier-series">7.1.6.3. 3. Seasonality with Fourier series</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holidays-and-event-effects">7.1.6.4. 4. Holidays and event effects</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#additive-and-multiplicative-seasonality">7.1.6.5. 5. Additive and multiplicative seasonality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-format-and-basic-workflow">7.1.6.6. 6. Data format and basic workflow</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#component-plots">7.1.6.7. 7. Component plots</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-retail-demand">7.1.6.8. 8. Example: retail demand</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-prophet-is-a-good-candidate">7.1.6.9. 9. When Prophet is a good candidate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-additive-components">7.1.6.10. 10. Worked calculation: additive components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.6.11. Practice exercises</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

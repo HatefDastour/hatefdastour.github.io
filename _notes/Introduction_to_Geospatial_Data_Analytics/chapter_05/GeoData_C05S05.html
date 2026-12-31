@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
   
@@ -321,7 +321,10 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">5.5.1. Learning objectives</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-reachability-is-not-a-circle">5.5.2. Network reachability is not a circle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-reachability-is-not-a-circle">5.5.2. Network reachability is not a circle</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#is-a-gate-300-m-away-within-a-500-m-walk">5.5.2.1. Is a gate 300 m away within a 500 m walk?</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reach-nodes-by-distance-or-time">5.5.3. Reach nodes by distance or time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-and-inspect-a-service-area-geometry">5.5.4. Build and inspect a service-area geometry</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#assign-facilities-and-populations">5.5.5. Assign facilities and populations</a></li>
@@ -472,11 +475,67 @@ reachable but outside the circle:     0
 </div>
 </div>
 </div>
-<p>The circle contains 39 nodes, but only 18 can be reached, and every reachable node is inside
-the circle. A network can only shrink a Euclidean area, never enlarge it, because a street
-route is never shorter than the straight line. The 21 missing nodes are the ones that lie
-across the lake or beyond the detour around it. The circle would count those people as
-served.</p>
+<section id="is-a-gate-300-m-away-within-a-500-m-walk">
+<h3><span class="section-number">5.5.2.1. </span>Is a gate 300 m away within a 500 m walk?<a class="headerlink" href="#is-a-gate-300-m-away-within-a-500-m-walk" title="Link to this heading">#</a></h3>
+<p>Use the same origin and destination for both measurements. The synthetic gate is on the far shore of the lake. Before running the code, count the 100 m blocks in the shortest walk. Compare your route with <a class="reference internal" href="#geo-c05-lake-route"><span class="std std-numref">Fig. 5.4</span></a>.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rectangle</span>
+
+<span class="c1"># The node at (700, 400) is directly across the synthetic lake.</span>
+<span class="n">gate</span> <span class="o">=</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">9</span> <span class="o">+</span> <span class="mi">4</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">shortest_path</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility</span><span class="p">,</span> <span class="n">gate</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"length"</span><span class="p">)</span>
+<span class="n">xy</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"y"</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">walking</span><span class="o">.</span><span class="n">nodes</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">)}</span>
+<span class="n">direct</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">dist</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">facility</span><span class="p">],</span> <span class="n">xy</span><span class="p">[</span><span class="n">gate</span><span class="p">])</span>
+<span class="n">via_streets</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">shortest_path_length</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility</span><span class="p">,</span> <span class="n">gate</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"length"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Direct: </span><span class="si">{</span><span class="n">direct</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m | Walking route: </span><span class="si">{</span><span class="n">via_streets</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Walking time: </span><span class="si">{</span><span class="n">via_streets</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">WALK_SPEED_KPH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> minutes"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">direct</span> <span class="o">&lt;=</span> <span class="mi">500</span> <span class="o">&lt;</span> <span class="n">via_streets</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">5.6</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">Rectangle</span><span class="p">((</span><span class="mi">450</span><span class="p">,</span> <span class="mi">250</span><span class="p">),</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#c5e6f3"</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">walking</span><span class="o">.</span><span class="n">to_undirected</span><span class="p">()</span><span class="o">.</span><span class="n">edges</span><span class="p">():</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="nb">zip</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">u</span><span class="p">],</span> <span class="n">xy</span><span class="p">[</span><span class="n">v</span><span class="p">]),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#cbd2d7"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">path</span><span class="p">)),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#115e59"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Walking route (</span><span class="si">{</span><span class="n">via_streets</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="nb">zip</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">facility</span><span class="p">],</span> <span class="n">xy</span><span class="p">[</span><span class="n">gate</span><span class="p">]),</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#b8491e"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Straight line (</span><span class="si">{</span><span class="n">direct</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mi">550</span><span class="p">,</span> <span class="mi">340</span><span class="p">,</span> <span class="s2">"Lake"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#24577a"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">dx</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">facility</span><span class="p">,</span> <span class="s2">"Start"</span><span class="p">,</span> <span class="o">-</span><span class="mi">9</span><span class="p">),</span> <span class="p">(</span><span class="n">gate</span><span class="p">,</span> <span class="s2">"Gate"</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">*</span><span class="n">xy</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#132d48"</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">xy</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">xytext</span><span class="o">=</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">textcoords</span><span class="o">=</span><span class="s2">"offset points"</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span> <span class="k">if</span> <span class="n">dx</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"East (m)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"North (m)"</span><span class="p">,</span> <span class="n">xticks</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span>
+       <span class="n">yticks</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">200</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower center"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"chapter_05"</span><span class="p">)</span> <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"chapter_05"</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"images/walking_detour.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<figure class="align-center" id="geo-c05-lake-route">
+<a class="reference internal image-reference" href="../_images/walking_detour.png"><img alt="../_images/walking_detour.png" src="../_images/walking_detour.png" style="width: 600px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 5.4 </span><span class="caption-text">Two ways to measure the same trip on a synthetic grid. The dashed line crosses the lake. The solid line follows one of two equally short routes.</span><a class="headerlink" href="#geo-c05-lake-route" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The walker travels two blocks to clear the lake, three across and two back. That is <strong>700 m</strong>, or about 9.3 minutes at 4.5 km/h. The gate passes a 500 m straight-line test and fails a 500 m walking test. This illustrates the limitation of the <a class="reference internal" href="../chapter_04/GeoData_C04S05.html"><span class="doc std std-doc">Calgary park screen</span></a>. It does not estimate travel to an actual Calgary gate.</p>
+<p><strong>Try it.</strong> Suppose a pedestrian bridge connects the start directly to the gate. How many metres would it save? Would it put the gate within five minutes at the assumed speed?</p>
+<p>The circle contains 39 nodes and 18 are reachable. The other 21 require a longer route around the lake or along the grid. These are node counts. Estimating how many people can reach a facility requires additional population data.</p>
+</section>
 </section>
 <section id="reach-nodes-by-distance-or-time">
 <h2><span class="section-number">5.5.3. </span>Reach nodes by distance or time<a class="headerlink" href="#reach-nodes-by-distance-or-time" title="Link to this heading">#</a></h2>
@@ -506,9 +565,9 @@ run), sets a fixed walking speed in place of the imputed one, and finds the node
 <span class="n">nx</span><span class="o">.</span><span class="n">set_edge_attributes</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">WALK_SPEED_KPH</span><span class="p">,</span> <span class="s2">"speed_kph"</span><span class="p">)</span>
 <span class="n">G_walk</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">add_edge_travel_times</span><span class="p">(</span><span class="n">G_walk</span><span class="p">)</span>
 
-<span class="n">facility</span> <span class="o">=</span> <span class="p">(</span><span class="mf">38.9517</span><span class="p">,</span> <span class="o">-</span><span class="mf">92.3341</span><span class="p">)</span>
+<span class="n">columbia_facility</span> <span class="o">=</span> <span class="p">(</span><span class="mf">38.9517</span><span class="p">,</span> <span class="o">-</span><span class="mf">92.3341</span><span class="p">)</span>
 <span class="n">facility_node</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span>
-    <span class="n">G_walk</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Y</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">G_walk</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">columbia_facility</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Y</span><span class="o">=</span><span class="n">columbia_facility</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="p">)</span>
 <span class="n">reachable_time</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">single_source_dijkstra_path_length</span><span class="p">(</span>
     <span class="n">G_walk</span><span class="p">,</span>
@@ -580,36 +639,25 @@ are compared, and six destinations are tested against both.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">reach</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">nx</span><span class="o">.</span><span class="n">single_source_dijkstra_path_length</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">minutes</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"travel_time"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reach</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">nx</span><span class="o">.</span><span class="n">single_source_dijkstra_path_length</span><span class="p">(</span>
+        <span class="n">graph</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">minutes</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"travel_time"</span>
+    <span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">service_polygon</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">,</span> <span class="n">buffer_m</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
-    <span class="n">subgraph</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">))</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    
-    <span class="c1"># Project graph to a local CRS so buffer units are in meters</span>
-    <span class="n">subgraph_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">project_graph</span><span class="p">(</span><span class="n">subgraph</span><span class="p">)</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">reachable_edges_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph_projected</span><span class="p">)</span>
-    
-    <span class="c1"># Buffer in projected CRS</span>
-    <span class="n">buffered_projected</span> <span class="o">=</span> <span class="n">reachable_edges_projected</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">buffer_m</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
-    
-    <span class="c1"># Transform the resulting polygon back to the original graph CRS</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">original_edges</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">buffered_projected</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">reachable_edges_projected</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">original_edges</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    
+<span class="k">def</span><span class="w"> </span><span class="nf">service_polygon</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">,</span> <span class="n">buffer_m</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+    <span class="c1"># Use the toy grid only. Its coordinates are already in metres.</span>
+    <span class="n">subgraph</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">))</span>
+    <span class="n">links</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph</span><span class="p">,</span> <span class="n">nodes</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">links</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">is_projected</span> <span class="ow">and</span> <span class="n">links</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">axis_info</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">unit_name</span> <span class="o">==</span> <span class="s2">"metre"</span>
+    <span class="k">return</span> <span class="n">links</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">buffer_m</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
+
 <span class="n">minutes</span> <span class="o">=</span> <span class="mi">7</span>
+<span class="n">toy_nodes</span> <span class="o">=</span> <span class="n">reach</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
+<span class="n">toy_points</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">hull</span> <span class="o">=</span> <span class="n">toy_points</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">toy_nodes</span><span class="p">)]</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span><span class="o">.</span><span class="n">convex_hull</span>
+<span class="n">buffered</span> <span class="o">=</span> <span class="n">service_polygon</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
 
-<span class="c1"># Find the nearest node ID for the facility coordinates in G_walk</span>
-<span class="n">facility_node</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Y</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-
-<span class="c1"># Pass G_walk and the facility_node ID</span>
-<span class="n">reachable_nodes</span> <span class="o">=</span> <span class="n">reach</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">facility_node</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
-<span class="n">reachable_node_layer</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">G_walk</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">reachable_nodes</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
-
-<span class="n">hull</span> <span class="o">=</span> <span class="n">reachable_node_layer</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span><span class="o">.</span><span class="n">convex_hull</span>
-<span class="n">buffered</span> <span class="o">=</span> <span class="n">service_polygon</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">facility_node</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="si">}</span><span class="s2">-minute walk: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">reachable_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> reachable nodes"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="si">}</span><span class="s2">-minute walk: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">toy_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> reachable nodes"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"convex hull </span><span class="si">{</span><span class="n">hull</span><span class="o">.</span><span class="n">area</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e4</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ha, buffered reachable edges </span><span class="si">{</span><span class="n">buffered</span><span class="o">.</span><span class="n">area</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e4</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ha"</span><span class="p">)</span>
 
 <span class="n">destinations</span> <span class="o">=</span> <span class="p">{</span>
@@ -631,15 +679,15 @@ are compared, and six destinations are tested against both.</p>
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>7-minute walk: 887 reachable nodes
-convex hull 0.0 ha, buffered reachable edges 0.0 ha
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>7-minute walk: 45 reachable nodes
+convex hull 43.0 ha, buffered reachable edges 44.1 ha
 
 destination           in hull  in buffer
-near the facility       False      False
-north of it             False      False
+near the facility        True       True
+north of it              True       True
 south-west              False      False
-lake interior           False      False
-east shore              False      False
+lake interior            True      False
+east shore               True      False
 far north-east          False      False
 </pre></div>
 </div>
@@ -651,7 +699,7 @@ are served under both. The two areas are almost equal, 43.0 and 44.1 ha, yet the
 different places, which is why areas alone should never be compared. The buffered polygon
 is the more defensible boundary, but only because its 50 m is a recorded choice; a
 different buffer distance changes the answer.</p>
-<p>The same two steps on Columbia keep the original convex hull as a visualization envelope:</p>
+<p>Return to Columbia and the <strong>15-minute</strong> search. Keep its node IDs separate from the seven-minute grid example. The convex hull gives a visual envelope for the Columbia result.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -670,15 +718,14 @@ different buffer distance changes the answer.</p>
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>reachable nodes: 887
-reachable edges: 2758
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>reachable nodes: 2912
+reachable edges: 8854
 </pre></div>
 </div>
 </div>
 </div>
 <p>The convex hull is a visualization envelope, not the exact reachable polygon: it can
-include inaccessible gaps. For a defensible service-area boundary, polygonize the
-reachable edge geometry or use a documented network-isoline method. Keep the node and
+include inaccessible gaps. Here we buffer edges joining reachable nodes. This approximation omits partly reachable edges and may include links that cannot be traversed in full within the time budget. Keep the node and
 edge layers so the boundary can be audited. The cell below builds the buffered polygon in a
 projected CRS, where a buffer of 50 means 50 m, and returns it to the CRS of the nodes:</p>
 <div class="cell tag_hide-input docutils container">
@@ -693,7 +740,7 @@ projected CRS, where a buffer of 50 means 50 m, and returns it to the CRS of the
 <span class="n">subgraph_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">project_graph</span><span class="p">(</span><span class="n">subgraph</span><span class="p">)</span>
 <span class="n">_</span><span class="p">,</span> <span class="n">edges_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph_projected</span><span class="p">)</span>
 <span class="n">service_polygon_projected</span> <span class="o">=</span> <span class="n">edges_projected</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
-<span class="n">service_polygon</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">service_polygon_projected</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">edges_projected</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">nodes</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">columbia_polygon</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">service_polygon_projected</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">edges_projected</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">nodes</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
@@ -705,6 +752,7 @@ area of envelopes when the networks have different barriers or shapes.</p>
 </section>
 <section id="assign-facilities-and-populations">
 <h2><span class="section-number">5.5.5. </span>Assign facilities and populations<a class="headerlink" href="#assign-facilities-and-populations" title="Link to this heading">#</a></h2>
+<p>Return to the seven-minute synthetic grid. Both the district rectangles and the buffered streets use the same metre coordinates.</p>
 <p>Once a service area is represented as a spatial layer, Chapter 4 predicates and joins
 can attach destinations or population data. A point destination is either inside the polygon
 or not, but a population estimate for an area, such as a district, is harder because the
@@ -760,8 +808,8 @@ grid.</p>
 </details>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>district population  representative point  area-weighted
-West          4,000                     0              0
-East          6,000                     0              0
+West          4,000                 4,000          3,161
+East          6,000                     0          2,752
 </pre></div>
 </div>
 </div>
@@ -770,8 +818,7 @@ East          6,000                     0              0
 4,000 of 10,000 people. The area-weighted rule spreads the same polygon over both districts
 and gives 3,161 in the West and 2,752 in the East, 5,913 in total, almost half again as many.
 Neither is right; they carry different assumptions, and the choice of method moves the
-headline by nearly 50%. The join on Columbia attaches
-destinations to the buffered service polygon:</p>
+headline by nearly 50%. The next cell uses the same seven-minute toy polygon to flag each of the six destinations. An edge buffer is an approximation. It can include land across a barrier and omit a partly traversable street beyond the last reachable node.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -779,58 +826,23 @@ destinations to the buffered service polygon:</p>
 <p class="expanded admonition-title">Hide code cell source</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Point</span>
-
-<span class="c1"># 1. Re-define the service_polygon function cleanly</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">reach</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">nx</span><span class="o">.</span><span class="n">single_source_dijkstra_path_length</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">minutes</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"travel_time"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">service_polygon</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">,</span> <span class="n">buffer_m</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
-    <span class="n">subgraph</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">minutes</span><span class="p">))</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">subgraph_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">project_graph</span><span class="p">(</span><span class="n">subgraph</span><span class="p">)</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">reachable_edges_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph_projected</span><span class="p">)</span>
-    <span class="n">buffered_projected</span> <span class="o">=</span> <span class="n">reachable_edges_projected</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">buffer_m</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">original_edges</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">subgraph</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">buffered_projected</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">reachable_edges_projected</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">original_edges</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-
-<span class="c1"># 2. Create your sample destinations</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"name"</span><span class="p">:</span> <span class="p">[</span>
-        <span class="s2">"near the facility"</span><span class="p">,</span>
-        <span class="s2">"north of it"</span><span class="p">,</span>
-        <span class="s2">"south-west"</span><span class="p">,</span>
-        <span class="s2">"lake interior"</span><span class="p">,</span>
-        <span class="s2">"east shore"</span><span class="p">,</span>
-        <span class="s2">"far north-east"</span><span class="p">,</span>
-    <span class="p">],</span>
-    <span class="s2">"geometry"</span><span class="p">:</span> <span class="p">[</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">700</span><span class="p">),</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">550</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">650</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span>
-        <span class="n">Point</span><span class="p">(</span><span class="mi">750</span><span class="p">,</span> <span class="mi">750</span><span class="p">),</span>
-    <span class="p">],</span>
-<span class="p">}</span>
-<span class="n">destinations</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">nodes</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-
-<span class="c1"># 3. Build the service area GeoDataFrame and run the spatial join</span>
-<span class="n">service</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
-    <span class="p">[{</span><span class="s2">"facility"</span><span class="p">:</span> <span class="s2">"origin"</span><span class="p">,</span> <span class="s2">"minutes"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">:</span> <span class="n">service_polygon</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">facility_node</span><span class="p">,</span> <span class="mi">15</span><span class="p">)}],</span> 
-    <span class="n">crs</span><span class="o">=</span><span class="n">nodes</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">destinations_gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">destinations</span><span class="p">)},</span>
+    <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">destinations</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">toy_points</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
 <span class="p">)</span>
-
-<span class="n">served</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">sjoin</span><span class="p">(</span>
-    <span class="n">destinations</span><span class="p">,</span> 
-    <span class="n">service</span><span class="p">,</span> 
-    <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> 
-    <span class="n">predicate</span><span class="o">=</span><span class="s2">"within"</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="n">service</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">"minutes"</span><span class="p">:</span> <span class="p">[</span><span class="mi">7</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">buffered</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="n">toy_points</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+<span class="n">served</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">sjoin</span><span class="p">(</span><span class="n">destinations_gdf</span><span class="p">,</span> <span class="n">service</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">predicate</span><span class="o">=</span><span class="s2">"within"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">served</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">served</span><span class="p">[</span><span class="s2">"minutes"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"name"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
 </details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['near the facility', 'north of it']
+</pre></div>
+</div>
+</div>
 </div>
 <p>Keep the unit of analysis explicit. A destination can be counted once per facility,
 while a population estimate may need area weighting or a separate demographic join.
@@ -859,17 +871,14 @@ grows irregularly with time, because the lake delays the streets that wrap aroun
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'minutes'</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'nodes'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'area (ha)'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'destinations served'</span><span class="si">:</span><span class="s2">&gt;20</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Find the nearest node ID for the facility coordinates in the walking graph</span>
-<span class="n">facility_node</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">Y</span><span class="o">=</span><span class="n">facility</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-
 <span class="k">for</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">]:</span>
-    <span class="n">polygon</span> <span class="o">=</span> <span class="n">service_polygon</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility_node</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
+    <span class="n">polygon</span> <span class="o">=</span> <span class="n">service_polygon</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span> <span class="n">facility</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
     
     <span class="c1"># Iterate over geometry objects directly from the GeoDataFrame</span>
-    <span class="n">served</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">geom</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="n">polygon</span><span class="p">)</span> <span class="k">for</span> <span class="n">geom</span> <span class="ow">in</span> <span class="n">destinations</span><span class="o">.</span><span class="n">geometry</span><span class="p">)</span>
+    <span class="n">served</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">geom</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="n">polygon</span><span class="p">)</span> <span class="k">for</span> <span class="n">geom</span> <span class="ow">in</span> <span class="n">destinations_gdf</span><span class="o">.</span><span class="n">geometry</span><span class="p">)</span>
     
     <span class="nb">print</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span><span class="w"> </span><span class="n">facility_node</span><span class="p">,</span><span class="w"> </span><span class="n">minutes</span><span class="p">))</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">polygon</span><span class="o">.</span><span class="n">area</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e4</span><span class="si">:</span><span class="s2">&gt;10.1f</span><span class="si">}</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">walking</span><span class="p">,</span><span class="w"> </span><span class="n">facility</span><span class="p">,</span><span class="w"> </span><span class="n">minutes</span><span class="p">))</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">polygon</span><span class="o">.</span><span class="n">area</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e4</span><span class="si">:</span><span class="s2">&gt;10.1f</span><span class="si">}</span><span class="s2">"</span>
         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">served</span><span class="si">:</span><span class="s2">&gt;14</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">destinations</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
 </pre></div>
@@ -878,10 +887,10 @@ grows irregularly with time, because the lake delays the streets that wrap aroun
 </details>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span> minutes  nodes  area (ha)  destinations served
-       2      3        2.7             0 of 6
-       5     10        9.6             1 of 6
-       7     21       20.5             1 of 6
-      10     36       35.4             2 of 6
+       2      4        3.7             0 of 6
+       5     18       17.2             2 of 6
+       7     45       44.1             2 of 6
+      10     70       69.5             3 of 6
 </pre></div>
 </div>
 </div>
@@ -969,7 +978,10 @@ a hull, a buffer, and a set of edges answer different questions.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">5.5.1. Learning objectives</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-reachability-is-not-a-circle">5.5.2. Network reachability is not a circle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-reachability-is-not-a-circle">5.5.2. Network reachability is not a circle</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#is-a-gate-300-m-away-within-a-500-m-walk">5.5.2.1. Is a gate 300 m away within a 500 m walk?</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reach-nodes-by-distance-or-time">5.5.3. Reach nodes by distance or time</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-and-inspect-a-service-area-geometry">5.5.4. Build and inspect a service-area geometry</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#assign-facilities-and-populations">5.5.5. Assign facilities and populations</a></li>

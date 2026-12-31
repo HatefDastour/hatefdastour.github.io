@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>1.7. A Running Case Study: Monthly Temperature &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_01/Intro2TS_C01S07';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="2. Missing Data in Time Series" href="../chapter_02/Intro2TS_C02.html" />
+    <link rel="prev" title="1.6. Cross-Correlation in Time Series" href="Intro2TS_C01S06.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C01.html">1. Introduction to Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_07/Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>A Running Case Study: Monthly Temperature</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-1-describe-the-series-and-define-the-task">1.7.1. Chapter 1: Describe the series and define the task</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-2-reconstruct-hidden-historical-values">1.7.2. Chapter 2: Reconstruct hidden historical values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-3-examine-seasonality">1.7.3. Chapter 3: Examine seasonality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-4-select-a-forecast-without-using-the-final-test">1.7.4. Chapter 4: Select a forecast without using the final test</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-5-investigate-an-injected-anomaly">1.7.5. Chapter 5: Investigate an injected anomaly</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-6-prepare-supervised-windows">1.7.6. Chapter 6: Prepare supervised windows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-7-extend-the-comparison">1.7.7. Chapter 7: Extend the comparison</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="a-running-case-study-monthly-temperature">
+<h1><span class="section-number">1.7. </span>A Running Case Study: Monthly Temperature<a class="headerlink" href="#a-running-case-study-monthly-temperature" title="Link to this heading">#</a></h1>
+<p>This case uses historical daily temperature estimates for the Columbia, Missouri area from the <a class="reference external" href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>, the source used by the earlier temperature examples. The values describe an atmospheric model grid cell near the city, not observations from an individual weather station. We request local daily mean temperatures for January 2013 through December 2024 and average the days within each calendar month, in degrees Celsius. The archived 2020–2024 datasets used earlier may differ because the API’s historical products or location settings can change.</p>
+<p>The split is fixed before we examine forecasting results:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="table-c01-temperature-split">
+<caption><span class="caption-number">Table 1.2 </span><span class="caption-text">Chronological split for the temperature case</span><a class="headerlink" href="#table-c01-temperature-split" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Purpose</p></th>
+<th class="head"><p>Dates</p></th>
+<th class="head text-right"><p>Months</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Training</p></td>
+<td><p>January 2013–December 2020</p></td>
+<td class="text-right"><p>96</p></td>
+</tr>
+<tr class="row-odd"><td><p>Validation</p></td>
+<td><p>January 2021–December 2022</p></td>
+<td class="text-right"><p>24</p></td>
+</tr>
+<tr class="row-even"><td><p>Final test</p></td>
+<td><p>January 2023–December 2024</p></td>
+<td class="text-right"><p>24</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>We choose the forecasting method using validation, then refit it on training plus validation and evaluate once on the final test. In an operational study, rolling origins give stronger evidence than this single split. The API can revise historical values; the figures and outputs here represent one retrieval rather than immutable measurements.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.holtwinters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExponentialSmoothing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://archive-api.open-meteo.com/v1/archive"</span>
+<span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"latitude"</span><span class="p">:</span> <span class="mf">38.9517</span><span class="p">,</span>
+    <span class="s2">"longitude"</span><span class="p">:</span> <span class="o">-</span><span class="mf">92.3341</span><span class="p">,</span>
+    <span class="s2">"start_date"</span><span class="p">:</span> <span class="s2">"2013-01-01"</span><span class="p">,</span>
+    <span class="s2">"end_date"</span><span class="p">:</span> <span class="s2">"2024-12-31"</span><span class="p">,</span>
+    <span class="s2">"daily"</span><span class="p">:</span> <span class="s2">"temperature_2m_mean"</span><span class="p">,</span>
+    <span class="s2">"timezone"</span><span class="p">:</span> <span class="s2">"America/Chicago"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
+<span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">payload</span><span class="p">[</span><span class="s2">"daily_units"</span><span class="p">][</span><span class="s2">"temperature_2m_mean"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"°C"</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected daily temperatures in degrees Celsius"</span><span class="p">)</span>
+
+<span class="n">daily</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="s2">"daily"</span><span class="p">])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="s2">"date"</span><span class="p">,</span> <span class="s2">"temperature_2m_mean"</span><span class="p">:</span> <span class="s2">"temperature_C"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">daily</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span>
+<span class="n">daily</span><span class="p">[</span><span class="s2">"temperature_C"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">"temperature_C"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The API returned duplicate daily dates"</span><span class="p">)</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+<span class="n">expected_dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"start_date"</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s2">"end_date"</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"D"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"date"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">expected_dates</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">"temperature_C"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The API response must contain one finite estimate for every requested day"</span><span class="p">)</span>
+<span class="n">temperature</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"temperature_C"</span><span class="p">]</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"MS"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">temperature</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="s2">"2020-12-01"</span><span class="p">]</span>
+<span class="n">validation</span> <span class="o">=</span> <span class="n">temperature</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"2021-01-01"</span><span class="p">:</span><span class="s2">"2022-12-01"</span><span class="p">]</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">temperature</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"2023-01-01"</span><span class="p">:]</span>
+<span class="k">assert</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">validation</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">))</span> <span class="o">==</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Open-Meteo grid: </span><span class="si">{</span><span class="n">payload</span><span class="p">[</span><span class="s1">'latitude'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">°N, </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="s1">'longitude'</span><span class="p">])</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">°W"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Daily values: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">daily</span><span class="p">)</span><span class="si">}</span><span class="s2">; monthly means: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">temperature</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Coverage: </span><span class="si">{</span><span class="n">temperature</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">%Y-%m</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">temperature</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">%Y-%m</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Open-Meteo grid: 38.981°N, 92.342°W
+Daily values: 4383; monthly means: 144
+Coverage: 2013-01 to 2024-12
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="running-case-training-temperature">
+<a class="reference internal image-reference" href="../_images/running_case_training_temperature.png"><img alt="../_images/running_case_training_temperature.png" src="../_images/running_case_training_temperature.png" style="width: 800px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 1.14 </span><span class="caption-text">Monthly means of Open-Meteo daily temperature estimates for the training period, 2013–2020. Validation and final test observations are not shown.</span><a class="headerlink" href="#running-case-training-temperature" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<section id="chapter-1-describe-the-series-and-define-the-task">
+<h2><span class="section-number">1.7.1. </span>Chapter 1: Describe the series and define the task<a class="headerlink" href="#chapter-1-describe-the-series-and-define-the-task" title="Link to this heading">#</a></h2>
+<p>The index has monthly frequency; a lag of 12 is one year. The training plot suggests an annual cycle and year-to-year variation. These visual impressions are starting points, not proof of stationarity or of a particular model. The first forecasting origin is December 2020; its validation forecasts extend 24 months. The final origin is December 2022.</p>
+<p><strong>Try it:</strong> At the December 2020 origin, which of the following are available: November 2020 temperature, the month of May 2022, and the observed May 2022 temperature? Explain why the answer matters for features.</p>
+</section>
+<section id="chapter-2-reconstruct-hidden-historical-values">
+<h2><span class="section-number">1.7.2. </span>Chapter 2: Reconstruct hidden historical values<a class="headerlink" href="#chapter-2-reconstruct-hidden-historical-values" title="Link to this heading">#</a></h2>
+<p>To evaluate imputation, hide two disjoint sets of known training values. Use the validation mask to choose between the historical mean and the corresponding calendar-month mean. Both masks remain hidden while choosing the method; the test-mask values are inspected only after selection. This is <strong>retrospective reconstruction</strong> of historical gaps, not a real-time forecasting procedure: later historical observations can contribute to an earlier gap.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mask_val</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">70</span><span class="p">]]</span>
+<span class="n">mask_test</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">80</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">mask_val</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">mask_test</span><span class="p">)</span><span class="o">.</span><span class="n">empty</span>
+<span class="n">observed</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">observed</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask_val</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">mask_test</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+<span class="n">month_means</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">month</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">imputations</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"overall mean"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">index</span><span class="o">=</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+    <span class="s2">"month mean"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">month_means</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">month</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+                            <span class="n">index</span><span class="o">=</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">val_mae</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask_val</span><span class="p">]</span> <span class="o">-</span> <span class="n">pred</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask_val</span><span class="p">])</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+           <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">pred</span> <span class="ow">in</span> <span class="n">imputations</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">chosen_imputer</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">val_mae</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">val_mae</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="n">test_mae</span> <span class="o">=</span> <span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask_test</span><span class="p">]</span> <span class="o">-</span> <span class="n">imputations</span><span class="p">[</span><span class="n">chosen_imputer</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask_test</span><span class="p">])</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Validation MAE (°C):"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">val_mae</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected: </span><span class="si">{</span><span class="n">chosen_imputer</span><span class="si">}</span><span class="s2">; hidden test MAE: </span><span class="si">{</span><span class="n">test_mae</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Validation MAE (°C): {'overall mean': np.float64(10.65), 'month mean': np.float64(3.151)}
+Selected: month mean; hidden test MAE: 2.346 °C
+</pre></div>
+</div>
+</div>
+</div>
+<p>In the saved run, the month-mean imputer has validation MAE 3.151 °C versus 10.650 °C for the overall mean; its separate hidden-test MAE is 2.346 °C. These values refer to four masked months in each set and may change if the source revises its archive. The two small masks provide an illustration, not a precise ranking. Vary their locations, include a longer gap, and repeat the experiment. For a forecast issued at an earlier date, rebuild the imputer using only data available at that origin; do not use this full-history reconstruction unchanged.</p>
+</section>
+<section id="chapter-3-examine-seasonality">
+<h2><span class="section-number">1.7.3. </span>Chapter 3: Examine seasonality<a class="headerlink" href="#chapter-3-examine-seasonality" title="Link to this heading">#</a></h2>
+<p>STL decomposes a series into trend, seasonal, and remainder components. Here the decomposition is fitted to <strong>training only</strong>; it is not used as a precomputed feature for the held-out periods.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">decomposition</span> <span class="o">=</span> <span class="n">STL</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">seasonal_monthly</span> <span class="o">=</span> <span class="n">decomposition</span><span class="o">.</span><span class="n">seasonal</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">decomposition</span><span class="o">.</span><span class="n">seasonal</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">month</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Average estimated seasonal range: </span><span class="si">{</span><span class="n">seasonal_monthly</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">seasonal_monthly</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Average estimated seasonal range: 26.02 °C
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="running-case-training-stl">
+<a class="reference internal image-reference" href="../_images/running_case_training_stl.png"><img alt="../_images/running_case_training_stl.png" src="../_images/running_case_training_stl.png" style="width: 800px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 1.15 </span><span class="caption-text">Robust STL decomposition fitted only to the 2013–2020 training period.</span><a class="headerlink" href="#running-case-training-stl" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The saved decomposition’s average seasonal component ranges by about 26.02 °C between calendar months. This describes the fitted training-period seasonal component, not the range of all observed temperatures.</p>
+<p><strong>Try it:</strong> Which months have the largest and smallest estimated seasonal effects? Explain why a visible seasonal pattern does not by itself identify a particular ARIMA order.</p>
+</section>
+<section id="chapter-4-select-a-forecast-without-using-the-final-test">
+<h2><span class="section-number">1.7.4. </span>Chapter 4: Select a forecast without using the final test<a class="headerlink" href="#chapter-4-select-a-forecast-without-using-the-final-test" title="Link to this heading">#</a></h2>
+<p>Compare a seasonal-naive forecast with additive Holt-Winters. The baseline repeats the last observed 12-month cycle even when the horizon exceeds a year. MAE is expressed in degrees Celsius; MAPE is inappropriate for Celsius values because its zero is arbitrary and values may be near zero.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">seasonal_naive</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">horizon</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">period</span> <span class="ow">or</span> <span class="n">horizon</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A full seasonal cycle and a positive horizon are required"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">history</span><span class="p">)[</span><span class="o">-</span><span class="n">period</span><span class="p">:],</span> <span class="n">horizon</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">holt_winters</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">horizon</span><span class="p">):</span>
+    <span class="n">fitted</span> <span class="o">=</span> <span class="n">ExponentialSmoothing</span><span class="p">(</span>
+        <span class="n">history</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"add"</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="s2">"add"</span><span class="p">,</span> <span class="n">seasonal_periods</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+        <span class="n">initialization_method</span><span class="o">=</span><span class="s2">"estimated"</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">optimized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fitted</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">horizon</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mae</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">predicted</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">predicted</span><span class="p">)))</span>
+
+<span class="n">forecast_methods</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"seasonal naive"</span><span class="p">:</span> <span class="n">seasonal_naive</span><span class="p">,</span> <span class="s2">"Holt-Winters"</span><span class="p">:</span> <span class="n">holt_winters</span><span class="p">}</span>
+<span class="n">validation_scores</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">mae</span><span class="p">(</span><span class="n">validation</span><span class="p">,</span> <span class="n">method</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">validation</span><span class="p">)))</span>
+                     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">forecast_methods</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">selected</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">validation_scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">validation_scores</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="n">history_at_final_origin</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">train</span><span class="p">,</span> <span class="n">validation</span><span class="p">])</span>
+<span class="n">final_forecast</span> <span class="o">=</span> <span class="n">forecast_methods</span><span class="p">[</span><span class="n">selected</span><span class="p">](</span><span class="n">history_at_final_origin</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Validation MAE (°C):"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">validation_scores</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected: </span><span class="si">{</span><span class="n">selected</span><span class="si">}</span><span class="s2">; final test MAE: </span><span class="si">{</span><span class="n">mae</span><span class="p">(</span><span class="n">test</span><span class="p">,</span><span class="w"> </span><span class="n">final_forecast</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Validation MAE (°C): {'seasonal naive': np.float64(1.7), 'Holt-Winters': np.float64(1.31)}
+Selected: Holt-Winters; final test MAE: 1.592 °C
+</pre></div>
+</div>
+</div>
+</div>
+<p>In the saved run, validation MAE is 1.700 °C for seasonal naive and 1.310 °C for Holt-Winters. Holt-Winters is therefore selected before the final test, where its MAE is 1.592 °C. These are results for one split, not evidence that it will always win.</p>
+<p><strong>Try it:</strong> Repeat the selection at an earlier origin and compare errors by forecast horizon. Why might a method that wins in the first year lose in the second?</p>
+</section>
+<section id="chapter-5-investigate-an-injected-anomaly">
+<h2><span class="section-number">1.7.5. </span>Chapter 5: Investigate an injected anomaly<a class="headerlink" href="#chapter-5-investigate-an-injected-anomaly" title="Link to this heading">#</a></h2>
+<p>Work on a separate copy of the training period. Compare one unusually high value with a robust calendar-month reference computed from the other years. Flagging a point is a prompt for investigation, not proof that the observation is erroneous.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">anomaly_copy</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">anomaly_date</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2018-01-01"</span><span class="p">)</span>
+<span class="n">anomaly_copy</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">anomaly_date</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">12</span>
+<span class="n">same_month</span> <span class="o">=</span> <span class="n">anomaly_copy</span><span class="p">[</span><span class="n">anomaly_copy</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="n">anomaly_date</span><span class="o">.</span><span class="n">month</span><span class="p">]</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">same_month</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">anomaly_date</span><span class="p">)</span>
+<span class="n">median</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">mad</span> <span class="o">=</span> <span class="p">(</span><span class="n">reference</span> <span class="o">-</span> <span class="n">median</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">mad</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The reference MAD is zero; choose another diagnostic"</span><span class="p">)</span>
+<span class="n">modified_z</span> <span class="o">=</span> <span class="mf">0.6745</span> <span class="o">*</span> <span class="p">(</span><span class="n">anomaly_copy</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">anomaly_date</span><span class="p">]</span> <span class="o">-</span> <span class="n">median</span><span class="p">)</span> <span class="o">/</span> <span class="n">mad</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"January reference median: </span><span class="si">{</span><span class="n">median</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Injected value: </span><span class="si">{</span><span class="n">anomaly_copy</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">anomaly_date</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C; "</span>
+      <span class="sa">f</span><span class="s2">"modified z-score: </span><span class="si">{</span><span class="n">modified_z</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>January reference median: -0.52 °C
+Injected value: 10.35 °C; modified z-score: 6.47
+</pre></div>
+</div>
+</div>
+</div>
+<p>For this artificial 12 °C addition, the saved January reference median is −0.52 °C and the modified z-score is 6.47. The reference contains only the other seven training Januaries, so the score is illustrative rather than a calibrated alarm probability.</p>
+<p><strong>Try it:</strong> Compare the same observation with a reference calculated across all months. Why is the seasonal reference more appropriate? What happens if an actual climate shift, rather than a faulty sensor, caused the value?</p>
+</section>
+<section id="chapter-6-prepare-supervised-windows">
+<h2><span class="section-number">1.7.6. </span>Chapter 6: Prepare supervised windows<a class="headerlink" href="#chapter-6-prepare-supervised-windows" title="Link to this heading">#</a></h2>
+<p>For a 24-month lookback and 12-month horizon, the first training example uses months 1–24 as input and months 25–36 as targets. The last training example must end no later than December 2020. A validation or test input may contain earlier observed history, but its targets must lie in the appropriate evaluation period.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lookback</span><span class="p">,</span> <span class="n">horizon</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">12</span>
+<span class="n">windows</span> <span class="o">=</span> <span class="p">[(</span><span class="n">train</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">lookback</span><span class="p">],</span> <span class="n">train</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">lookback</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">lookback</span> <span class="o">+</span> <span class="n">horizon</span><span class="p">])</span>
+           <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">-</span> <span class="n">lookback</span> <span class="o">-</span> <span class="n">horizon</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">windows</span><span class="p">)</span>
+<span class="n">mean_train</span><span class="p">,</span> <span class="n">std_train</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">train</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training windows:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First input:"</span><span class="p">,</span> <span class="n">windows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="s2">"to"</span><span class="p">,</span> <span class="n">windows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First target:"</span><span class="p">,</span> <span class="n">windows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="s2">"to"</span><span class="p">,</span> <span class="n">windows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training-only scaling: mean=</span><span class="si">{</span><span class="n">mean_train</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, std=</span><span class="si">{</span><span class="n">std_train</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Training windows: 61
+First input: 2013-01-01 to 2014-12-01
+First target: 2015-01-01 to 2015-12-01
+Training-only scaling: mean=13.15, std=9.65 °C
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Try it:</strong> Train a neural model only after choosing its architecture and hyperparameters using training and validation data. Compare it with the same seasonal-naive baseline at the same origins and horizons. There are few years of training data, so report uncertainty and avoid broad conclusions.</p>
+</section>
+<section id="chapter-7-extend-the-comparison">
+<h2><span class="section-number">1.7.7. </span>Chapter 7: Extend the comparison<a class="headerlink" href="#chapter-7-extend-the-comparison" title="Link to this heading">#</a></h2>
+<p>An N-HiTS or pretrained model can be evaluated on this same forecasting task. Fix its model and preprocessing choices before the final test, disclose any pretrained-data overlap, and compare the same 24 forecast dates with the baseline. A probabilistic model should additionally be evaluated for coverage and interval width over many forecast origins.</p>
+<p><strong>Try it:</strong> Design a separate classification task using multiple labeled temperature sequences. Why would randomly splitting windows from the same location across train and test potentially overstate generalization?</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_01"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C01S06.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">1.6. </span>Cross-Correlation in Time Series</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../chapter_02/Intro2TS_C02.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">2. </span>Missing Data in Time Series</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-1-describe-the-series-and-define-the-task">1.7.1. Chapter 1: Describe the series and define the task</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-2-reconstruct-hidden-historical-values">1.7.2. Chapter 2: Reconstruct hidden historical values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-3-examine-seasonality">1.7.3. Chapter 3: Examine seasonality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-4-select-a-forecast-without-using-the-final-test">1.7.4. Chapter 4: Select a forecast without using the final test</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-5-investigate-an-injected-anomaly">1.7.5. Chapter 5: Investigate an injected anomaly</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-6-prepare-supervised-windows">1.7.6. Chapter 6: Prepare supervised windows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chapter-7-extend-the-comparison">1.7.7. Chapter 7: Extend the comparison</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

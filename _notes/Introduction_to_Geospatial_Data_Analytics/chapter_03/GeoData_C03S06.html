@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
   
@@ -330,9 +330,10 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-round-trip-experiment">3.6.4.1. A Round-Trip Experiment</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.6.5. Key Terms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.6.6. Review Questions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.6.7. Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#did-each-site-keep-its-attributes">3.6.5. Did Each Site Keep Its Attributes?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.6.6. Key Terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.6.7. Review Questions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.6.8. Summary</a></li>
 </ul>
             </nav>
         </div>
@@ -851,8 +852,55 @@ driver, or missing CRS metadata.</p>
 </div>
 </section>
 </section>
+<section id="did-each-site-keep-its-attributes">
+<h2><span class="section-number">3.6.5. </span>Did Each Site Keep Its Attributes?<a class="headerlink" href="#did-each-site-keep-its-attributes" title="Link to this heading">#</a></h2>
+<p>Two layers can have the same number of features, columns and geometry types even if the names are attached to the wrong sites. Use <code class="docutils literal notranslate"><span class="pre">asset_cd</span></code> to match records across a GeoJSON → GeoPackage conversion. Sorting by the identifier makes the comparison independent of row order. The temporary folder keeps the source file intact.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"chapter_03"</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">parks</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="s2">"Parks_Sites_20261019.geojson"</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">geopandas.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_geodataframe_equal</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="n">parks</span><span class="p">[[</span><span class="s2">"asset_cd"</span><span class="p">,</span> <span class="s2">"site_name"</span><span class="p">,</span> <span class="s2">"planning_category"</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">]]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">by_asset</span><span class="p">(</span><span class="n">layer</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">layer</span><span class="p">[</span><span class="s2">"asset_cd"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A site has no identifier"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">layer</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"asset_cd"</span><span class="p">,</span> <span class="n">verify_integrity</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"sites.gpkg"</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"sites"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"GPKG"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">reopened</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"sites"</span><span class="p">)</span>
+
+<span class="n">assert_geodataframe_equal</span><span class="p">(</span><span class="n">by_asset</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">by_asset</span><span class="p">(</span><span class="n">reopened</span><span class="p">),</span>
+                          <span class="n">check_geom_type</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check_crs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Matched site records:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reopened</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Matched site records: 3036
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Try it.</strong> Reverse the row order with <code class="docutils literal notranslate"><span class="pre">reopened</span> <span class="pre">=</span> <span class="pre">reopened.iloc[::-1]</span></code> before comparing. The check still passes. Next, change one planning category in the reopened copy and repeat the check. Why does the feature count miss this error?</p>
+</section>
 <section id="key-terms">
-<h2><span class="section-number">3.6.5. </span>Key Terms<a class="headerlink" href="#key-terms" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.6.6. </span>Key Terms<a class="headerlink" href="#key-terms" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table" id="conversion-key-terms">
 <caption><span class="caption-number">Table 3.37 </span><span class="caption-text">Key Terms for Format Selection and Conversion</span><a class="headerlink" href="#conversion-key-terms" title="Link to this table">#</a></caption>
 <thead>
@@ -884,7 +932,7 @@ driver, or missing CRS metadata.</p>
 </div>
 </section>
 <section id="review-questions">
-<h2><span class="section-number">3.6.6. </span>Review Questions<a class="headerlink" href="#review-questions" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.6.7. </span>Review Questions<a class="headerlink" href="#review-questions" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Which format would you choose to receive, to analyze, and to deliver to a web map? Explain each choice.</p></li>
 <li><p>Name two things Fiona can do that are awkward in GeoPandas.</p></li>
@@ -895,7 +943,7 @@ driver, or missing CRS metadata.</p>
 </ol>
 </section>
 <section id="summary">
-<h2><span class="section-number">3.6.7. </span>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">3.6.8. </span>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
 <p>The geospatial file format ecosystem has evolved from proprietary, single-purpose
 formats (Shapefile, KML) toward open, flexible containers (GeoJSON, GeoPackage) that
 better serve modern data engineering workflows, while OpenStreetMap and File
@@ -984,9 +1032,10 @@ geospatial workflows.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-round-trip-experiment">3.6.4.1. A Round-Trip Experiment</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.6.5. Key Terms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.6.6. Review Questions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.6.7. Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#did-each-site-keep-its-attributes">3.6.5. Did Each Site Keep Its Attributes?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-terms">3.6.6. Key Terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#review-questions">3.6.7. Review Questions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">3.6.8. Summary</a></li>
 </ul>
   </nav></div>
 

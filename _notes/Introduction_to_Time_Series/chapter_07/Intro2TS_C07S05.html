@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.1.5. Feature-Based Time-Series Classification &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/Intro2TS_C07S05';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.1.6. Prophet: Trend, Seasonality, and Events" href="Intro2TS_C07S06.html" />
+    <link rel="prev" title="7.1.4. Time-Series Foundation Models" href="Intro2TS_C07S04.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Feature-Based Time-Series Classification</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-from-a-signal">7.1.5.1. 1. Classification from a signal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-features-describe-a-signal">7.1.5.2. 2. What features describe a signal?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-ecg-and-vibration-signals">7.1.5.3. 3. Worked example: ECG and vibration signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extract-features-without-leakage">7.1.5.4. 4. Extract features without leakage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-selection-and-pipelines">7.1.5.5. 5. Feature selection and pipelines</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imbalanced-classes-and-threshold-choice">7.1.5.6. 6. Imbalanced classes and threshold choice</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#confusion-matrix-example">7.1.5.7. 7. Confusion-matrix example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-and-threshold-tuning">7.1.5.8. 8. Calibration and threshold tuning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-feature-based-classification">7.1.5.9. 9. When to use feature-based classification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-a-feature-vector">7.1.5.10. 10. Worked calculation: a feature vector</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.5.11. Practice exercises</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="feature-based-time-series-classification">
+<h1><span class="section-number">7.1.5. </span>Feature-Based Time-Series Classification<a class="headerlink" href="#feature-based-time-series-classification" title="Link to this heading">#</a></h1>
+<section id="classification-from-a-signal">
+<h2><span class="section-number">7.1.5.1. </span>1. Classification from a signal<a class="headerlink" href="#classification-from-a-signal" title="Link to this heading">#</a></h2>
+<p>Time-series classification maps an observed sequence or segment to a class. Examples include normal versus faulty machine vibration, or a normal versus arrhythmic heartbeat. One approach is to feed the raw sequence to a neural network. Another is to extract descriptive features and fit a conventional classifier.</p>
+<p>Feature-based classification can be useful when:</p>
+<ul class="simple">
+<li><p>each example has a fixed or well-defined window;</p></li>
+<li><p>domain-relevant properties include variability, peaks, autocorrelation, or frequency content;</p></li>
+<li><p>a tree ensemble or linear model is easier to deploy than a sequence model;</p></li>
+<li><p>feature-level inspection is valuable.</p></li>
+</ul>
+<p>The feature representation is only useful if it preserves the distinctions that matter for the target.</p>
+</section>
+<section id="what-features-describe-a-signal">
+<h2><span class="section-number">7.1.5.2. </span>2. What features describe a signal?<a class="headerlink" href="#what-features-describe-a-signal" title="Link to this heading">#</a></h2>
+<p>Feature libraries such as tsfresh compute many statistics from each series or window:</p>
+<ul class="simple">
+<li><p><strong>Distribution:</strong> mean, variance, quantiles, skewness, and extrema.</p></li>
+<li><p><strong>Shape:</strong> peak count, locations of maxima, threshold crossings, and trend.</p></li>
+<li><p><strong>Dependence:</strong> autocorrelation and lagged relationships.</p></li>
+<li><p><strong>Frequency:</strong> spectral energy and dominant frequencies.</p></li>
+<li><p><strong>Complexity:</strong> entropy-like and fluctuation measures.</p></li>
+</ul>
+<p>Let a window be <span class="math notranslate nohighlight">\(\mathbf{x}_i=(x_{i,1},\ldots,x_{i,T})\)</span>. An extractor produces a feature vector:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-905fc00e-3786-4b76-856a-0a6a714a5827">
+<span class="eqno">(7.14)<a class="headerlink" href="#equation-905fc00e-3786-4b76-856a-0a6a714a5827" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\mathbf{z}_i=\Phi(\mathbf{x}_i)
+=\left[\phi_1(\mathbf{x}_i),\ldots,\phi_p(\mathbf{x}_i)\right].
+\end{equation}\]</div>
+<p>A classifier then estimates a label or class probability from <span class="math notranslate nohighlight">\(\mathbf{z}_i\)</span>.</p>
+</section>
+<section id="worked-example-ecg-and-vibration-signals">
+<h2><span class="section-number">7.1.5.3. </span>3. Worked example: ECG and vibration signals<a class="headerlink" href="#worked-example-ecg-and-vibration-signals" title="Link to this heading">#</a></h2>
+<p>Consider 300 short ECG segments, each with 187 time steps (about half a second at 360 Hz), labeled normal or arrhythmic. The classes are imbalanced (210 normal and 90 arrhythmic), and the signals include noise and overlapping patterns. A related industrial application is vibration monitoring: faults can increase amplitude, alter periodicity, or introduce irregular bursts. Feature extraction can turn either signal type into measurements such as standard deviation, peak count, dominant frequency, and autocorrelation at selected lags.</p>
+<p>The extracted table has one row per segment and one column per feature:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>segment_id | standard_deviation | peak_count | autocorrelation_1 | ... | label
+</pre></div>
+</div>
+<p>Train the feature selector and classifier on training examples only. If multiple segments come from the same patient, recording, or machine, all segments from one source should remain in a single fold. Otherwise the classifier can learn source-specific signatures from training and appear to generalize to test segments from the same source. A teaching ECG classification exercise is not a clinically validated diagnostic system.</p>
+</section>
+<section id="extract-features-without-leakage">
+<h2><span class="section-number">7.1.5.4. </span>4. Extract features without leakage<a class="headerlink" href="#extract-features-without-leakage" title="Link to this heading">#</a></h2>
+<p>A safe workflow is:</p>
+<ol class="arabic simple">
+<li><p>Split independent examples into train, validation, and test sets. Group by machine, patient, or recording session when appropriate.</p></li>
+<li><p>Fit imputation rules and feature selection using training data only.</p></li>
+<li><p>Extract or transform validation and test features using the fitted procedure.</p></li>
+<li><p>Tune the classifier and decision threshold on validation data.</p></li>
+<li><p>Evaluate once on the held-out test group.</p></li>
+</ol>
+<p>Feature selection before cross-validation leaks label information from validation folds. Wrap extraction, imputation, selection, and classification in a pipeline so each fold learns its own transformations.</p>
+<p>The following self-contained example requires NumPy, pandas, scikit-learn, and tsfresh. It splits synthetic machines before constructing training and test feature tables. Each segment’s fixed descriptive features can be computed independently; imputation and scaling are fitted only on the training machines. The synthetic result is not evidence of real-world diagnostic performance:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">confusion_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsfresh</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_features</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsfresh.feature_extraction</span><span class="w"> </span><span class="kn">import</span> <span class="n">MinimalFCParameters</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">machines</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"machine"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">),</span>
+                         <span class="s2">"label"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">12</span><span class="p">)})</span>
+<span class="n">train_machines</span><span class="p">,</span> <span class="n">test_machines</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">machines</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">machines</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">machine</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">machines</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+        <span class="n">segment_id</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">machine</span> <span class="o">+</span> <span class="n">window</span>
+        <span class="n">amplitude</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">label</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">)</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">time</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">segment_id</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">signal</span><span class="p">))</span>
+        <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">segment_id</span><span class="p">,</span> <span class="n">machine</span><span class="p">,</span> <span class="n">label</span><span class="p">))</span>
+<span class="n">long_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"segment_id"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">])</span>
+<span class="n">info</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"segment_id"</span><span class="p">,</span> <span class="s2">"machine"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"segment_id"</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">extract_features</span><span class="p">(</span>
+    <span class="n">long_df</span><span class="p">,</span> <span class="n">column_id</span><span class="o">=</span><span class="s2">"segment_id"</span><span class="p">,</span> <span class="n">column_sort</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">column_value</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span>
+    <span class="n">default_fc_parameters</span><span class="o">=</span><span class="n">MinimalFCParameters</span><span class="p">(),</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">disable_progressbar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">info</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">features</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="n">train_mask</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"machine"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">train_machines</span><span class="p">[</span><span class="s2">"machine"</span><span class="p">])</span>
+<span class="n">test_mask</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"machine"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">test_machines</span><span class="p">[</span><span class="s2">"machine"</span><span class="p">])</span>
+<span class="n">classifier</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="n">StandardScaler</span><span class="p">(),</span>
+                           <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span>
+<span class="n">classifier</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">features</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train_mask</span><span class="p">],</span> <span class="n">info</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train_mask</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">])</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">classifier</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">test_mask</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Confusion matrix [normal, faulty]:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">test_mask</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">],</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">test_mask</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">],</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Confusion matrix [normal, faulty]:
+[[6 0]
+ [0 6]]
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00         6
+           1       1.00      1.00      1.00         6
+
+    accuracy                           1.00        12
+   macro avg       1.00      1.00      1.00        12
+weighted avg       1.00      1.00      1.00        12
+</pre></div>
+</div>
+</div>
+</div>
+<p>The saved confusion matrix has six correctly classified segments in each class and no errors. These 12 segments come from only six held-out synthetic machines, so they are not 12 independent machines. The synthetic classes were deliberately separable; perfect scores here do not establish real-world fault-detection performance.</p>
+<p>Start with a manageable feature set. Comprehensive extraction can produce thousands of features and increase compute, memory use, and overfitting risk.</p>
+</section>
+<section id="feature-selection-and-pipelines">
+<h2><span class="section-number">7.1.5.5. </span>5. Feature selection and pipelines<a class="headerlink" href="#feature-selection-and-pipelines" title="Link to this heading">#</a></h2>
+<p>Feature selection identifies measurements associated with the target. Selection must be nested inside validation:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Outer fold:
+    hold out examples for evaluation
+    Inner training fold:
+        impute → select features → fit classifier
+    Evaluate the complete fitted pipeline on outer fold
+</pre></div>
+</div>
+<p>For each fold, the selector sees only the inner training labels. This estimates how the full selection-and-modeling process generalizes, rather than how a model behaves after seeing information from the evaluation fold.</p>
+<p>Feature importance is also conditional on the fitted model and correlated inputs. If two features convey similar information, importance may be split or assigned inconsistently. Treat rankings as diagnostic, not as proof of a physical mechanism.</p>
+</section>
+<section id="imbalanced-classes-and-threshold-choice">
+<h2><span class="section-number">7.1.5.6. </span>6. Imbalanced classes and threshold choice<a class="headerlink" href="#imbalanced-classes-and-threshold-choice" title="Link to this heading">#</a></h2>
+<p>Suppose 210 signals are normal and 90 are faulty. A classifier that always predicts “normal” achieves 70% accuracy but detects no faults. Accuracy alone is therefore misleading.</p>
+<p>Use metrics that reflect the task:</p>
+<ul class="simple">
+<li><p><strong>Recall/sensitivity:</strong> fraction of positive cases detected.</p></li>
+<li><p><strong>Precision:</strong> fraction of predicted positives that are actually positive.</p></li>
+<li><p><strong>F1:</strong> harmonic balance of precision and recall at a selected threshold.</p></li>
+<li><p><strong>PR AUC:</strong> summarizes the precision-recall trade-off and is informative for rare positives.</p></li>
+<li><p><strong>ROC AUC:</strong> measures ranking discrimination but can look favorable under strong imbalance.</p></li>
+<li><p><strong>Balanced accuracy:</strong> averages recall across classes.</p></li>
+</ul>
+<p>Class weights, resampling, or threshold adjustment may help. Any resampling must occur within training folds. A threshold of 0.5 is not automatically optimal; select it according to false-negative and false-positive costs on validation data.</p>
+</section>
+<section id="confusion-matrix-example">
+<h2><span class="section-number">7.1.5.7. </span>7. Confusion-matrix example<a class="headerlink" href="#confusion-matrix-example" title="Link to this heading">#</a></h2>
+<p>Suppose a test set contains 30 faulty and 70 normal examples. A classifier identifies 24 faulty examples, misses 6, and incorrectly flags 10 normal examples:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-fa8108f0-16ad-45fd-b453-bdac997d00ce">
+<span class="eqno">(7.15)<a class="headerlink" href="#equation-fa8108f0-16ad-45fd-b453-bdac997d00ce" title="Permalink to this equation">#</a></span>\[\begin{align}
+\operatorname{Recall} &amp;= \frac{24}{24+6}=0.80,\\
+\operatorname{Precision} &amp;= \frac{24}{24+10}\approx0.71.
+\end{align}\]</div>
+<p>This classifier detects 80% of the faults, but about 29% of its positive alerts are false alarms. Whether this is acceptable depends on inspection cost and failure severity.</p>
+</section>
+<section id="calibration-and-threshold-tuning">
+<h2><span class="section-number">7.1.5.8. </span>8. Calibration and threshold tuning<a class="headerlink" href="#calibration-and-threshold-tuning" title="Link to this heading">#</a></h2>
+<p>Predicted probabilities should be assessed separately from hard labels. A reliability diagram compares predicted probabilities with observed event frequencies. A classifier that assigns probability 0.8 to many cases should be correct in roughly 80% of those cases if it is calibrated.</p>
+<p>Threshold tuning changes the precision-recall trade-off; it does not improve probability calibration. Use a validation set for threshold choice, then freeze the threshold before test evaluation.</p>
+</section>
+<section id="when-to-use-feature-based-classification">
+<h2><span class="section-number">7.1.5.9. </span>9. When to use feature-based classification<a class="headerlink" href="#when-to-use-feature-based-classification" title="Link to this heading">#</a></h2>
+<p>Feature extraction is attractive for fixed-window signals and modest datasets, particularly when domain concepts correspond to measurable signal properties. It may struggle when class information depends on subtle sequence alignment or long-range temporal shape not captured by selected features.</p>
+<p>Compare feature pipelines with raw-sequence models or simpler domain-specific features when feasible. Inspect learning curves: a widening gap between training and validation performance suggests overfit; poor performance on both suggests that features, labels, or model capacity may be inadequate.</p>
+<div class="important admonition">
+<p class="admonition-title">Key takeaways</p>
+<ul class="simple">
+<li><p>Feature extraction converts each signal window into a structured vector for classification.</p></li>
+<li><p>Group related windows by source entity to prevent train/test leakage.</p></li>
+<li><p>Fit imputation, feature selection, and resampling inside cross-validation folds.</p></li>
+<li><p>Under class imbalance, report precision/recall and PR AUC, not accuracy alone.</p></li>
+<li><p>Choose thresholds from validation data and account for the costs of false alarms and missed events.</p></li>
+</ul>
+</div>
+</section>
+<section id="worked-calculation-a-feature-vector">
+<h2><span class="section-number">7.1.5.10. </span>10. Worked calculation: a feature vector<a class="headerlink" href="#worked-calculation-a-feature-vector" title="Link to this heading">#</a></h2>
+<p>For the signal <span class="math notranslate nohighlight">\([1,3,5]\)</span>, the mean is 3 and the population variance is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-cb7891aa-afa3-46a8-8072-879c8e69173e">
+<span class="eqno">(7.16)<a class="headerlink" href="#equation-cb7891aa-afa3-46a8-8072-879c8e69173e" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\frac{(1-3)^2+(3-3)^2+(5-3)^2}{3}=\frac{8}{3}.
+\end{equation}\]</div>
+<p>A two-feature representation is therefore <span class="math notranslate nohighlight">\([3,8/3]\)</span>. A different signal can share these features, so the feature vector is not a complete reconstruction of the sequence.</p>
+</section>
+<section id="practice-exercises">
+<h2><span class="section-number">7.1.5.11. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Calculate the mean and population variance of <span class="math notranslate nohighlight">\([2,4,6]\)</span>.</p></li>
+<li><p>Given 8 true positives, 2 false positives and 4 false negatives, calculate precision and recall.</p></li>
+<li><p>Explain why windows from the same machine should not appear in both training and test sets.</p></li>
+</ol>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C07S04.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.1.4. </span>Time-Series Foundation Models</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="Intro2TS_C07S06.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.1.6. </span>Prophet: Trend, Seasonality, and Events</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classification-from-a-signal">7.1.5.1. 1. Classification from a signal</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-features-describe-a-signal">7.1.5.2. 2. What features describe a signal?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-ecg-and-vibration-signals">7.1.5.3. 3. Worked example: ECG and vibration signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extract-features-without-leakage">7.1.5.4. 4. Extract features without leakage</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-selection-and-pipelines">7.1.5.5. 5. Feature selection and pipelines</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imbalanced-classes-and-threshold-choice">7.1.5.6. 6. Imbalanced classes and threshold choice</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#confusion-matrix-example">7.1.5.7. 7. Confusion-matrix example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-and-threshold-tuning">7.1.5.8. 8. Calibration and threshold tuning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-feature-based-classification">7.1.5.9. 9. When to use feature-based classification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-a-feature-vector">7.1.5.10. 10. Worked calculation: a feature vector</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.5.11. Practice exercises</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

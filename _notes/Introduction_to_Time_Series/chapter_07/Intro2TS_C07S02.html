@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.1.2. N-BEATS: Neural Basis Expansion &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/Intro2TS_C07S02';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.1.3. N-HiTS: Hierarchical Interpolation" href="Intro2TS_C07S03.html" />
+    <link rel="prev" title="7.1.1. Advanced Forecasting: Problem Setup and Model Choice" href="Intro2TS_C07S01.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S06.html">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>N-BEATS: Neural Basis Expansion</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct-multi-horizon-forecasting">7.1.2.1. 1. Direct multi-horizon forecasting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#residual-decomposition-across-blocks">7.1.2.2. 2. Residual decomposition across blocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generic-and-interpretable-configurations">7.1.2.3. 3. Generic and interpretable configurations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generic-n-beats">7.1.2.3.1. Generic N-BEATS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretable-n-beats">7.1.2.3.2. Interpretable N-BEATS</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-monthly-climate">7.1.2.4. 4. Worked example: monthly climate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-sequence-to-sequence-setup">7.1.2.5. 5. Practical sequence-to-sequence setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperparameters-and-diagnostics">7.1.2.6. 6. Hyperparameters and diagnostics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-n-beats-is-useful">7.1.2.7. 7. When N-BEATS is useful</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-two-residual-blocks">7.1.2.8. 8. Worked calculation: two residual blocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.2.9. Practice exercises</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="n-beats-neural-basis-expansion">
+<h1><span class="section-number">7.1.2. </span>N-BEATS: Neural Basis Expansion<a class="headerlink" href="#n-beats-neural-basis-expansion" title="Link to this heading">#</a></h1>
+<section id="direct-multi-horizon-forecasting">
+<h2><span class="section-number">7.1.2.1. </span>1. Direct multi-horizon forecasting<a class="headerlink" href="#direct-multi-horizon-forecasting" title="Link to this heading">#</a></h2>
+<p>N-BEATS (Neural Basis Expansion Analysis for Time Series) is a feed-forward architecture for forecasting. It maps a fixed historical input window to a vector of future values. Unlike an autoregressive one-step model, it can produce the full forecast horizon directly:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-162256ac-1837-427e-83be-231321d5432e">
+<span class="eqno">(7.4)<a class="headerlink" href="#equation-162256ac-1837-427e-83be-231321d5432e" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\mathbf{x}_{t-L+1:t}\longrightarrow
+\hat{\mathbf{y}}_{t+1:t+H}.
+\end{equation}\]</div>
+<p>The architecture is built from stacks of fully connected blocks. A block transforms its input into coefficients, then maps those coefficients to two vectors:</p>
+<ul class="simple">
+<li><p>a <strong>backcast</strong>, which explains part of the input window;</p></li>
+<li><p>a <strong>forecast</strong>, which contributes to predictions over the horizon.</p></li>
+</ul>
+</section>
+<section id="residual-decomposition-across-blocks">
+<h2><span class="section-number">7.1.2.2. </span>2. Residual decomposition across blocks<a class="headerlink" href="#residual-decomposition-across-blocks" title="Link to this heading">#</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\mathbf{x}^{(0)}\)</span> be the original input window. For block <span class="math notranslate nohighlight">\(b\)</span>, a network <span class="math notranslate nohighlight">\(g_b\)</span> produces coefficients <span class="math notranslate nohighlight">\(\boldsymbol{\theta}_b\)</span>:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-b849aaf5-76ca-43a8-a524-ecb509b7d1cd">
+<span class="eqno">(7.5)<a class="headerlink" href="#equation-b849aaf5-76ca-43a8-a524-ecb509b7d1cd" title="Permalink to this equation">#</a></span>\[\begin{align}
+\boldsymbol{\theta}_b &amp;= g_b(\mathbf{x}^{(b-1)}),\\
+\widehat{\mathbf{x}}_b &amp;= V_b^{(x)}\boldsymbol{\theta}_b,\\
+\widehat{\mathbf{y}}_b &amp;= V_b^{(y)}\boldsymbol{\theta}_b,\\
+\mathbf{x}^{(b)} &amp;= \mathbf{x}^{(b-1)}-\widehat{\mathbf{x}}_b.
+\end{align}\]</div>
+<p>The residual <span class="math notranslate nohighlight">\(\mathbf{x}^{(b)}\)</span> is the part of the input not explained by the block. Block forecasts are added:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-7f0e8bf4-7544-4107-8c66-9f1daefe538b">
+<span class="eqno">(7.6)<a class="headerlink" href="#equation-7f0e8bf4-7544-4107-8c66-9f1daefe538b" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\hat{\mathbf{y}}=\sum_{b=1}^{B}\widehat{\mathbf{y}}_b.
+\end{equation}\]</div>
+<p>This creates a sequence of residual refinements. Early blocks may explain broad structure, while later blocks can model remaining patterns. The decomposition is a learned modeling mechanism, not necessarily a unique physical explanation of the series.</p>
+</section>
+<section id="generic-and-interpretable-configurations">
+<h2><span class="section-number">7.1.2.3. </span>3. Generic and interpretable configurations<a class="headerlink" href="#generic-and-interpretable-configurations" title="Link to this heading">#</a></h2>
+<section id="generic-n-beats">
+<h3><span class="section-number">7.1.2.3.1. </span>Generic N-BEATS<a class="headerlink" href="#generic-n-beats" title="Link to this heading">#</a></h3>
+<p>The generic version uses flexible learned basis mappings. It makes few assumptions about whether the series is trend-driven, seasonal, or otherwise structured. This flexibility can help with complex patterns, but it raises capacity and data requirements.</p>
+</section>
+<section id="interpretable-n-beats">
+<h3><span class="section-number">7.1.2.3.2. </span>Interpretable N-BEATS<a class="headerlink" href="#interpretable-n-beats" title="Link to this heading">#</a></h3>
+<p>The interpretable configuration constrains forecast contributions to bases with meaningful forms:</p>
+<ul class="simple">
+<li><p>A polynomial basis can represent slowly varying trend.</p></li>
+<li><p>A Fourier basis can represent periodic seasonality.</p></li>
+</ul>
+<p>For a seasonal period <span class="math notranslate nohighlight">\(m\)</span>, a truncated Fourier expansion can be written as</p>
+<div class="amsmath math notranslate nohighlight" id="equation-9677f030-4f5a-48b1-9601-9f9400874bba">
+<span class="eqno">(7.7)<a class="headerlink" href="#equation-9677f030-4f5a-48b1-9601-9f9400874bba" title="Permalink to this equation">#</a></span>\[\begin{equation}
+s_t=\sum_{k=1}^{K}
+\left[
+a_k\cos\left(\frac{2\pi kt}{m}\right)
++b_k\sin\left(\frac{2\pi kt}{m}\right)
+\right].
+\end{equation}\]</div>
+<p>The coefficients are learned, while the basis functions specify the shapes available to the model. Interpretable constraints can reduce flexibility and improve communication when trend and seasonality are plausible components.</p>
+</section>
+</section>
+<section id="worked-example-monthly-climate">
+<h2><span class="section-number">7.1.2.4. </span>4. Worked example: monthly climate<a class="headerlink" href="#worked-example-monthly-climate" title="Link to this heading">#</a></h2>
+<p>Consider 12 years of monthly mean temperature, giving 144 observations. Hold out the final 24 months for evaluation and use earlier years for training and validation. The annual cycle is strong and interpretable:</p>
+<ul class="simple">
+<li><p>An interpretable model can assign smooth annual variation to a seasonal basis and longer-term change to a trend basis.</p></li>
+<li><p>A generic model may represent the same data without those explicit constraints.</p></li>
+<li><p>A seasonal-naive forecast repeats the previous year’s monthly temperatures and provides a meaningful baseline.</p></li>
+</ul>
+<p>Only 144 observations is a small sample for a high-capacity neural network. Use regularization, a compact model, and time-ordered validation. Avoid claiming that a generic architecture has discovered physical climate mechanisms solely because its forecast components look smooth.</p>
+</section>
+<section id="practical-sequence-to-sequence-setup">
+<h2><span class="section-number">7.1.2.5. </span>5. Practical sequence-to-sequence setup<a class="headerlink" href="#practical-sequence-to-sequence-setup" title="Link to this heading">#</a></h2>
+<p>This self-contained synthetic example uses NumPy, pandas, and NeuralForecast with its neural-network dependencies. It fits a small N-BEATS model and compares its 24-month holdout forecast with seasonal naive. The short training run is illustrative, not tuned for accuracy:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">neuralforecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">NeuralForecast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">neuralforecast.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">NBEATS</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">144</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"unique_id"</span><span class="p">:</span> <span class="s2">"temperature"</span><span class="p">,</span>
+    <span class="s2">"ds"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2011-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">),</span>
+    <span class="s2">"y"</span><span class="p">:</span> <span class="mi">12</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">t</span>
+         <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+<span class="p">})</span>
+<span class="n">train_df</span><span class="p">,</span> <span class="n">test_df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="o">-</span><span class="mi">24</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">24</span><span class="p">:]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">NBEATS</span><span class="p">(</span>
+    <span class="n">h</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">input_size</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">stack_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"identity"</span><span class="p">],</span> <span class="n">n_blocks</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+    <span class="n">mlp_units</span><span class="o">=</span><span class="p">[[</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">]],</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">random_seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">accelerator</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">devices</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">enable_checkpointing</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">enable_progress_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">enable_model_summary</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">val_check_steps</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">nf</span> <span class="o">=</span> <span class="n">NeuralForecast</span><span class="p">(</span><span class="n">models</span><span class="o">=</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">)</span>
+<span class="n">nf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">train_df</span><span class="p">)</span>
+<span class="n">forecast</span> <span class="o">=</span> <span class="n">nf</span><span class="o">.</span><span class="n">predict</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">test_df</span><span class="p">[[</span><span class="s2">"ds"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">]]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+    <span class="n">forecast</span><span class="p">[[</span><span class="s2">"ds"</span><span class="p">,</span> <span class="s2">"NBEATS"</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">"ds"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span>
+<span class="p">)</span>
+<span class="n">comparison</span><span class="p">[</span><span class="s2">"seasonal_naive"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">train_df</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"N-BEATS MAE:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">comparison</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">-</span> <span class="n">comparison</span><span class="p">[</span><span class="s2">"NBEATS"</span><span class="p">])))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Seasonal-naive MAE:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">comparison</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">-</span> <span class="n">comparison</span><span class="p">[</span><span class="s2">"seasonal_naive"</span><span class="p">])))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>          ds          y     NBEATS  seasonal_naive
+0 2021-01-01  12.688251  11.413301       13.500154
+1 2021-02-01  17.299638   9.722751       16.226340
+2 2021-03-01  20.258202  10.034441       20.245415
+3 2021-04-01  21.909594   9.355504       21.228868
+4 2021-05-01  20.585759   8.596648       19.751128
+N-BEATS MAE: 5.529047795955361
+Seasonal-naive MAE: 0.7350446100402684
+</pre></div>
+</div>
+</div>
+</div>
+<p>In this saved run, the 24-month MAE is about 5.53 for N-BEATS and 0.74 for seasonal naive, in temperature units. The neural model here has only 30 training steps and fixed illustrative settings; this one synthetic holdout does not establish a general ranking. Choose settings and any preferred model using separate validation origins before a final test.</p>
+<p>The example uses an input window twice the forecast horizon as a starting point, not a rule. Check frequency strings and API details against the installed library version. Select settings using a validation period, then evaluate once on the held-out test window.</p>
+</section>
+<section id="hyperparameters-and-diagnostics">
+<h2><span class="section-number">7.1.2.6. </span>6. Hyperparameters and diagnostics<a class="headerlink" href="#hyperparameters-and-diagnostics" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Input size:</strong> determines how much history the model sees.</p></li>
+<li><p><strong>Horizon:</strong> sets the number of future steps produced by the model.</p></li>
+<li><p><strong>Stack/block count and width:</strong> control capacity and compute.</p></li>
+<li><p><strong>Learning rate:</strong> controls optimization step size.</p></li>
+<li><p><strong>Training steps:</strong> should be selected using validation performance.</p></li>
+</ul>
+<p>If training loss falls while validation loss rises, the model may be overfitting. Compare several forecast origins when possible. Check whether errors cluster around seasonal transitions or regime changes.</p>
+</section>
+<section id="when-n-beats-is-useful">
+<h2><span class="section-number">7.1.2.7. </span>7. When N-BEATS is useful<a class="headerlink" href="#when-n-beats-is-useful" title="Link to this heading">#</a></h2>
+<p>Consider N-BEATS when:</p>
+<ul class="simple">
+<li><p>the task is primarily univariate or can be expressed as a fixed-window forecast;</p></li>
+<li><p>a direct multi-step output is desirable;</p></li>
+<li><p>sufficient historical examples are available;</p></li>
+<li><p>a generic or trend/seasonality-constrained architecture is appropriate.</p></li>
+</ul>
+<p>It may be a poor fit when the data are extremely short, important future covariates must drive the forecast but are unsupported by the chosen setup, or the series changes regime in ways absent from training.</p>
+<div class="important admonition">
+<p class="admonition-title">Key takeaways</p>
+<ul class="simple">
+<li><p>N-BEATS predicts a forecast horizon directly from a fixed input window.</p></li>
+<li><p>Blocks produce backcasts and forecasts; residual input and forecast contributions are updated across blocks.</p></li>
+<li><p>Generic bases are flexible; trend and Fourier bases impose more interpretable structure.</p></li>
+<li><p>Constrained bases aid interpretation but do not prove causal decomposition.</p></li>
+<li><p>Compare with seasonal-naive and classical baselines using chronological validation.</p></li>
+</ul>
+</div>
+</section>
+<section id="worked-calculation-two-residual-blocks">
+<h2><span class="section-number">7.1.2.8. </span>8. Worked calculation: two residual blocks<a class="headerlink" href="#worked-calculation-two-residual-blocks" title="Link to this heading">#</a></h2>
+<p>Let the input to the first block be <span class="math notranslate nohighlight">\([4,7,9]\)</span> and its backcast be <span class="math notranslate nohighlight">\([3,5,8]\)</span>. The next block receives</p>
+<div class="amsmath math notranslate nohighlight" id="equation-9369d9fd-c943-4963-99e4-21c4c5e2bfc2">
+<span class="eqno">(7.8)<a class="headerlink" href="#equation-9369d9fd-c943-4963-99e4-21c4c5e2bfc2" title="Permalink to this equation">#</a></span>\[\begin{equation}
+[4,7,9]-[3,5,8]=[1,2,1].
+\end{equation}\]</div>
+<p>If the two blocks contribute forecasts <span class="math notranslate nohighlight">\([10,11]\)</span> and <span class="math notranslate nohighlight">\([2,-1]\)</span>, their combined forecast is <span class="math notranslate nohighlight">\([12,10]\)</span>. This arithmetic illustrates the residual architecture; it does not prescribe what a trained block must learn.</p>
+</section>
+<section id="practice-exercises">
+<h2><span class="section-number">7.1.2.9. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>If the second backcast is <span class="math notranslate nohighlight">\([1,1,0]\)</span>, calculate the residual passed to a third block.</p></li>
+<li><p>Explain why adding block forecasts does not establish a causal trend-seasonality decomposition.</p></li>
+<li><p>Compare the model and seasonal-naive errors by forecast year. Which data may be used to change hyperparameters?</p></li>
+</ol>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C07S01.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.1.1. </span>Advanced Forecasting: Problem Setup and Model Choice</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="Intro2TS_C07S03.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.1.3. </span>N-HiTS: Hierarchical Interpolation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct-multi-horizon-forecasting">7.1.2.1. 1. Direct multi-horizon forecasting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#residual-decomposition-across-blocks">7.1.2.2. 2. Residual decomposition across blocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generic-and-interpretable-configurations">7.1.2.3. 3. Generic and interpretable configurations</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generic-n-beats">7.1.2.3.1. Generic N-BEATS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretable-n-beats">7.1.2.3.2. Interpretable N-BEATS</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-monthly-climate">7.1.2.4. 4. Worked example: monthly climate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-sequence-to-sequence-setup">7.1.2.5. 5. Practical sequence-to-sequence setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperparameters-and-diagnostics">7.1.2.6. 6. Hyperparameters and diagnostics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-n-beats-is-useful">7.1.2.7. 7. When N-BEATS is useful</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-calculation-two-residual-blocks">7.1.2.8. 8. Worked calculation: two residual blocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">7.1.2.9. Practice exercises</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>6.6. Probabilistic Forecast Models &#8212; Introduction to Time Series</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_06/Intro2TS_C06S06';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.7. Evaluating and Calibrating Predictive Uncertainty" href="Intro2TS_C06S07.html" />
+    <link rel="prev" title="6.5. Comparing Deep Learning Forecasts" href="Intro2TS_C06S05.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Time Series - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Time Series - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/Intro2TS_C01.html">1. Introduction to Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S01.html">1.1. What are Time Series?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S02.html">1.2. Best Sources for Public Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S03.html">1.3. Time Series Cross-Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S04.html">1.4. Time Series Visualizations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S05.html">1.5. What Are ACF and PACF?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S06.html">1.6. Cross-Correlation in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/Intro2TS_C01S07.html">1.7. A Running Case Study: Monthly Temperature</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/Intro2TS_C02.html">2. Missing Data in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S01.html">2.1. Types of Missing Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S01.html">3.1. Understanding Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S02.html">3.2. Seasonal-Trend Decomposition using LOESS (STL)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S03.html">3.3. Additive vs. Multiplicative Decomposition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S04.html">3.4. Robust STL</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/Intro2TS_C03S05.html">3.5. Stationarity and Non-Stationarity in Time-Series Analysis</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/Intro2TS_C04.html">4. Classical Time Series Models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S01.html">4.1.1. Time Series Smoothing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S02.html">4.1.2. Foundations of Exponential Smoothing: Level &amp; Trend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S03.html">4.1.3. Advanced Exponential Smoothing: Seasonality &amp; Statistical Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S04.html">4.1.4. ARIMA Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S05.html">4.1.5. ARIMA Models in Practice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S06.html">4.1.6. SARIMA and SARIMAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/Intro2TS_C04S07.html">4.1.7. Automated ARIMA Models</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/Intro2TS_C05.html">5. Outlier Detection in Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S01.html">5.1.1. Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S02.html">5.1.2. Outlier Classification by Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S03.html">5.1.3. Outlier Classification by Seasonality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S04.html">5.1.4. Visual Methods for Outlier Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S05.html">5.1.5. Descriptive Statistics-Based Methods for Outlier Detection in Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/Intro2TS_C05S06.html">5.1.6. Time Series Modeling-Based Methods for Outlier Detection</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C06.html">6. Deep Learning for Time Series Forecasting</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S01.html">6.1. Foundations of Deep Learning for Forecasting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S02.html">6.2. Recurrent Neural Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S03.html">6.3. Temporal Convolutional Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S04.html">6.4. Transformers for Time Series</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S05.html">6.5. Comparing Deep Learning Forecasts</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">6.6. Probabilistic Forecast Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C06S07.html">6.7. Evaluating and Calibrating Predictive Uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_07/Intro2TS_C07.html">7. Advanced Methods for Time Series</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S01.html">7.1.1. Advanced Forecasting: Problem Setup and Model Choice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S02.html">7.1.2. N-BEATS: Neural Basis Expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S03.html">7.1.3. N-HiTS: Hierarchical Interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S04.html">7.1.4. Time-Series Foundation Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S05.html">7.1.5. Feature-Based Time-Series Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S06.html">7.1.6. Prophet: Trend, Seasonality, and Events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S07.html">7.1.7. Prophet: Changepoints, Regressors, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/Intro2TS_C07S08.html">7.1.8. Comparing Advanced Methods in Practice</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">8. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Probabilistic Forecast Models</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-a-point-to-a-distribution">6.6.1. 1. From a point to a distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoregressive-probabilistic-models">6.6.2. 2. Autoregressive probabilistic models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-a-likelihood-that-fits-the-target">6.6.3. 3. Choose a likelihood that fits the target</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deepar-style-sample-generation">6.6.4. 4. DeepAR-style sample generation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#point-summaries-are-not-interchangeable">6.6.5. 5. Point summaries are not interchangeable</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probabilistic-lstm-implementation">6.6.6. 6. Probabilistic LSTM implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monte-carlo-intervals">6.6.7. 7. Monte Carlo intervals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scenario-interpretation">6.6.8. 8. Scenario interpretation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#important-distinctions">6.6.9. 9. Important distinctions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.6.10. Practice exercises</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="probabilistic-forecast-models">
+<h1><span class="section-number">6.6. </span>Probabilistic Forecast Models<a class="headerlink" href="#probabilistic-forecast-models" title="Link to this heading">#</a></h1>
+<section id="from-a-point-to-a-distribution">
+<h2><span class="section-number">6.6.1. </span>1. From a point to a distribution<a class="headerlink" href="#from-a-point-to-a-distribution" title="Link to this heading">#</a></h2>
+<p>A point forecast might say that tomorrow’s demand will be 120 units. It does not distinguish whether values from 118 to 122 or from 80 to 160 are plausible. A probabilistic forecast describes a distribution over future outcomes:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-88d105eb-dad7-425f-be3f-9ede869dd4f4">
+<span class="eqno">(6.23)<a class="headerlink" href="#equation-88d105eb-dad7-425f-be3f-9ede869dd4f4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+p(y_{t+h}\mid y_{\leq t},\mathbf{x}_{\leq t+h},\theta),
+\end{equation}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> contains covariates available at forecast time and <span class="math notranslate nohighlight">\(\theta\)</span> represents learned model parameters.</p>
+<p>An interval or distribution is useful when decisions have costs. A retailer may need extra inventory to avoid a stockout, while a utility operator may need a conservative estimate of peak load. The useful summary depends on how under- and over-prediction affect the decision.</p>
+</section>
+<section id="autoregressive-probabilistic-models">
+<h2><span class="section-number">6.6.2. </span>2. Autoregressive probabilistic models<a class="headerlink" href="#autoregressive-probabilistic-models" title="Link to this heading">#</a></h2>
+<p>An autoregressive neural model predicts a distribution at each forecast step, conditioned on observed history and previously generated values. A recurrent hidden state summarizes the observations seen so far. The model produces distribution parameters rather than a single value:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-bc423016-b721-4620-943a-7dc4d2da7aac">
+<span class="eqno">(6.24)<a class="headerlink" href="#equation-bc423016-b721-4620-943a-7dc4d2da7aac" title="Permalink to this equation">#</a></span>\[\begin{equation}
+y_t\mid\mathcal{H}_{t-1}\sim p(y_t;\theta_t),
+\end{equation}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathcal{H}_{t-1}\)</span> is the history available before predicting <span class="math notranslate nohighlight">\(y_t\)</span> and <span class="math notranslate nohighlight">\(\theta_t\)</span> are parameters emitted by the network.</p>
+<p>For a Gaussian likelihood, the network predicts a location <span class="math notranslate nohighlight">\(\mu_t\)</span> and a positive scale <span class="math notranslate nohighlight">\(\sigma_t\)</span>:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-70e8d967-23ad-4472-97b1-d00ac6eb6c11">
+<span class="eqno">(6.25)<a class="headerlink" href="#equation-70e8d967-23ad-4472-97b1-d00ac6eb6c11" title="Permalink to this equation">#</a></span>\[\begin{equation}
+y_t\mid\mathcal{H}_{t-1}\sim\mathcal{N}(\mu_t,\sigma_t^2).
+\end{equation}\]</div>
+<p>The parameters can be learned by minimizing negative log-likelihood. For a Gaussian observation, one contribution to the loss is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-5dc7360a-7b00-47a2-a185-89919da1ef71">
+<span class="eqno">(6.26)<a class="headerlink" href="#equation-5dc7360a-7b00-47a2-a185-89919da1ef71" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\ell_t
+=\frac{1}{2}\log(2\pi\sigma_t^2)
++\frac{(y_t-\mu_t)^2}{2\sigma_t^2}.
+\end{equation}\]</div>
+<p>The first term penalizes an excessively wide distribution; the second penalizes observations that are unlikely under the predicted distribution. The model must not inflate <span class="math notranslate nohighlight">\(\sigma_t\)</span> without cost.</p>
+</section>
+<section id="choose-a-likelihood-that-fits-the-target">
+<h2><span class="section-number">6.6.3. </span>3. Choose a likelihood that fits the target<a class="headerlink" href="#choose-a-likelihood-that-fits-the-target" title="Link to this heading">#</a></h2>
+<p>The likelihood determines which distributions the model can express:</p>
+<div class="pst-scrollable-table-container"><table class="table" id="table-c06-likelihood-families">
+<caption><span class="caption-number">Table 6.8 </span><span class="caption-text">Likelihood families for different targets</span><a class="headerlink" href="#table-c06-likelihood-families" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Target</p></th>
+<th class="head"><p>Possible likelihood family</p></th>
+<th class="head"><p>Reason to consider it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Real-valued temperature or residual</p></td>
+<td><p>Gaussian</p></td>
+<td><p>Symmetric, unbounded values may be plausible</p></td>
+</tr>
+<tr class="row-odd"><td><p>Counts such as calls or transactions</p></td>
+<td><p>Poisson or negative binomial</p></td>
+<td><p>Nonnegative integer outcomes</p></td>
+</tr>
+<tr class="row-even"><td><p>Positive, right-skewed demand</p></td>
+<td><p>Log-normal or Gamma</p></td>
+<td><p>Positive support and skew</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bounded proportion</p></td>
+<td><p>Beta (with suitable treatment of endpoints)</p></td>
+<td><p>Values lie between zero and one</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These are candidate families, not automatic choices. Inspect the target, residual behavior, and calibration. A convenient default can be badly misspecified for a particular application.</p>
+</section>
+<section id="deepar-style-sample-generation">
+<h2><span class="section-number">6.6.4. </span>4. DeepAR-style sample generation<a class="headerlink" href="#deepar-style-sample-generation" title="Link to this heading">#</a></h2>
+<p>At each future step, the model predicts a conditional distribution. It samples a value, feeds that sample into the next step, and repeats. Repeating the complete procedure generates many possible future <strong>trajectories</strong>:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-dabf4f10-8194-4dff-b55e-03fa681959d9">
+<span class="eqno">(6.27)<a class="headerlink" href="#equation-dabf4f10-8194-4dff-b55e-03fa681959d9" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\tilde y_{t+1:t+H}^{(m)}
+\sim p(y_{t+1:t+H}\mid\mathcal{H}_{t}),
+\qquad m=1,\ldots,M.
+\end{equation}\]</div>
+<p>Because each sampled value influences later steps, the path preserves the model’s autoregressive dependence. Taking quantiles independently at each horizon can summarize uncertainty, but the resulting lower and upper curves are not themselves necessarily sample paths.</p>
+</section>
+<section id="point-summaries-are-not-interchangeable">
+<h2><span class="section-number">6.6.5. </span>5. Point summaries are not interchangeable<a class="headerlink" href="#point-summaries-are-not-interchangeable" title="Link to this heading">#</a></h2>
+<p>For a symmetric Gaussian distribution, the mean and median coincide. For a skewed distribution, they generally differ:</p>
+<ul class="simple">
+<li><p>The mean minimizes expected squared-error loss.</p></li>
+<li><p>The median (the 0.5 quantile) minimizes expected absolute-error loss.</p></li>
+<li><p>A higher quantile may be useful when underprediction is more costly.</p></li>
+</ul>
+<p>When a model produces sample paths, calculate the desired summary explicitly. State whether a plotted center line is the mean, median, or another quantile.</p>
+</section>
+<section id="probabilistic-lstm-implementation">
+<h2><span class="section-number">6.6.6. </span>6. Probabilistic LSTM implementation<a class="headerlink" href="#probabilistic-lstm-implementation" title="Link to this heading">#</a></h2>
+<p>The following self-contained example generates synthetic monthly temperatures and fits a probabilistic LSTM. It requires NumPy, pandas, and Darts with its neural-network dependencies (tested with Darts 0.47). The scaler is fitted only on the training period.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darts</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeries</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darts.dataprocessing.transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darts.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">RNNModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darts.utils.likelihood_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianLikelihood</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2014-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">)</span>
+<span class="n">temperature</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">temperature</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">:</span> <span class="n">temperature</span><span class="p">})</span>
+<span class="n">series</span> <span class="o">=</span> <span class="n">TimeSeries</span><span class="o">.</span><span class="n">from_dataframe</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">time_col</span><span class="o">=</span><span class="s2">"date"</span><span class="p">,</span> <span class="n">value_cols</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">)</span>
+<span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">series</span><span class="p">[:</span><span class="o">-</span><span class="mi">24</span><span class="p">],</span> <span class="n">series</span><span class="p">[</span><span class="o">-</span><span class="mi">24</span><span class="p">:]</span>
+<span class="n">scaler</span> <span class="o">=</span> <span class="n">Scaler</span><span class="p">()</span>
+<span class="n">train_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">RNNModel</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"LSTM"</span><span class="p">,</span>
+    <span class="n">input_chunk_length</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span>
+    <span class="n">training_length</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span>
+    <span class="n">hidden_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+    <span class="n">likelihood</span><span class="o">=</span><span class="n">GaussianLikelihood</span><span class="p">(),</span>
+    <span class="n">n_epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_scaled</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="monte-carlo-intervals">
+<h2><span class="section-number">6.6.7. </span>7. Monte Carlo intervals<a class="headerlink" href="#monte-carlo-intervals" title="Link to this heading">#</a></h2>
+<p>Generate sample paths from the fitted model and inverse-transform them before calculating quantiles in degrees Celsius:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">samples_scaled</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
+    <span class="n">n</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span>
+    <span class="n">num_samples</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">forecast_samples</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">samples_scaled</span><span class="p">)</span>
+<span class="n">median</span> <span class="o">=</span> <span class="n">forecast_samples</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.50</span><span class="p">)</span>
+<span class="n">lower</span> <span class="o">=</span> <span class="n">forecast_samples</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="n">upper</span> <span class="o">=</span> <span class="n">forecast_samples</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">median</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The 5th and 95th percentiles define a central 90% prediction interval. Finite-sample tail quantiles have Monte Carlo variability. Check the library version for supported model and likelihood combinations, and tune the model on an earlier validation period before evaluating the held-out test period.</p>
+<a class="reference internal image-reference" href="../_images/lstm_forecast.png.png"><img alt="Example forecast from a recurrent model" class="align-center" src="../_images/lstm_forecast.png.png" style="width: 90%;" />
+</a>
+<p>Interval width often increases with forecast horizon; this is sometimes called a <strong>cone of uncertainty</strong>. Smoothly increasing width is not guaranteed: seasonality, known covariates, and model structure can affect it.</p>
+</section>
+<section id="scenario-interpretation">
+<h2><span class="section-number">6.6.8. </span>8. Scenario interpretation<a class="headerlink" href="#scenario-interpretation" title="Link to this heading">#</a></h2>
+<p>Suppose a service team can tolerate unused capacity but considers overload very costly. The median forecast may be too low for planning. A 0.9 quantile can be a more suitable capacity input because it represents a high-demand outcome, provided that this quantile is calibrated on held-out data.</p>
+<p>Each sampled path is one plausible scenario under the model. Scenarios can be used to estimate the probability of exceeding a threshold, such as demand above available capacity. They do not represent every possible source of uncertainty: a model trained on calm periods may not account for a future structural change.</p>
+</section>
+<section id="important-distinctions">
+<h2><span class="section-number">6.6.9. </span>9. Important distinctions<a class="headerlink" href="#important-distinctions" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Predictive uncertainty</strong> concerns future observations given the model and available information.</p></li>
+<li><p><strong>Parameter uncertainty</strong> concerns uncertainty about the model parameters.</p></li>
+<li><p><strong>Data uncertainty</strong> includes measurement error, missing values, and regime changes.</p></li>
+<li><p><strong>Monte Carlo error</strong> is numerical variability from using a finite number of sampled paths.</p></li>
+</ul>
+<p>Increasing the sample count reduces Monte Carlo error but does not correct model misspecification, biased training data, or a change in the data-generating process.</p>
+<div class="important admonition">
+<p class="admonition-title">Key takeaways</p>
+<ul class="simple">
+<li><p>A probabilistic model predicts a conditional distribution, not just a point.</p></li>
+<li><p>Autoregressive sampling generates coherent future trajectories.</p></li>
+<li><p>The likelihood should suit the target’s support and shape.</p></li>
+<li><p>Quantiles and intervals are summaries of the predictive distribution; label them precisely.</p></li>
+<li><p>More samples improve numerical precision but cannot repair a flawed model.</p></li>
+</ul>
+</div>
+</section>
+<section id="practice-exercises">
+<h2><span class="section-number">6.6.10. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>A predictive distribution has mean 15 and median 12. Which point minimizes expected squared error, and which minimizes expected absolute error?</p></li>
+<li><p>Explain why increasing the number of sample paths reduces Monte Carlo error but cannot repair an inappropriate likelihood.</p></li>
+</ol>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_06"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="Intro2TS_C06S05.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">6.5. </span>Comparing Deep Learning Forecasts</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="Intro2TS_C06S07.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">6.7. </span>Evaluating and Calibrating Predictive Uncertainty</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-a-point-to-a-distribution">6.6.1. 1. From a point to a distribution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoregressive-probabilistic-models">6.6.2. 2. Autoregressive probabilistic models</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-a-likelihood-that-fits-the-target">6.6.3. 3. Choose a likelihood that fits the target</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deepar-style-sample-generation">6.6.4. 4. DeepAR-style sample generation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#point-summaries-are-not-interchangeable">6.6.5. 5. Point summaries are not interchangeable</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probabilistic-lstm-implementation">6.6.6. 6. Probabilistic LSTM implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monte-carlo-intervals">6.6.7. 7. Monte Carlo intervals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scenario-interpretation">6.6.8. 8. Scenario interpretation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#important-distinctions">6.6.9. 9. Important distinctions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.6.10. Practice exercises</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -34,9 +34,9 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/proof.css?v=8c6b312c" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
     <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=564be945" />
   
@@ -475,10 +475,7 @@ denser by the boundary rule: City B
 square kilometre against 60, and City B is the denser one by the boundary rule, at 49 against
 25, because City A’s boundary holds much empty land. Neither rule is wrong, but a comparison
 that used one rule for one city and the other for the second would be meaningless, which
-is why the protocol fixes it. On Missouri cities the loop below applies one protocol to each
-place. A large city such as Kansas City or St. Louis can take a long time and a lot of
-memory to download as a walking network, so enable caching and test the loop on a small
-place first:</p>
+is why the protocol fixes it. The Columbia example below uses the convex hull of the projected network nodes. When extending this example to a second city, apply the same boundary rule and mode.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -488,46 +485,23 @@ place first:</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">osmnx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ox</span>
 
-<span class="c1"># Enable OSMnx caching so it stores downloaded files locally instead of hammering the API</span>
 <span class="n">ox</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">use_cache</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="n">ox</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">log_console</span> <span class="o">=</span> <span class="kc">True</span>
-
-<span class="n">cities</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"Columbia, Missouri, USA"</span><span class="p">,</span>
-<span class="p">]</span>
-
-<span class="n">comparison</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="n">cities</span><span class="p">:</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">graph</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_from_place</span><span class="p">(</span>
-            <span class="n">place</span><span class="p">,</span>
-            <span class="n">network_type</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">,</span>
-            <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">retain_all</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">graph_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">project_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
-        <span class="n">nodes</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">graph_projected</span><span class="p">)</span>
-        <span class="n">area</span> <span class="o">=</span> <span class="n">nodes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span><span class="o">.</span><span class="n">convex_hull</span><span class="o">.</span><span class="n">area</span>
-        <span class="n">stats</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">basic_stats</span><span class="p">(</span><span class="n">graph_projected</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">area</span><span class="p">)</span>
-        <span class="n">comparison</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"place"</span><span class="p">:</span> <span class="n">place</span><span class="p">,</span>
-                <span class="s2">"nodes"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span>
-                <span class="s2">"edges"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"m"</span><span class="p">],</span>
-                <span class="s2">"street_density_km"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"street_density_km"</span><span class="p">),</span>
-                <span class="s2">"intersection_density_km"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"intersection_density_km"</span><span class="p">),</span>
-                <span class="s2">"circuity_avg"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"circuity_avg"</span><span class="p">),</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Skipping </span><span class="si">{</span><span class="n">place</span><span class="si">}</span><span class="s2"> due to network restriction: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">place</span> <span class="o">=</span> <span class="s2">"Columbia, Missouri, USA"</span>
+<span class="n">G_walk</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_from_place</span><span class="p">(</span><span class="n">place</span><span class="p">,</span> <span class="n">network_type</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">retain_all</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">graph_projected</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">project_graph</span><span class="p">(</span><span class="n">G_walk</span><span class="p">)</span>
+<span class="n">node_points</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">graph_projected</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">area</span> <span class="o">=</span> <span class="n">node_points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span><span class="o">.</span><span class="n">convex_hull</span><span class="o">.</span><span class="n">area</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">basic_stats</span><span class="p">(</span><span class="n">graph_projected</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="n">area</span><span class="p">)</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"place"</span><span class="p">:</span> <span class="n">place</span><span class="p">,</span> <span class="s2">"nodes"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="s2">"edges"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"m"</span><span class="p">],</span>
+               <span class="s2">"street_density_km"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"street_density_km"</span><span class="p">],</span>
+               <span class="s2">"intersection_density_km"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"intersection_density_km"</span><span class="p">],</span>
+               <span class="s2">"circuity_avg"</span><span class="p">:</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"circuity_avg"</span><span class="p">]}]</span>
 </pre></div>
 </div>
 </div>
 </details>
 </div>
-<p>The loop stores its results as a list of records. Convert them to a table to read them side
-by side:</p>
+<p>Read the Columbia result as a baseline. Street density uses metres of street per square kilometre of hull area. Intersection density counts intersections per square kilometre.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -542,46 +516,6 @@ by side:</p>
 </div>
 </div>
 </details>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>place</th>
-      <th>nodes</th>
-      <th>edges</th>
-      <th>street_density_km</th>
-      <th>intersection_density_km</th>
-      <th>circuity_avg</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>Columbia, Missouri, USA</td>
-      <td>32228</td>
-      <td>92112</td>
-      <td>12625.1</td>
-      <td>130.2</td>
-      <td>1.2</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
 </div>
 <p>Normalize counts and lengths by a comparable area when appropriate, but do not reduce
 walkability or connectivity to a single score without explaining the weighting.
@@ -589,7 +523,7 @@ Different boundaries and OpenStreetMap completeness can matter as much as urban 
 </section>
 <section id="compare-modes-and-features">
 <h2><span class="section-number">5.6.3. </span>Compare modes and features<a class="headerlink" href="#compare-modes-and-features" title="Link to this heading">#</a></h2>
-<p>Driving, walking, and cycling graphs answer different movement questions:</p>
+<p>Compare the cached walking and driving networks for the same place using identical simplification and component settings. Add cycling only after retrieving its own graph.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -597,28 +531,16 @@ Different boundaries and OpenStreetMap completeness can matter as much as urban 
 <p class="expanded admonition-title">Hide code cell source</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mode_counts</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"walk"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"nodes"</span><span class="p">:</span> <span class="n">walking</span><span class="o">.</span><span class="n">number_of_nodes</span><span class="p">()</span> <span class="k">if</span> <span class="s1">'walking'</span> <span class="ow">in</span> <span class="nb">locals</span><span class="p">()</span> <span class="k">else</span> <span class="mi">32228</span><span class="p">,</span>
-        <span class="s2">"edges"</span><span class="p">:</span> <span class="n">walking</span><span class="o">.</span><span class="n">number_of_edges</span><span class="p">()</span> <span class="k">if</span> <span class="s1">'walking'</span> <span class="ow">in</span> <span class="nb">locals</span><span class="p">()</span> <span class="k">else</span> <span class="mi">92112</span><span class="p">,</span>
-    <span class="p">},</span>
-    <span class="s2">"drive"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"nodes"</span><span class="p">:</span> <span class="mi">15000</span><span class="p">,</span> <span class="c1"># Estimated/mocked if offline</span>
-        <span class="s2">"edges"</span><span class="p">:</span> <span class="mi">40000</span><span class="p">,</span>
-    <span class="p">},</span>
-    <span class="s2">"bike"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"nodes"</span><span class="p">:</span> <span class="mi">25000</span><span class="p">,</span> <span class="c1"># Estimated/mocked if offline</span>
-        <span class="s2">"edges"</span><span class="p">:</span> <span class="mi">70000</span><span class="p">,</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">mode_counts</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">G_drive</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_from_place</span><span class="p">(</span><span class="n">place</span><span class="p">,</span> <span class="n">network_type</span><span class="o">=</span><span class="s2">"drive"</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">retain_all</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">mode</span><span class="p">,</span> <span class="n">network</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"walk"</span><span class="p">:</span> <span class="n">G_walk</span><span class="p">,</span> <span class="s2">"drive"</span><span class="p">:</span> <span class="n">G_drive</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">network</span><span class="o">.</span><span class="n">number_of_nodes</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> nodes, </span><span class="si">{</span><span class="n">network</span><span class="o">.</span><span class="n">number_of_edges</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> directed edges"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'walk': {'nodes': 32228, 'edges': 92112}, 'drive': {'nodes': 15000, 'edges': 40000}, 'bike': {'nodes': 25000, 'edges': 70000}}
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>walk: 32,258 nodes, 92,180 directed edges
+drive: 5,766 nodes, 13,888 directed edges
 </pre></div>
 </div>
 </div>
@@ -630,6 +552,7 @@ on each graph.</p>
 <p>OSM features that are not routable can be queried separately. They come back as a table
 that can mix points, lines, and polygons, since a café may be mapped as a point or as a
 building outline:</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">fetch_cafes</span></code> to <code class="docutils literal notranslate"><span class="pre">True</span></code> to run the optional online exercise. The four synthetic cafés below work without a live query.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -637,29 +560,23 @@ building outline:</p>
 <p class="expanded admonition-title">Hide code cell source</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">cafes</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">features_from_place</span><span class="p">(</span>
-    <span class="s2">"Columbia, Missouri, USA"</span><span class="p">,</span>
-    <span class="n">tags</span><span class="o">=</span><span class="p">{</span><span class="s2">"amenity"</span><span class="p">:</span> <span class="s2">"cafe"</span><span class="p">},</span>
-<span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">cafes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Optional live query. The street cache does not contain the café inventory.</span>
+<span class="n">fetch_cafes</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">cafes</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">if</span> <span class="n">fetch_cafes</span><span class="p">:</span>
+    <span class="n">cafes</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">features_from_place</span><span class="p">(</span><span class="n">place</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">{</span><span class="s2">"amenity"</span><span class="p">:</span> <span class="s2">"cafe"</span><span class="p">})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">cafes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
 </details>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Point      29
-Polygon     9
-Name: count, dtype: int64
-</pre></div>
-</div>
-</div>
 </div>
 <p>A café, station, or hospital becomes part of an accessibility analysis only after it
 is associated with a graph node or a network distance. The association has two steps. A
 polygon first needs one point to stand for it, and the representative point from
-<a class="reference internal" href="#GeoData_C04S02"><span class="xref myst">Chapter 4</span></a> is the safe choice because it always lies inside the polygon,
+<a class="reference internal" href="../chapter_04/GeoData_C04S02.html"><span class="doc std std-doc">Chapter 4</span></a> is the safe choice because it always lies inside the polygon,
 unlike a centroid. The point is then snapped to the nearest node, and the snap distance
-shows whether the feature is actually on the network. The toy below has four cafes on a
+measures the gap to that node. Inspect the connecting path before assuming that pedestrians can use it. The toy below has four cafes on a
 walking grid: two points, a building footprint, and a point well outside the network.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
@@ -710,19 +627,16 @@ the walking graph and flag every cafe that snaps more than 100 m away:</p>
 <p class="expanded admonition-title">Hide code cell source</p>
 </summary>
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">G_walk</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_from_place</span><span class="p">(</span><span class="s2">"Columbia, Missouri, USA"</span><span class="p">,</span> <span class="n">network_type</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">cafe_points</span> <span class="o">=</span> <span class="n">cafes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">representative_point</span><span class="p">()</span>
-<span class="n">cafe_nodes</span><span class="p">,</span> <span class="n">snap_m</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span><span class="n">G_walk</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">cafe_points</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">Y</span><span class="o">=</span><span class="n">cafe_points</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">return_dist</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"cafes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cafes</span><span class="p">),</span> <span class="s2">"| snapped more than 100 m away:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">snap_m</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">cafes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">cafe_points</span> <span class="o">=</span> <span class="n">cafes</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">representative_point</span><span class="p">()</span>
+    <span class="n">cafe_nodes</span><span class="p">,</span> <span class="n">snap_m</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">distance</span><span class="o">.</span><span class="n">nearest_nodes</span><span class="p">(</span>
+        <span class="n">G_walk</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="n">cafe_points</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">Y</span><span class="o">=</span><span class="n">cafe_points</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">return_dist</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"cafes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cafes</span><span class="p">),</span> <span class="s2">"| snapped more than 100 m away:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">snap_m</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
 </pre></div>
 </div>
 </div>
 </details>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>cafes: 38 | snapped more than 100 m away: 0
-</pre></div>
-</div>
-</div>
 </div>
 </section>
 <section id="export-graph-and-spatial-representations">
@@ -835,19 +749,25 @@ deliberately. Verify any export by reading it back, as above. The exports for Co
 <span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"output/chapter_05"</span><span class="p">)</span>
 <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="n">export_graph</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_from_place</span><span class="p">(</span>
-    <span class="s2">"Columbia, Missouri, USA"</span><span class="p">,</span>
-    <span class="n">network_type</span><span class="o">=</span><span class="s2">"walk"</span><span class="p">,</span>
-    <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="n">export_graph</span> <span class="o">=</span> <span class="n">G_walk</span>
 <span class="n">nodes</span><span class="p">,</span> <span class="n">edges</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">graph_to_gdfs</span><span class="p">(</span><span class="n">export_graph</span><span class="p">)</span>
 <span class="n">nodes</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"nodes.gpkg"</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"GPKG"</span><span class="p">)</span>
 <span class="n">edges</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"edges.gpkg"</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"edges"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"GPKG"</span><span class="p">)</span>
 <span class="n">ox</span><span class="o">.</span><span class="n">save_graphml</span><span class="p">(</span><span class="n">export_graph</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"network.graphml"</span><span class="p">)</span>
+
+<span class="n">restored</span> <span class="o">=</span> <span class="n">ox</span><span class="o">.</span><span class="n">load_graphml</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"network.graphml"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">restored</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">export_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">restored</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">keys</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">export_graph</span><span class="o">.</span><span class="n">edges</span><span class="p">(</span><span class="n">keys</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"GraphML preserved node IDs and directed edge keys."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>GraphML preserved node IDs and directed edge keys.
+</pre></div>
+</div>
+</div>
 </div>
 <p>GeoPackage is convenient for GIS inspection; GraphML preserves graph structure for
 NetworkX and other network tools. GraphML has stricter attribute serialization rules,
@@ -926,7 +846,7 @@ repeatable. The cell below runs it on a toy graph with a two-node island attache
         <span class="s2">"strong components"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">strong</span><span class="p">),</span>
         <span class="s2">"largest strong share"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">strong</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
         <span class="s2">"one-way share"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"oneway"</span><span class="p">))</span> <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">edge_data</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">"total length (km)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">length</span> <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">lengths</span> <span class="k">if</span> <span class="n">length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"directed edge km"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">length</span> <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">lengths</span> <span class="k">if</span> <span class="n">length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
         <span class="s2">"edges without length"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">length</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">lengths</span><span class="p">),</span>
     <span class="p">}</span>
 
@@ -943,24 +863,12 @@ repeatable. The cell below runs it on a toy graph with a two-node island attache
 </div>
 </div>
 </details>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>nodes                  83
-edges                  290
-weak components        2
-largest weak share     0.976
-strong components      2
-largest strong share   0.976
-one-way share          0.0
-total length (km)      29.0
-edges without length   0
-</pre></div>
-</div>
-</div>
 </div>
 <p>The island splits the graph into two weak components, and the largest holds 97.6% of the nodes.
 A comparison made with <code class="docutils literal notranslate"><span class="pre">retain_all=True</span></code> would carry such islands into every statistic,
 which is another reason the protocol fixes component retention. The same report on the
 Columbia graph is:</p>
+<p>The length check sums directed edges. Two directions along the same street contribute twice. Use the physical street segments when the question concerns the amount of pavement.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -975,14 +883,14 @@ Columbia graph is:</p>
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>nodes                  32228
-edges                  92112
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>nodes                  32258
+edges                  92180
 weak components        1
 largest weak share     1.0
 strong components      1
 largest strong share   1.0
 one-way share          0.0
-total length (km)      5122.9
+directed edge km       5124.3
 edges without length   0
 </pre></div>
 </div>
