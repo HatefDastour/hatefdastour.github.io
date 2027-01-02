@@ -62,6 +62,8 @@
     <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_02/Intro2TS_C02S01';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -178,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -328,11 +330,11 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction">2.1.1. Introduction</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2.1.2. Types of Missing Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-completely-at-random-mcar">2.1.3. Missing Completely at Random (MCAR)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-at-random-mar">2.1.4. Missing at Random (MAR)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-not-at-random-mnar">2.1.5. Missing Not at Random (MNAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-pattern-and-the-mechanism">2.1.1. The pattern and the mechanism</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-completely-at-random-mcar">2.1.2. Missing Completely at Random (MCAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-at-random-mar">2.1.3. Missing at Random (MAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-not-at-random-mnar">2.1.4. Missing Not at Random (MNAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-can-the-record-tell-us">2.1.5. What can the record tell us?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">2.1.6. Practice exercises</a></li>
 </ul>
             </nav>
@@ -345,232 +347,73 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <div class="important admonition">
-<p class="admonition-title">Remark</p>
-<p>Please be aware that these lecture notes are accessible online in an ‘<strong>early access</strong>’ format. They are actively being developed, and certain sections will be further enriched to provide a comprehensive understanding of the subject matter.</p>
-</div>
-<section class="tex2jax_ignore mathjax_ignore" id="types-of-missing-data">
+  <section class="tex2jax_ignore mathjax_ignore" id="types-of-missing-data">
 <h1><span class="section-number">2.1. </span>Types of Missing Data<a class="headerlink" href="#types-of-missing-data" title="Link to this heading">#</a></h1>
-<p>Imagine you’re following a recipe to cook a special dinner, but when you check your pantry, you discover that several key ingredients are missing. Some ingredients might be missing because:</p>
-<ul class="simple">
-<li><p>You forgot to buy them (random oversight)</p></li>
-<li><p>You used them for another dish and forgot to replace them (missing based on your cooking history)</p></li>
-<li><p>You deliberately avoid buying expensive ingredients (missing based on the ingredient’s characteristics)</p></li>
-</ul>
-<p>Just like missing ingredients can ruin a dish or force you to modify your cooking approach, missing data can lead to inaccurate analysis and poor decision-making in research. Understanding <em>why</em> the data is missing is crucial for choosing the right approach to handle it.</p>
-<p>Missing data is a common challenge in research and data analysis, often affecting the validity and reliability of results. Understanding the different types of missing data is crucial for selecting appropriate handling methods and ensuring accurate interpretations.</p>
-<section id="introduction">
-<h2><span class="section-number">2.1.1. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">#</a></h2>
-<p>Missing data occurs when no value is stored for a variable in an observation. This can happen due to various reasons, such as equipment errors, incorrect measurements, or manual data entry procedures. The way data is missing can significantly impact the analysis and the choice of imputation methods <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id36" title="Gianluca Baio and Baptiste Leurent. An Introduction to Handling Missing Data in Health Economic Evaluations. In Jeff Round, editor, Care at the End of Life, pages 73–85. Springer International Publishing, Cham, 2016. doi:10.1007/978-3-319-28267-1_6.">Baio and Leurent, 2016</a>, <a class="reference internal" href="../References.html#id151" title="Menna Ibrahim Gabr, Yehia Mostafa Helmy, and Doaa Saad Elzanfaly. Effect of Missing Data Types and Imputation Methods on Supervised Classifiers: An Evaluation Study. Big Data and Cognitive Computing, 7(1):55, March 2023. Number: 1 Publisher: Multidisciplinary Digital Publishing Institute. doi:10.3390/bdcc7010055.">Gabr <em>et al.</em>, 2023</a>, <a class="reference internal" href="../References.html#id418" title="Janani Venugopalan, Nikhil Chanani, Kevin Maher, and May D. Wang. Novel Data Imputation for Multiple Types of Missing Data in Intensive Care Units. IEEE Journal of Biomedical and Health Informatics, 23(3):1243–1250, May 2019. doi:10.1109/JBHI.2018.2883606.">Venugopalan <em>et al.</em>, 2019</a>]</span>.</p>
-</section>
-<section id="id2">
-<h2><span class="section-number">2.1.2. </span>Types of Missing Data<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>There are three primary types of missing data:</p>
-<ol class="arabic simple">
-<li><p>Missing Completely at Random (MCAR)</p></li>
-<li><p>Missing at Random (MAR)</p></li>
-<li><p>Missing Not at Random (MNAR)</p></li>
-</ol>
+<p>A river gauge reports every half hour. Just when a storm reaches the station, the readings stop. Did the transmitter lose power? Did a crew take the gauge offline? Did the river rise above the sensor’s range?</p>
+<p>All three explanations could produce the same blank stretch on a plot. They have different implications for estimating the flood peak. If high water itself stops the gauge, the most important readings may also be the ones most likely to disappear.</p>
+<section id="the-pattern-and-the-mechanism">
+<h2><span class="section-number">2.1.1. </span>The pattern and the mechanism<a class="headerlink" href="#the-pattern-and-the-mechanism" title="Link to this heading">#</a></h2>
+<p>A <strong>pattern</strong> describes which measurements are missing and when. A <strong>mechanism</strong> describes how the probability of losing a reading depends on the data. The distinction matters when choosing an analysis and interpreting its results <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id36" title="Gianluca Baio and Baptiste Leurent. An Introduction to Handling Missing Data in Health Economic Evaluations. In Jeff Round, editor, Care at the End of Life, pages 73–85. Springer International Publishing, Cham, 2016. doi:10.1007/978-3-319-28267-1_6.">Baio and Leurent, 2016</a>, <a class="reference internal" href="../References.html#id151" title="Menna Ibrahim Gabr, Yehia Mostafa Helmy, and Doaa Saad Elzanfaly. Effect of Missing Data Types and Imputation Methods on Supervised Classifiers: An Evaluation Study. Big Data and Cognitive Computing, 7(1):55, March 2023. Number: 1 Publisher: Multidisciplinary Digital Publishing Institute. doi:10.3390/bdcc7010055.">Gabr <em>et al.</em>, 2023</a>, <a class="reference internal" href="../References.html#id418" title="Janani Venugopalan, Nikhil Chanani, Kevin Maher, and May D. Wang. Novel Data Imputation for Multiple Types of Missing Data in Intensive Care Units. IEEE Journal of Biomedical and Health Informatics, 23(3):1243–1250, May 2019. doi:10.1109/JBHI.2018.2883606.">Venugopalan <em>et al.</em>, 2019</a>]</span>.</p>
+<p>Let <span class="math notranslate nohighlight">\(M_t=1\)</span> when the gauge reading at time <span class="math notranslate nohighlight">\(t\)</span> is missing and <span class="math notranslate nohighlight">\(M_t=0\)</span> otherwise. Let <span class="math notranslate nohighlight">\(X\)</span> include recorded information such as maintenance schedules, rain and earlier readings. Let <span class="math notranslate nohighlight">\(Y\)</span> denote the unobserved height at the gap. In this simplified example, ask whether the missingness probability changes with <span class="math notranslate nohighlight">\(X\)</span>, with <span class="math notranslate nohighlight">\(Y\)</span>, or with both.</p>
 </section>
 <section id="missing-completely-at-random-mcar">
-<h2><span class="section-number">2.1.3. </span>Missing Completely at Random (MCAR)<a class="headerlink" href="#missing-completely-at-random-mcar" title="Link to this heading">#</a></h2>
-<p>Missing Completely at Random (MCAR) is one of the three primary types of missing data in statistical analysis. It represents the most favorable scenario for handling missing data, as it introduces the least amount of bias into the analysis.</p>
-<p>MCAR occurs when there are no systematic differences between the missing values and the observed values <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id186" title="Daniel F. Heitjan and Srabashi Basu. Distinguishing “Missing at Random” and “Missing Completely at Random”. The American Statistician, 50(3):207–213, August 1996. doi:10.1080/00031305.1996.10474381.">Heitjan and Basu, 1996</a>, <a class="reference internal" href="../References.html#id296" title="Geert Molenberghs and Geert Verbeke. Generalized Estimating Equations. In Models for Discrete Longitudinal Data, pages 151–187. Springer, New York, NY, 2005. URL: https://doi.org/10.1007/0-387-28980-1_8 (visited on 2024-12-21), doi:10.1007/0-387-28980-1_8.">Molenberghs and Verbeke, 2005</a>]</span>. In other words, the probability that a value is missing is unrelated to any observed or unobserved data in the dataset. This means that the missingness is entirely random and does not depend on any variables or characteristics of the data.</p>
-<div class="admonition-characteristics-of-mcar admonition">
-<p class="admonition-title">Characteristics of MCAR</p>
-<ol class="arabic simple">
-<li><p><strong>Unbiased nature</strong>: The missing data mechanism does not depend on the values of any variables, whether observed or missing <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../References.html#id186" title="Daniel F. Heitjan and Srabashi Basu. Distinguishing “Missing at Random” and “Missing Completely at Random”. The American Statistician, 50(3):207–213, August 1996. doi:10.1080/00031305.1996.10474381.">Heitjan and Basu, 1996</a>]</span>.</p></li>
-<li><p><strong>Equal probability</strong>: Each data point has an equal chance of being missing, regardless of its value or the values of other variables.</p></li>
-<li><p><strong>Least problematic</strong>: Among the types of missing data, MCAR is considered the least problematic for statistical analysis <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id296" title="Geert Molenberghs and Geert Verbeke. Generalized Estimating Equations. In Models for Discrete Longitudinal Data, pages 151–187. Springer, New York, NY, 2005. URL: https://doi.org/10.1007/0-387-28980-1_8 (visited on 2024-12-21), doi:10.1007/0-387-28980-1_8.">Molenberghs and Verbeke, 2005</a>]</span>.</p></li>
-</ol>
-</div>
-<p>Understanding these characteristics is crucial for researchers to identify MCAR in their datasets. However, determining whether data truly meets MCAR criteria can be challenging. To address this, researchers have developed methods to test for MCAR.</p>
-<div class="tip admonition">
-<p class="admonition-title">Testing for MCAR</p>
-<p>Determining whether data is MCAR can be challenging, but there are methods to test this assumption:</p>
-<ol class="arabic simple">
-<li><p><strong>Little’s MCAR test</strong>: This statistical test, developed by Roderick J. A. Little in 1988, can be used to assess whether the data is MCAR. If the test result is not significant, it suggests that the MCAR assumption may be valid <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../References.html#id246" title="Cheng Li. Little's Test of Missing Completely at Random. The Stata Journal, 13(4):795–809, December 2013. Publisher: SAGE Publications. doi:10.1177/1536867X1301300407.">Li, 2013</a>, <a class="reference internal" href="../References.html#id263" title="Roderick J. A. Little. A Test of Missing Completely at Random for Multivariate Data with Missing Values. Journal of the American Statistical Association, 83(404):1198–1202, December 1988. Publisher: ASA Website. URL: https://www.tandfonline.com/doi/abs/10.1080/01621459.1988.10478722 (visited on 2024-12-22), doi:10.1080/01621459.1988.10478722.">Little, 1988</a>]</span>.</p></li>
-<li><p><strong>Covariance matrix analysis</strong>: Recent research has proposed methods for testing MCAR based on sample covariance matrices, particularly useful for high-dimensional datasets <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../References.html#id51" title="Alberto Bordino and Thomas B. Berrett. Tests of Missing Completely At Random based on sample covariance matrices. December 2024. arXiv:2401.05256 [math]. doi:10.48550/arXiv.2401.05256.">Bordino and Berrett, 2024</a>]</span>.</p></li>
-</ol>
-</div>
-<p>Once MCAR is established or assumed, it has specific implications for data analysis. These implications guide researchers in choosing appropriate statistical methods and interpreting results.</p>
-<div class="attention admonition">
-<p class="admonition-title">Implications for Analysis</p>
-<p>When data is MCAR:</p>
-<ol class="arabic simple">
-<li><p><strong>Complete case analysis</strong>: Simple methods like complete case analysis (listwise deletion) may be appropriate, as they are less likely to introduce bias <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../References.html#id127" title="Conor Dolan, Sophie Van Der Sluis, and Raoul Grasman. A Note on Normal Theory Power Calculation in SEM With Data Missing Completely at Random. Structural Equation Modeling: A Multidisciplinary Journal, 12(2):245–262, April 2005. doi:10.1207/s15328007sem1202_4.">Dolan <em>et al.</em>, 2005</a>]</span>.</p></li>
-<li><p><strong>Power considerations</strong>: While MCAR data doesn’t introduce bias, it can still affect statistical power. Researchers should consider this when planning sample sizes and conducting power analyses <span class="bibtex-citation" id="id9">[<a class="reference internal" href="../References.html#id127" title="Conor Dolan, Sophie Van Der Sluis, and Raoul Grasman. A Note on Normal Theory Power Calculation in SEM With Data Missing Completely at Random. Structural Equation Modeling: A Multidisciplinary Journal, 12(2):245–262, April 2005. doi:10.1207/s15328007sem1202_4.">Dolan <em>et al.</em>, 2005</a>]</span>.</p></li>
-<li><p><strong>Imputation methods</strong>: Although simpler methods can be used, more sophisticated imputation techniques can still improve efficiency and statistical power.</p></li>
-</ol>
-</div>
-<p>Despite its advantages, MCAR has limitations and considerations that researchers must keep in mind when working with missing data.</p>
-<div class="danger admonition">
-<p class="admonition-title">Limitations and Considerations</p>
-<ol class="arabic simple">
-<li><p><strong>Rarity in practice</strong>: True MCAR is relatively rare in real-world scenarios. Often, data that appears to be MCAR may actually be Missing at Random (MAR) or Missing Not at Random (MNAR) <span class="bibtex-citation" id="id10">[<a class="reference internal" href="../References.html#id186" title="Daniel F. Heitjan and Srabashi Basu. Distinguishing “Missing at Random” and “Missing Completely at Random”. The American Statistician, 50(3):207–213, August 1996. doi:10.1080/00031305.1996.10474381.">Heitjan and Basu, 1996</a>]</span>.</p></li>
-<li><p><strong>Assumption verification</strong>: It’s crucial to verify the MCAR assumption before proceeding with analysis, as violations can lead to biased results <span class="bibtex-citation" id="id11">[<a class="reference internal" href="../References.html#id186" title="Daniel F. Heitjan and Srabashi Basu. Distinguishing “Missing at Random” and “Missing Completely at Random”. The American Statistician, 50(3):207–213, August 1996. doi:10.1080/00031305.1996.10474381.">Heitjan and Basu, 1996</a>]</span>.</p></li>
-<li><p><strong>Impact on analysis</strong>: Even if data is MCAR, the loss of data can still affect the precision of estimates and reduce statistical power <span class="bibtex-citation" id="id12">[<a class="reference internal" href="../References.html#id186" title="Daniel F. Heitjan and Srabashi Basu. Distinguishing “Missing at Random” and “Missing Completely at Random”. The American Statistician, 50(3):207–213, August 1996. doi:10.1080/00031305.1996.10474381.">Heitjan and Basu, 1996</a>]</span>.</p></li>
-</ol>
-</div>
-<p>To better illustrate MCAR, let’s consider some real-world examples:</p>
-<div class="proof example admonition" id="example_C02S02_01">
-<p class="admonition-title"><span class="caption-number">Example 2.1 </span> (Examples of MCAR)</p>
-<section class="example-content" id="proof-content">
-<ol class="arabic simple">
-<li><p><strong>Equipment malfunction</strong>: Equipment failure in a clinic can cause missing data, as in the case of an MRI scanner experiencing machine failure <span class="bibtex-citation" id="id13">[<a class="reference internal" href="../References.html#id264" title="Wouter van Loon, Marjolein Fokkema, Frank de Vos, Marisa Koini, Reinhold Schmidt, and Mark de Rooij. Imputation of missing values in multi-view data. Information Fusion, 111:102524, November 2024. URL: https://www.sciencedirect.com/science/article/pii/S1566253524003026 (visited on 2024-12-31), doi:10.1016/j.inffus.2024.102524.">van Loon <em>et al.</em>, 2024</a>]</span>.</p></li>
-<li><p><strong>MRI Scanner Malfunction</strong>: In a clinical setting, an MRI scanner unexpectedly breaks down, resulting in missing data for patients scheduled during the downtime. The failure is purely mechanical and unrelated to patient characteristics <span class="bibtex-citation" id="id14">[<a class="reference internal" href="../References.html#id264" title="Wouter van Loon, Marjolein Fokkema, Frank de Vos, Marisa Koini, Reinhold Schmidt, and Mark de Rooij. Imputation of missing values in multi-view data. Information Fusion, 111:102524, November 2024. URL: https://www.sciencedirect.com/science/article/pii/S1566253524003026 (visited on 2024-12-31), doi:10.1016/j.inffus.2024.102524.">van Loon <em>et al.</em>, 2024</a>]</span>.</p></li>
-<li><p><strong>Data entry errors</strong>: In a large-scale survey, some responses are accidentally not entered into the database due to random human error. The probability of a response being missed is the same for all participants and unrelated to their characteristics or responses.</p></li>
-<li><p><strong>Sample loss</strong>: In a longitudinal study tracking plant growth, some plants are accidentally knocked over and destroyed by a researcher. The chance of a plant being destroyed is equal for all plants and unrelated to their growth rate or any other variable being studied <span class="bibtex-citation" id="id15">[<a class="reference internal" href="../References.html#id94" title="Rémi Colin-Chevalier, Frédéric Dutheil, Sébastien Cambier, Samuel Dewavrin, Thomas Cornet, Julien Steven Baker, and Bruno Pereira. Methodological Issues in Analyzing Real-World Longitudinal Occupational Health Data: A Useful Guide to Approaching the Topic. International Journal of Environmental Research and Public Health, 19(12):7023, June 2022. doi:10.3390/ijerph19127023.">Colin-Chevalier <em>et al.</em>, 2022</a>]</span>.</p></li>
-<li><p><strong>Random survey non-response</strong>: In a community health survey, some participants randomly forget to answer certain questions. The likelihood of skipping a question is the same for all participants and unrelated to their health status or any other factor <span class="bibtex-citation" id="id16">[<a class="reference internal" href="../References.html#id94" title="Rémi Colin-Chevalier, Frédéric Dutheil, Sébastien Cambier, Samuel Dewavrin, Thomas Cornet, Julien Steven Baker, and Bruno Pereira. Methodological Issues in Analyzing Real-World Longitudinal Occupational Health Data: A Useful Guide to Approaching the Topic. International Journal of Environmental Research and Public Health, 19(12):7023, June 2022. doi:10.3390/ijerph19127023.">Colin-Chevalier <em>et al.</em>, 2022</a>]</span>.</p></li>
-<li><p><strong>Randomized missing data in clinical trials</strong>: In a drug efficacy study, researchers deliberately omit a random subset of data points to test the robustness of their analysis methods. The omissions are truly random and not related to any participant characteristics or study variables <span class="bibtex-citation" id="id17">[<a class="reference internal" href="../References.html#id386" title="Andrew Smith and Charles Elkan. A Bayesian network framework for reject inference. In Proceedings of the tenth ACM SIGKDD international conference on Knowledge discovery and data mining, 286–295. Seattle WA USA, August 2004. ACM. doi:10.1145/1014052.1014085.">Smith and Elkan, 2004</a>]</span>.</p></li>
-</ol>
-</section>
-</div><p>Understanding MCAR is essential for researchers and data analysts, as it informs the choice of missing data handling techniques and helps in assessing the potential impact on study results. While MCAR represents the ideal scenario for missing data, it’s important to carefully evaluate whether this assumption holds in practice and consider alternative approaches when it doesn’t.</p>
+<h2><span class="section-number">2.1.2. </span>Missing Completely at Random (MCAR)<a class="headerlink" href="#missing-completely-at-random-mcar" title="Link to this heading">#</a></h2>
+<p>Suppose a faulty data transfer discards a random sample of records, independently of the timestamp, weather and water level. Under this assumption,</p>
+<div class="math notranslate nohighlight">
+\[
+P(M_t=1\mid X,Y)=P(M_t=1).
+\]</div>
+<p>The remaining readings still represent the distribution of heights in expectation. We have fewer observations, however, and some adjacent pairs are lost. Even random deletion can distort a lag calculation if we treat the remaining rows as equally spaced.</p>
 </section>
 <section id="missing-at-random-mar">
-<h2><span class="section-number">2.1.4. </span>Missing at Random (MAR)<a class="headerlink" href="#missing-at-random-mar" title="Link to this heading">#</a></h2>
-<p>Missing at Random (MAR) is a crucial concept in the field of data analysis and statistics, representing one of the three main types of missing data mechanisms. It is more common than Missing Completely at Random (MCAR) and often more realistic in real-world scenarios.</p>
-<p>MAR occurs when the probability of missing data on a variable Y depends on other observed variables in the dataset, but not on the values of Y itself (after controlling for the other variables). In other words, the missingness is related to observed data but not to unobserved data.</p>
-<div class="admonition-characteristics-of-mar admonition">
-<p class="admonition-title">Characteristics of MAR</p>
-<ol class="arabic simple">
-<li><p><strong>Conditional randomness</strong>: The missingness is random once you account for the observed data.</p></li>
-<li><p><strong>Predictability</strong>: The pattern of missing data can be predicted from other variables in the dataset.</p></li>
-<li><p><strong>Partial observability</strong>: While the missingness is related to observed variables, it’s not related to the unobserved values of the variable with missing data.</p></li>
-</ol>
-</div>
-<p>To better understand MAR, it’s helpful to look at practical examples that illustrate how missingness depends on observed data.</p>
-<div class="proof example admonition" id="example_C02S02_02">
-<p class="admonition-title"><span class="caption-number">Example 2.2 </span> (Examples of MCAR)</p>
-<section class="example-content" id="proof-content">
-<ol class="arabic simple">
-<li><p><strong>Age and Work Experience in Clinical Trials</strong>: In clinical studies, older patients or those with less work experience may be more prone to having missing data for variables like blood pressure or salary. This missingness is explainable by observed covariates (age, work experience) and can be addressed through imputation or modeling approaches <span class="bibtex-citation" id="id18">[<a class="reference internal" href="../References.html#id101" title="Melissa R Dale, Anil Jain, and Arun Ross. On Missing Scores in Evolving Multibiometric Systems. In 2022 26th International Conference on Pattern Recognition (ICPR), 982–988. 2022. doi:10.1109/ICPR56361.2022.9956535.">Dale <em>et al.</em>, 2022</a>]</span>.</p></li>
-<li><p><strong>Age-Related Income Data Missingness</strong>: A study on job applicants reveals that the likelihood of missing income data varies with respondents’ age. Both older and younger applicants show a higher tendency to have incomplete income information <span class="bibtex-citation" id="id19">[<a class="reference internal" href="../References.html#id169" title="Cong Guo, Wei Yang, Zheng Li, and Chun Liu. A novel feature selection framework for incomplete data. Chemometrics and Intelligent Laboratory Systems, 252:105193, September 2024. doi:10.1016/j.chemolab.2024.105193.">Guo <em>et al.</em>, 2024</a>]</span>.</p></li>
-</ol>
-<p><strong>Education Level Affecting Income Disclosure</strong>: Survey data indicates that respondents with higher education levels are less likely to report their income. Importantly, the probability of missing income data is not correlated with the actual income values themselves <span class="bibtex-citation" id="id20">[<a class="reference internal" href="../References.html#id433" title="Machelle D. Wilson and Kerstin Lueck. Working with Missing Data: Imputation of Nonresponse Items in Categorical Survey Data with a Non-Monotone Missing Pattern. Journal of Applied Mathematics, 2014(1):368791, 2014. doi:10.1155/2014/368791.">Wilson and Lueck, 2014</a>]</span>.</p>
-<ol class="arabic simple" start="4">
-<li><p><strong>Age as a Predictor of Income Missingness</strong>: In income surveys, older participants demonstrate a lower propensity to disclose their income, making age a significant predictor of data missingness.</p></li>
-<li><p><strong>Symptom Severity Influencing Assessment Completion</strong>: Medical studies show that patients experiencing more severe symptoms are more likely to complete all assessments. Consequently, symptom severity becomes a predictor of missingness for other variables in the study.</p></li>
-</ol>
-</section>
-</div><p>These examples highlight how MAR differs from MCAR by introducing a dependency on observed factors. However, identifying MAR in practice can be challenging due to its reliance on unobserved data mechanisms.</p>
-<div class="tip admonition">
-<p class="admonition-title">Testing and Identifying MAR</p>
-<ol class="arabic simple">
-<li><p><strong>Difficulty in testing</strong>: It’s challenging to definitively test for MAR because it involves unobserved data <span class="bibtex-citation" id="id21">[<a class="reference internal" href="../References.html#id263" title="Roderick J. A. Little. A Test of Missing Completely at Random for Multivariate Data with Missing Values. Journal of the American Statistical Association, 83(404):1198–1202, December 1988. Publisher: ASA Website. URL: https://www.tandfonline.com/doi/abs/10.1080/01621459.1988.10478722 (visited on 2024-12-22), doi:10.1080/01621459.1988.10478722.">Little, 1988</a>]</span>.</p></li>
-<li><p><strong>Comparison with observed data</strong>: Researchers can examine relationships between missingness and observed variables to support the MAR assumption.</p></li>
-<li><p><strong>Sensitivity analysis</strong>: Conducting sensitivity analyses can help assess the robustness of results under different missing data assumptions.</p></li>
-</ol>
-</div>
-<p>Once MAR is assumed or identified, it has significant implications for how researchers handle and analyze their data. These implications guide decisions about which statistical methods are most appropriate.</p>
-<div class="attention admonition">
-<p class="admonition-title">Implications for Analysis</p>
-<p>When data is MAR <span class="bibtex-citation" id="id22">[<a class="reference internal" href="../References.html#id61" title="Andrew Briggs, Taane Clark, Jane Wolstenholme, and Philip Clarke. Missing.... presumed at random: cost‐analysis of incomplete data. Health Economics, 12(5):377–392, May 2003. URL: https://onlinelibrary.wiley.com/doi/10.1002/hec.766 (visited on 2024-12-22), doi:10.1002/hec.766.">Briggs <em>et al.</em>, 2003</a>]</span>:</p>
-<ol class="arabic simple">
-<li><p><strong>Bias reduction</strong>: Unlike MCAR, simple methods like complete case analysis can lead to biased results under MAR.</p></li>
-<li><p><strong>Imputation methods</strong>: More sophisticated imputation techniques, such as multiple imputation or maximum likelihood estimation, are often necessary and can provide unbiased estimates.</p></li>
-<li><p><strong>Auxiliary variables</strong>: Including variables related to the missingness mechanism in the analysis can help reduce bias and improve efficiency.</p></li>
-</ol>
-</div>
-<p>Despite its advantages over MNAR, MAR comes with its own limitations that researchers must consider during analysis and interpretation.</p>
-<div class="danger admonition">
-<p class="admonition-title">Limitations and Considerations</p>
-<ol class="arabic simple">
-<li><p><strong>Assumption strength</strong>: MAR is a stronger assumption than MCAR but weaker than Missing Not at Random (MNAR) <span class="bibtex-citation" id="id23">[<a class="reference internal" href="../References.html#id38" title="Amanda N. Baraldi and Craig K. Enders. An introduction to modern missing data analyses. Journal of School Psychology, 48(1):5–37, February 2010. doi:10.1016/j.jsp.2009.10.001.">Baraldi and Enders, 2010</a>]</span>.</p></li>
-<li><p><strong>Practical implications</strong>: In practice, the distinction between MAR and MNAR can be subtle and often requires subject-matter expertise to determine.</p></li>
-<li><p><strong>Model complexity</strong>: Handling MAR data often requires more complex statistical models and imputation techniques compared to MCAR <span class="bibtex-citation" id="id24">[<a class="reference internal" href="../References.html#id30" title="Peter C. Austin, Ian R. White, Douglas S. Lee, and Stef Van Buuren. Missing Data in Clinical Research: A Tutorial on Multiple Imputation. Canadian Journal of Cardiology, 37(9):1322–1331, September 2021. doi:10.1016/j.cjca.2020.11.010.">Austin <em>et al.</em>, 2021</a>]</span>.</p></li>
-</ol>
-</div>
-<p>Understanding these limitations underscores why researchers must carefully evaluate whether their data meets the MAR assumption before proceeding with analysis. Despite these challenges, MAR remains an important framework for addressing missingness in many real-world datasets.</p>
-<div class="admonition-importance-in-research admonition">
-<p class="admonition-title">Importance in Research</p>
-<p>Understanding MAR is crucial for several reasons:</p>
-<ol class="arabic simple">
-<li><p>It guides the selection of appropriate missing data handling techniques.</p></li>
-<li><p>It helps researchers assess potential biases in their analyses.</p></li>
-<li><p>It informs the design of data collection procedures to minimize the impact of missing data.</p></li>
-</ol>
-</div>
-<p>In conclusion, Missing at Random represents a common and important missing data mechanism in research and data analysis. While it presents challenges compared to MCAR, understanding MAR and applying appropriate techniques can lead to more accurate and reliable results in the presence of missing data. By leveraging observed variables that predict missingness, researchers can mitigate biases and improve their analyses’ robustness and validity.</p>
+<h2><span class="section-number">2.1.3. </span>Missing at Random (MAR)<a class="headerlink" href="#missing-at-random-mar" title="Link to this heading">#</a></h2>
+<p>Suppose the station runs on battery power during recorded storms. The chance of a missed reading is 10% during storms and 1% otherwise. Within each group, losing a reading is unrelated to the river height. Then</p>
+<div class="math notranslate nohighlight">
+\[
+P(M_t=1\mid X,Y)=P(M_t=1\mid X).
+\]</div>
+<p><strong>At random</strong> here means conditional on the recorded information. Storms may coincide with high water. An average of the available readings can therefore underrepresent high water even under MAR.</p>
+<p>For example, suppose 100 storm hours average 8 ft and 100 dry hours average 4 ft. The full mean is 6 ft. If 90 storm hours and 99 dry hours remain and each group retains its original mean, the pooled mean becomes <span class="math notranslate nohighlight">\((90\times8+99\times4)/189\approx5.90\)</span> ft. Giving the two group means their original equal weights restores 6 ft in this example. This adjustment requires both the original group sizes and representative readings within each group.</p>
 </section>
 <section id="missing-not-at-random-mnar">
-<h2><span class="section-number">2.1.5. </span>Missing Not at Random (MNAR)<a class="headerlink" href="#missing-not-at-random-mnar" title="Link to this heading">#</a></h2>
-<p>Missing Not at Random (MNAR) is the most complex and challenging type of missing data mechanism. It represents a situation where the missingness is related to unobserved data, making it particularly difficult to handle in statistical analyses.</p>
-<p>MNAR occurs when the probability of missing data on a variable Y depends on the unobserved values of Y itself, even after controlling for other observed variables. In other words, the reason for the missingness is directly related to the information that is missing <span class="bibtex-citation" id="id25">[<a class="reference internal" href="../References.html#id322" title="Alma Pedersen, Ellen Mikkelsen, Deirdre Cronin-Fenton, Nickolaj Kristensen, Tra My Pham, Lars Pedersen, and Irene Petersen. Missing data and multiple imputation in clinical epidemiological research. Clinical Epidemiology, Volume 9:157–166, March 2017. URL: https://www.dovepress.com/missing-data-and-multiple-imputation-in-clinical-epidemiological-resea-peer-reviewed-article-CLEP (visited on 2024-12-22), doi:10.2147/CLEP.S129785.">Pedersen <em>et al.</em>, 2017</a>]</span>.</p>
-<div class="admonition-characteristics-of-mnar admonition">
-<p class="admonition-title">Characteristics of MNAR</p>
-<ol class="arabic simple">
-<li><p><strong>Non-ignorable missingness</strong>: The missing data mechanism cannot be ignored and must be explicitly modeled to obtain unbiased estimates.</p></li>
-<li><p><strong>Systematic pattern</strong>: There is a systematic relationship between the propensity of missing values and the missing values themselves.</p></li>
-<li><p><strong>Potential for severe bias</strong>: MNAR can lead to significant bias in analyses if not properly addressed.</p></li>
-</ol>
-</div>
-<p>To better understand MNAR, let’s consider some real-world examples that illustrate how missingness can be related to unobserved data:</p>
-<div class="proof example admonition" id="example_C02S02_03">
-<p class="admonition-title"><span class="caption-number">Example 2.3 </span> (Examples of MNAR)</p>
-<section class="example-content" id="proof-content">
-<ol class="arabic simple">
-<li><p><strong>Disease Status Influencing Data Recording</strong>: The presence of a specific disease may increase the likelihood of its status being recorded due to associated medical follow-ups and tests. This creates a direct link between the unobserved disease status and the probability of missingness <span class="bibtex-citation" id="id26">[<a class="reference internal" href="../References.html#id190" title="Anastasiia Holovchak, Helen McIlleron, Paolo Denti, and Michael Schomaker. Recoverability of causal effects under presence of missing data: a longitudinal case study. Biostatistics, pages kxae044, November 2024. doi:10.1093/biostatistics/kxae044.">Holovchak <em>et al.</em>, 2024</a>]</span>.</p></li>
-<li><p><strong>Depression Severity Affecting Follow-up Participation</strong>: In a longitudinal study on depression, individuals with severe depression might be less likely to complete follow-up assessments. This results in missingness directly related to the unobserved depression scores.</p></li>
-<li><p><strong>Latent Variable Influence</strong>: Unobserved variables like socioeconomic status (SES) can simultaneously affect the missingness of disease indicators and treatment choices. This creates a complex MNAR scenario where the missing data mechanism is tied to unobserved factors <span class="bibtex-citation" id="id27">[<a class="reference internal" href="../References.html#id190" title="Anastasiia Holovchak, Helen McIlleron, Paolo Denti, and Michael Schomaker. Recoverability of causal effects under presence of missing data: a longitudinal case study. Biostatistics, pages kxae044, November 2024. doi:10.1093/biostatistics/kxae044.">Holovchak <em>et al.</em>, 2024</a>]</span>.</p></li>
-<li><p><strong>Income-Related Self-Censoring</strong>: In salary surveys, high-income earners may be more inclined to withhold their income information. This creates a direct relationship between the likelihood of missingness and the unobserved income values.</p></li>
-<li><p><strong>Self-Censoring in Smoking Studies</strong>: Participants who relapse into smoking may be more likely to drop out of a smoking cessation study. This results in missing data on smoking status that is directly caused by the unobserved smoking behavior <span class="bibtex-citation" id="id28">[<a class="reference internal" href="../References.html#id160" title="Simon B. Goldberg, Daniel M. Bolt, and Richard J. Davidson. Data Missing Not at Random in Mobile Health Research: Assessment of the Problem and a Case for Sensitivity Analyses. Journal of Medical Internet Research, 23(6):e26749, June 2021. doi:10.2196/26749.">Goldberg <em>et al.</em>, 2021</a>]</span>.</p></li>
-</ol>
+<h2><span class="section-number">2.1.4. </span>Missing Not at Random (MNAR)<a class="headerlink" href="#missing-not-at-random-mnar" title="Link to this heading">#</a></h2>
+<p>Suppose the sensor fails above a particular water level. Even after accounting for recorded rain, maintenance and earlier readings, the unobserved height still affects whether the gauge reports. Then, for some values,</p>
+<div class="math notranslate nohighlight">
+\[
+P(M_t=1\mid X,Y)\ne P(M_t=1\mid X).
+\]</div>
+<p>A line joining the readings before and after a flood could erase the peak. Check an upstream gauge, high-water marks or inspection records. If the peak remains uncertain, show how conclusions change across plausible heights. Randomly hiding ordinary readings cannot establish how well a method recovers an unrecorded extreme.</p>
 </section>
-</div><p>These examples highlight the challenge of MNAR: the very data we’re missing could be crucial for understanding why it’s missing. This characteristic has significant implications for data analysis.</p>
-<div class="attention admonition">
-<p class="admonition-title">Implications for Analysis</p>
-<p>When data is MNAR:</p>
-<ol class="arabic simple">
-<li><p><strong>Complexity in handling</strong>: Standard imputation methods and complete case analysis are generally inadequate and can lead to biased results.</p></li>
-<li><p><strong>Model-based approaches</strong>: Specialized techniques that explicitly model the missing data mechanism are often required.</p></li>
-<li><p><strong>Sensitivity analysis</strong>: Due to the difficulty in verifying MNAR, sensitivity analyses are crucial to assess the impact of different missing data assumptions on results.</p></li>
-</ol>
+<section id="what-can-the-record-tell-us">
+<h2><span class="section-number">2.1.5. </span>What can the record tell us?<a class="headerlink" href="#what-can-the-record-tell-us" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Evidence</p></th>
+<th class="head"><p>What to investigate</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Gaps occur more often during recorded storms</p></td>
+<td><p>Check power logs and compare stations during the same storms.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Several instruments stop at the same instant</p></td>
+<td><p>Check a shared transmitter or maintenance window.</p></td>
+</tr>
+<tr class="row-even"><td><p>Only the height sensor fails near its upper limit</p></td>
+<td><p>Check its operating range and independent evidence of the peak.</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>One of the primary challenges with MNAR is its identification. Unlike MCAR and MAR, which can be tested or inferred from observed data, MNAR involves unobserved information, making it particularly elusive.</p>
-<div class="admonition-challenges-in-identifying-mnar admonition">
-<p class="admonition-title">Challenges in Identifying MNAR</p>
-<ol class="arabic simple">
-<li><p><strong>Unobservability</strong>: By definition, MNAR involves unobserved data, making it impossible to definitively test for MNAR using only the available data.</p></li>
-<li><p><strong>Distinction from MAR</strong>: In practice, it can be challenging to distinguish between MAR and MNAR without additional information or assumptions.</p></li>
-<li><p><strong>Subject-matter expertise</strong>: Identifying MNAR often requires in-depth knowledge of the subject matter and the data collection process.</p></li>
-</ol>
-</div>
-<p>Given these challenges, researchers have developed specialized methods to handle MNAR data:</p>
-<div class="admonition-methods-for-handling-mnar admonition">
-<p class="admonition-title">Methods for Handling MNAR</p>
-<ol class="arabic simple">
-<li><p><strong>Selection models</strong>: These models jointly specify the distribution of the complete data and the missing data mechanism.</p></li>
-<li><p><strong>Pattern-mixture models</strong>: These approaches stratify the data based on missing data patterns and model each stratum separately.</p></li>
-<li><p><strong>Shared-parameter models</strong>: These models assume that the missing data mechanism and the outcome process share some common parameters.</p></li>
-</ol>
-</div>
-<p>Understanding MNAR is not just a statistical concern; it has significant implications for research integrity and validity.</p>
-<div class="admonition-importance-in-research admonition">
-<p class="admonition-title">Importance in Research</p>
-<p>Understanding MNAR is critical because:</p>
-<ol class="arabic simple">
-<li><p>It highlights the potential for severe bias in analyses that ignore the missing data mechanism.</p></li>
-<li><p>It emphasizes the need for careful consideration of the reasons behind missing data during study design and data collection.</p></li>
-<li><p>It underscores the importance of collecting auxiliary information that might be related to the missingness mechanism.</p></li>
-</ol>
-</div>
-<p>Despite its importance, working with MNAR data comes with several limitations and considerations that researchers must keep in mind:</p>
-<div class="danger admonition">
-<p class="admonition-title">Limitations and Considerations</p>
-<ol class="arabic simple">
-<li><p><strong>Untestable assumptions</strong>: The MNAR mechanism often relies on untestable assumptions about the relationship between missingness and unobserved data.</p></li>
-<li><p><strong>Model sensitivity</strong>: Results can be highly sensitive to the chosen model for the missing data mechanism.</p></li>
-<li><p><strong>Complexity</strong>: Handling MNAR data often requires advanced statistical expertise and specialized software.</p></li>
-</ol>
-</div>
-<p>In conclusion, Missing Not at Random represents the most challenging scenario in missing data analysis. While it poses significant difficulties, recognizing the potential for MNAR and employing appropriate analytical strategies are crucial for maintaining the integrity and validity of research findings in the presence of missing data. Researchers must approach MNAR with caution, leveraging subject-matter expertise, sensitivity analyses, and advanced statistical techniques to mitigate its potential impact on study conclusions.</p>
+<p>These are clues. An association with recorded rain challenges a simple MCAR explanation, but both MAR and MNAR can produce that association. Observed readings alone generally cannot distinguish them. The answer also depends on which auxiliary measurements are available to the analyst.</p>
+<p>In the <a class="reference internal" href="Intro2TS_C02S02.html"><span class="std std-doc">next section</span></a>, we reconstruct the schedule for a Mississippi River gauge and locate its longest gap.</p>
 </section>
 <section id="practice-exercises">
 <h2><span class="section-number">2.1.6. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p>A temperature sensor fails at random during a power outage, regardless of the temperature. What additional assumptions are needed to describe this as MCAR?</p></li>
-<li><p>A survey response is missing more often for older participants, whose ages are recorded. Explain when MAR might be plausible and why observed data alone cannot rule out MNAR.</p></li>
+<li><p>A station loses every reading from midnight to 01:00 during a scheduled restart. Which recorded variable predicts missingness? Why might estimating the midnight average still be difficult?</p></li>
+<li><p>Two gauges fail during a storm. One loses power when recorded rainfall crosses a threshold. The other stops when the unrecorded water level exceeds its range. State the assumptions needed to classify each mechanism.</p></li>
+<li><p>In the numerical MAR example, calculate the pooled mean if only 50 storm hours remain. Which assumption lets you reuse the storm mean of 8 ft?</p></li>
 </ol>
 </section>
 </section>
@@ -641,11 +484,11 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction">2.1.1. Introduction</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">2.1.2. Types of Missing Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-completely-at-random-mcar">2.1.3. Missing Completely at Random (MCAR)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-at-random-mar">2.1.4. Missing at Random (MAR)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-not-at-random-mnar">2.1.5. Missing Not at Random (MNAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-pattern-and-the-mechanism">2.1.1. The pattern and the mechanism</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-completely-at-random-mcar">2.1.2. Missing Completely at Random (MCAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-at-random-mar">2.1.3. Missing at Random (MAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-not-at-random-mnar">2.1.4. Missing Not at Random (MNAR)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-can-the-record-tell-us">2.1.5. What can the record tell us?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">2.1.6. Practice exercises</a></li>
 </ul>
   </nav></div>

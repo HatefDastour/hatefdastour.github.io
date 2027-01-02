@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -344,7 +344,14 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-sketch">6.2.9. 9. Implementation sketch</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-forecast-error">6.2.10. 10. Measuring forecast error</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#residual-analysis-and-model-choice">6.2.11. 11. Residual analysis and model choice</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.2.12. Practice exercises</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lab-weather-readings-during-a-live-outage">6.2.12. 12. Lab — Weather readings during a live outage</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#train-on-one-day-predictions">6.2.12.1. Train on one-day predictions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulate-a-ten-day-outage-before-testing">6.2.12.2. Simulate a ten-day outage before testing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test-scattered-failures">6.2.12.3. Test scattered failures</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#which-method-would-you-use">6.2.12.4. Which method would you use?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.2.13. Practice exercises</a></li>
 </ul>
             </nav>
         </div>
@@ -361,8 +368,8 @@
 <section id="why-use-a-recurrent-model">
 <h2><span class="section-number">6.2.1. </span>1. Why use a recurrent model?<a class="headerlink" href="#why-use-a-recurrent-model" title="Link to this heading">#</a></h2>
 <p>A time series is ordered: the value observed today may depend on what happened yesterday, last week, or last season. A recurrent neural network (RNN) processes observations in sequence and carries a hidden state from one time step to the next:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-790779fe-e417-4a2e-92a4-1be8e4c86de9">
-<span class="eqno">(6.6)<a class="headerlink" href="#equation-790779fe-e417-4a2e-92a4-1be8e4c86de9" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-d193080f-e862-4814-86aa-962cbb6ed587">
+<span class="eqno">(6.6)<a class="headerlink" href="#equation-d193080f-e862-4814-86aa-962cbb6ed587" title="Permalink to this equation">#</a></span>\[\begin{align}
 h_t &amp;= \phi(W_{xh}x_t + W_{hh}h_{t-1} + b_h),\\
 \hat y_t &amp;= W_{hy}h_t+b_y.
 \end{align}\]</div>
@@ -377,8 +384,8 @@ h_t &amp;= \phi(W_{xh}x_t + W_{hh}h_{t-1} + b_h),\\
 <section id="lstm-gated-memory">
 <h2><span class="section-number">6.2.3. </span>3. LSTM: gated memory<a class="headerlink" href="#lstm-gated-memory" title="Link to this heading">#</a></h2>
 <p>An LSTM maintains both a hidden state <span class="math notranslate nohighlight">\(h_t\)</span> and a cell state <span class="math notranslate nohighlight">\(c_t\)</span>. The cell state is a memory pathway that can carry information across many steps.</p>
-<div class="amsmath math notranslate nohighlight" id="equation-82955d43-a508-4d1c-a57f-53c68e447cf5">
-<span class="eqno">(6.7)<a class="headerlink" href="#equation-82955d43-a508-4d1c-a57f-53c68e447cf5" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-55bdd0ed-1825-48bb-8658-b83c7118cfac">
+<span class="eqno">(6.7)<a class="headerlink" href="#equation-55bdd0ed-1825-48bb-8658-b83c7118cfac" title="Permalink to this equation">#</a></span>\[\begin{align}
 f_t &amp;= \sigma(W_f[x_t,h_{t-1}]+b_f),\\
 i_t &amp;= \sigma(W_i[x_t,h_{t-1}]+b_i),\\
 \tilde c_t &amp;= \tanh(W_c[x_t,h_{t-1}]+b_c),\\
@@ -434,8 +441,8 @@ h_t &amp;= o_t\odot\tanh(c_t).
 <section id="from-a-series-to-training-examples">
 <h2><span class="section-number">6.2.5. </span>5. From a series to training examples<a class="headerlink" href="#from-a-series-to-training-examples" title="Link to this heading">#</a></h2>
 <p>Neural networks typically learn from rolling windows. If the lookback is <span class="math notranslate nohighlight">\(L\)</span>, each training example contains <span class="math notranslate nohighlight">\(L\)</span> past observations:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-73935c6f-f34f-4b59-abe2-2040ad80f7a7">
-<span class="eqno">(6.8)<a class="headerlink" href="#equation-73935c6f-f34f-4b59-abe2-2040ad80f7a7" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-0e4d9cf4-d44c-4a33-9b45-4ef17c1eb503">
+<span class="eqno">(6.8)<a class="headerlink" href="#equation-0e4d9cf4-d44c-4a33-9b45-4ef17c1eb503" title="Permalink to this equation">#</a></span>\[\begin{equation}
 [y_{t-L+1},\ldots,y_t] \longrightarrow [y_{t+1},\ldots,y_{t+H}],
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(H\)</span> is the forecast horizon. For example, with <span class="math notranslate nohighlight">\(L=14\)</span> and <span class="math notranslate nohighlight">\(H=7\)</span>, the model sees two weeks of history and predicts the following week.</p>
@@ -455,8 +462,8 @@ h_t &amp;= o_t\odot\tanh(c_t).
 <section id="worked-example-weekly-web-traffic">
 <h2><span class="section-number">6.2.6. </span>6. Worked example: weekly web traffic<a class="headerlink" href="#worked-example-weekly-web-traffic" title="Link to this heading">#</a></h2>
 <p>Imagine daily web traffic with three components:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-d4435b08-86b6-4212-b476-82666ac656c7">
-<span class="eqno">(6.9)<a class="headerlink" href="#equation-d4435b08-86b6-4212-b476-82666ac656c7" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-6d90115a-19c0-4fc1-9d93-cd460a88e381">
+<span class="eqno">(6.9)<a class="headerlink" href="#equation-6d90115a-19c0-4fc1-9d93-cd460a88e381" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = \underbrace{20+0.08t}_{\text{growth}}
 +\underbrace{s_{\operatorname{dow}(t)}}_{\text{weekly pattern}}
 +\underbrace{\epsilon_t}_{\text{noise}}.
@@ -563,14 +570,14 @@ y_t = \underbrace{20+0.08t}_{\text{growth}}
 <section id="measuring-forecast-error">
 <h2><span class="section-number">6.2.10. </span>10. Measuring forecast error<a class="headerlink" href="#measuring-forecast-error" title="Link to this heading">#</a></h2>
 <p>For actual values <span class="math notranslate nohighlight">\(y_i\)</span> and forecasts <span class="math notranslate nohighlight">\(\hat y_i\)</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-03691b6e-53ab-4a57-bb09-2ee035836296">
-<span class="eqno">(6.10)<a class="headerlink" href="#equation-03691b6e-53ab-4a57-bb09-2ee035836296" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-552a3acd-8787-4e4c-bf06-199aead260c8">
+<span class="eqno">(6.10)<a class="headerlink" href="#equation-552a3acd-8787-4e4c-bf06-199aead260c8" title="Permalink to this equation">#</a></span>\[\begin{align}
 \operatorname{MAE} &amp;= \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|,\\
 \operatorname{RMSE} &amp;= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.
 \end{align}\]</div>
 <p>MAE is easy to interpret in the target’s units. RMSE penalizes large misses more heavily. MAPE is</p>
-<div class="amsmath math notranslate nohighlight" id="equation-09ec7b55-f4a0-4d88-88a7-89882c547a2a">
-<span class="eqno">(6.11)<a class="headerlink" href="#equation-09ec7b55-f4a0-4d88-88a7-89882c547a2a" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-992ee5f5-9631-42b9-9300-b3c46c71c712">
+<span class="eqno">(6.11)<a class="headerlink" href="#equation-992ee5f5-9631-42b9-9300-b3c46c71c712" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \operatorname{MAPE}=\frac{100}{n}\sum_{i=1}^{n}
 \left|\frac{y_i-\hat y_i}{y_i}\right|
 \end{equation}\]</div>
@@ -598,11 +605,239 @@ y_t = \underbrace{20+0.08t}_{\text{growth}}
 </ul>
 </div>
 </section>
+<section id="lab-weather-readings-during-a-live-outage">
+<span id="weather-outage-lab"></span><h2><span class="section-number">6.2.12. </span>12. Lab — Weather readings during a live outage<a class="headerlink" href="#lab-weather-readings-during-a-live-outage" title="Link to this heading">#</a></h2>
+<p>In <a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html"><span class="std std-doc">Chapter 2</span></a>, we could wait for a monitor to come back online. Here a station has to issue a reading every day. Can an LSTM improve on repeating the last available value?</p>
+<p>Run this lab independently with NumPy, pandas, Matplotlib, scikit-learn and PyTorch. The synthetic record contains three years of daily temperature, humidity and precipitation. The first 600 days train the model, the next 130 select a checkpoint and the final 365 assess it. The historical training record is complete.</p>
+<p>Each input contains 30 consecutive days and three variables. The network predicts all three values for tomorrow. When a reading arrives, keep it. If a reading is missing, insert the prediction. The next window includes that estimate. Dropping incomplete rows would make days on either side of an outage appear adjacent.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s1">'2021-01-01'</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">1095</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s1">'D'</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span>
+<span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'temperature'</span><span class="p">:</span> <span class="mi">10</span> <span class="o">+</span> <span class="mi">12</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">t</span><span class="o">/</span><span class="mi">365</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.01</span><span class="o">*</span><span class="n">t</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+    <span class="s1">'humidity'</span><span class="p">:</span> <span class="mi">70</span> <span class="o">-</span> <span class="mi">20</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">t</span><span class="o">/</span><span class="mi">365</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+    <span class="s1">'precipitation'</span><span class="p">:</span> <span class="mi">5</span> <span class="o">+</span> <span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="p">(</span><span class="n">t</span><span class="o">-</span><span class="mi">80</span><span class="p">)</span><span class="o">/</span><span class="mi">365</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+
+<span class="n">train_end</span><span class="p">,</span> <span class="n">test_start</span><span class="p">,</span> <span class="n">sequence_length</span> <span class="o">=</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">730</span><span class="p">,</span> <span class="mi">30</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<section id="train-on-one-day-predictions">
+<h3><span class="section-number">6.2.12.1. </span>Train on one-day predictions<a class="headerlink" href="#train-on-one-day-predictions" title="Link to this heading">#</a></h3>
+<p>For a target on day 31, the input is days 1–30. The first validation target uses the last 30 training days. Fit the scaler once on training data. Choose the epoch with the lowest mean squared error across standardized validation targets. This gives each variable a comparable scale.</p>
+<p>The validation windows here contain actual preceding observations. A second check below asks how that checkpoint behaves when several consecutive inputs are estimates.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">NextStepLSTM</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_features</span><span class="p">,</span> <span class="n">hidden_size</span><span class="o">=</span><span class="mi">24</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lstm</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="n">n_features</span><span class="p">,</span> <span class="n">hidden_size</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">output</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_size</span><span class="p">,</span> <span class="n">n_features</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sequence</span><span class="p">):</span>
+        <span class="n">states</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lstm</span><span class="p">(</span><span class="n">sequence</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">states</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prepare_windows</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">):</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">),</span> <span class="n">stop</span><span class="p">)</span>
+    <span class="n">inputs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">values</span><span class="p">[</span><span class="n">t</span><span class="o">-</span><span class="n">sequence_length</span><span class="p">:</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">])</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">values</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+
+
+<span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="n">train_end</span><span class="p">])</span>
+<span class="n">history_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="n">test_start</span><span class="p">])</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span> <span class="o">=</span> <span class="n">prepare_windows</span><span class="p">(</span><span class="n">history_scaled</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">train_end</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">)</span>
+<span class="n">X_val</span><span class="p">,</span> <span class="n">y_val</span> <span class="o">=</span> <span class="n">prepare_windows</span><span class="p">(</span><span class="n">history_scaled</span><span class="p">,</span> <span class="n">train_end</span><span class="p">,</span> <span class="n">test_start</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">NextStepLSTM</span><span class="p">(</span><span class="n">n_features</span><span class="o">=</span><span class="n">weather</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">loss_fn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">MSELoss</span><span class="p">()</span>
+<span class="n">best_loss</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+<span class="n">best_state</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">best_epoch</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">41</span><span class="p">):</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">X_train</span><span class="p">),</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+    <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+
+    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="n">validation_loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">X_val</span><span class="p">),</span> <span class="n">y_val</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">validation_loss</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Non-finite validation loss"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">validation_loss</span> <span class="o">&lt;</span> <span class="n">best_loss</span><span class="p">:</span>
+        <span class="n">best_loss</span> <span class="o">=</span> <span class="n">validation_loss</span>
+        <span class="n">best_epoch</span> <span class="o">=</span> <span class="n">epoch</span>
+        <span class="n">best_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">best_state</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training windows: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="si">}</span><span class="s2">; validation windows: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_val</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected epoch: </span><span class="si">{</span><span class="n">best_epoch</span><span class="si">}</span><span class="s2">; standardized validation MSE: </span><span class="si">{</span><span class="n">best_loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Training windows: 570; validation windows: 130
+Selected epoch: 40; standardized validation MSE: 0.5859
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="simulate-a-ten-day-outage-before-testing">
+<h3><span class="section-number">6.2.12.2. </span>Simulate a ten-day outage before testing<a class="headerlink" href="#simulate-a-ten-day-outage-before-testing" title="Link to this heading">#</a></h3>
+<p>Freeze the selected checkpoint. Hide all three measurements on ten consecutive validation days. On day one the model has 30 measured days. By day ten it has 21 measured days and nine estimates. Forward fill repeats the reading just before the outage throughout.</p>
+<p>The function requires a complete starting window. For each missing day it reads only earlier rows and writes only the missing cells. It never uses another measurement from the current day to predict a gap.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">lstm_impute</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">scaler</span><span class="p">,</span> <span class="n">sequence_length</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''Fill missing entries chronologically from complete past windows.'''</span>
+    <span class="n">imputed</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">imputed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="n">sequence_length</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The initial context window must be complete"</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">sequence_length</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">imputed</span><span class="p">)):</span>
+        <span class="n">missing</span> <span class="o">=</span> <span class="n">imputed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="n">imputed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="o">-</span><span class="n">sequence_length</span><span class="p">:</span><span class="n">t</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">context</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A prediction window contains missing values"</span><span class="p">)</span>
+        <span class="n">scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+            <span class="n">predicted_scaled</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">scaled</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+        <span class="n">predicted</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">predicted_scaled</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">predicted</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The LSTM produced a non-finite prediction"</span><span class="p">)</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">imputed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">row</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span> <span class="o">=</span> <span class="n">predicted</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span>
+        <span class="n">imputed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
+    <span class="k">return</span> <span class="n">imputed</span>
+
+
+
+<span class="n">start</span> <span class="o">=</span> <span class="n">train_end</span> <span class="o">+</span> <span class="mi">60</span>
+<span class="n">outage</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">context</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">start</span><span class="o">-</span><span class="n">sequence_length</span><span class="p">:</span><span class="n">start</span><span class="o">+</span><span class="mi">10</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">context</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">outage</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="n">recursive</span> <span class="o">=</span> <span class="n">lstm_impute</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">scaler</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">)</span>
+<span class="n">actual_temp</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">outage</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">]</span>
+<span class="n">daily_error</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"LSTM"</span><span class="p">:</span> <span class="p">(</span><span class="n">recursive</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">outage</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">]</span> <span class="o">-</span> <span class="n">actual_temp</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span>
+    <span class="s2">"Forward fill"</span><span class="p">:</span> <span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">ffill</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">outage</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">]</span> <span class="o">-</span> <span class="n">actual_temp</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span>
+<span class="p">})</span>
+<span class="n">daily_error</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Day of outage"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Validation outage temperature MAE (°C)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">daily_error</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Validation outage temperature MAE (°C)
+LSTM            1.983
+Forward fill    1.615
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-default" id="fig-c06-weather-outage">
+<a class="reference internal image-reference" href="../_images/weather_outage_validation.png"><img alt="../_images/weather_outage_validation.png" src="../_images/weather_outage_validation.png" style="width: 760px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 6.1 </span><span class="caption-text">Each point shows one temperature error on a day when all three sensors are offline.</span><a class="headerlink" href="#fig-c06-weather-outage" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Forward fill has the lower temperature MAE over these ten days (1.615°C versus 1.983°C). Look at days 6 and 7, when the LSTM is closer. By day 8 both errors jump. Reusing estimates can introduce errors, but the observed temperature can also move sharply. This plot alone cannot separate those effects.</p>
+<p>This diagnostic uses the same validation period that selected the checkpoint. For deployment during sustained outages, compare checkpoints across several validation blocks and reserve other blocks for a final evaluation.</p>
+</section>
+<section id="test-scattered-failures">
+<h3><span class="section-number">6.2.12.3. </span>Test scattered failures<a class="headerlink" href="#test-scattered-failures" title="Link to this heading">#</a></h3>
+<p>Now hide each individual reading in the final year with probability 0.20. Keep the same checkpoint. Both methods receive exactly the same incomplete table. The counts differ by variable, so compute MAE separately on each column’s hidden cells. Temperature uses °C, humidity uses percentage points and precipitation uses mm.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">test_mask</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">weather</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">weather</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">test_mask</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">test_start</span><span class="p">:]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">weather</span><span class="p">)</span> <span class="o">-</span> <span class="n">test_start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">columns</span><span class="p">)))</span> <span class="o">&lt;</span> <span class="mf">0.20</span>
+<span class="n">weather_with_missing</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">test_mask</span><span class="p">)</span>
+
+<span class="n">weather_imputed</span> <span class="o">=</span> <span class="n">lstm_impute</span><span class="p">(</span><span class="n">weather_with_missing</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">scaler</span><span class="p">,</span> <span class="n">sequence_length</span><span class="p">)</span>
+<span class="n">forward_filled</span> <span class="o">=</span> <span class="n">weather_with_missing</span><span class="o">.</span><span class="n">ffill</span><span class="p">()</span>
+<span class="n">metrics</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'LSTM MAE'</span><span class="p">:</span> <span class="p">(</span><span class="n">weather</span> <span class="o">-</span> <span class="n">weather_imputed</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">test_mask</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+    <span class="s1">'Forward-fill MAE'</span><span class="p">:</span> <span class="p">(</span><span class="n">weather</span> <span class="o">-</span> <span class="n">forward_filled</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">test_mask</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+    <span class="s1">'Count'</span><span class="p">:</span> <span class="n">test_mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+<span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Test errors at artificially hidden values:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">metrics</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Test errors at artificially hidden values:
+               LSTM MAE  Forward-fill MAE  Count
+temperature       4.086             2.085     71
+humidity          4.797             5.487     85
+precipitation     1.283             1.618     74
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="which-method-would-you-use">
+<h3><span class="section-number">6.2.12.4. </span>Which method would you use?<a class="headerlink" href="#which-method-would-you-use" title="Link to this heading">#</a></h3>
+<p>For temperature, forward fill wins again. Its MAE is 2.085°C compared with 4.086°C for the LSTM. For humidity, the LSTM reduces MAE from 5.487 to 4.797 percentage points. For precipitation it reduces MAE from 1.618 to 1.283 mm.</p>
+<p>The selected checkpoint was epoch 40, the last epoch tried. We cannot tell whether further training would help. The results describe one simulated station and one mask. If the station needs a separate rule for each variable, choose those rules on validation data and evaluate them on a fresh test period.</p>
+</section>
+</section>
 <section id="practice-exercises">
-<h2><span class="section-number">6.2.12. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">6.2.13. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Explain how an LSTM gate can retain information that a simple RNN may struggle to preserve over a long sequence.</p></li>
 <li><p>Hold the temporal split and baseline fixed; propose a validation comparison of an LSTM and GRU without selecting on final test results.</p></li>
+<li><p>Repeat the weather outage at a second validation date. On which days does forward fill beat the LSTM? Explain why ten errors from one outage are dependent.</p></li>
 </ol>
 </section>
 </section>
@@ -687,7 +922,14 @@ y_t = \underbrace{20+0.08t}_{\text{growth}}
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-sketch">6.2.9. 9. Implementation sketch</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measuring-forecast-error">6.2.10. 10. Measuring forecast error</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#residual-analysis-and-model-choice">6.2.11. 11. Residual analysis and model choice</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.2.12. Practice exercises</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lab-weather-readings-during-a-live-outage">6.2.12. 12. Lab — Weather readings during a live outage</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#train-on-one-day-predictions">6.2.12.1. Train on one-day predictions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulate-a-ten-day-outage-before-testing">6.2.12.2. Simulate a ten-day outage before testing</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test-scattered-failures">6.2.12.3. Test scattered failures</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#which-method-would-you-use">6.2.12.4. Which method would you use?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">6.2.13. Practice exercises</a></li>
 </ul>
   </nav></div>
 

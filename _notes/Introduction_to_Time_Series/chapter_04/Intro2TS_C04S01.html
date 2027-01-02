@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -385,12 +385,12 @@
 <span class="eqno">(4.1)<a class="headerlink" href="#equation-sma-formula" title="Link to this equation">#</a></span>\[SMA(t) = \dfrac{1}{k} \sum_{i=0}^{k-1} X(t-i)\]</div>
 <p>where:</p>
 <ul class="simple">
-<li><p><span class="math notranslate nohighlight">\(SMA(t)\)</span> denotes the smoothed average value centered at time <span class="math notranslate nohighlight">\(t\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(SMA(t)\)</span> denotes the trailing smoothed average ending at time <span class="math notranslate nohighlight">\(t\)</span>.</p></li>
 <li><p><span class="math notranslate nohighlight">\(k\)</span> represents the fixed window size (the count of observations included).</p></li>
 <li><p><span class="math notranslate nohighlight">\(X(t-i)\)</span> is the actual observation from the series at lag <span class="math notranslate nohighlight">\(i\)</span>.</p></li>
 <li><p><span class="math notranslate nohighlight">\(t\)</span> indicates the current time step.</p></li>
 </ul>
-<p>This formula averages the current observation with the <span class="math notranslate nohighlight">\(k-1\)</span> most recent previous observations, producing a smoothed value centered at time <span class="math notranslate nohighlight">\(t\)</span>.</p>
+<p>This formula averages the current observation with the <span class="math notranslate nohighlight">\(k-1\)</span> most recent previous observations, producing a trailing smoothed value at time <span class="math notranslate nohighlight">\(t\)</span>. A centered window uses observations on both sides of <span class="math notranslate nohighlight">\(t\)</span>; using future observations to construct a forecast at <span class="math notranslate nohighlight">\(t\)</span> would leak information.</p>
 <div class="admonition-window-size-selection admonition">
 <p class="admonition-title">Window Size Selection</p>
 <p>The choice of window size <span class="math notranslate nohighlight">\(k\)</span> represents a fundamental tradeoff between responsiveness and smoothness:</p>
@@ -403,7 +403,7 @@
 <p class="admonition-title">Properties and Behavior</p>
 <p>The SMA exhibits several important characteristics:</p>
 <ol class="arabic simple">
-<li><p><strong>Equal weighting</strong>: All observations within the window receive identical weight <span class="math notranslate nohighlight">\(1/k\)</span>, regardless of recency. An observation from <span class="math notranslate nohighlight">\(k\)</span> periods ago contributes equally to one from yesterday.</p></li>
+<li><p><strong>Equal weighting</strong>: All observations within the window receive identical weight <span class="math notranslate nohighlight">\(1/k\)</span>, regardless of recency. The current observation and each of the previous <span class="math notranslate nohighlight">\(k-1\)</span> observations receive the same weight.</p></li>
 <li><p><strong>Endpoint discontinuities</strong>: When we add a new observation to the window while dropping the oldest, the SMA can shift abruptly even when underlying conditions change smoothly.</p></li>
 <li><p><strong>Lag effect</strong>: The SMA necessarily trails the actual data, with lag increasing as <span class="math notranslate nohighlight">\(k\)</span> grows. At turning points (peaks or troughs), the SMA continues moving in the previous direction even after the actual series reverses.</p></li>
 <li><p><strong>Trend preservation</strong>: While removing noise, SMA preserves linear trends reasonably well, though it dampens the magnitude of changes.</p></li>
@@ -747,67 +747,33 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/simple_moving_averages.png"><img alt="../_images/simple_moving_averages.png" src="../_images/simple_moving_averages.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 4.1 </span><span class="caption-text">NVIDIA (NVDA) closing prices with 20-day and 50-day simple moving averages from late 2022 through October 2025. The gray line represents actual closing prices, the red line shows the 20-day SMA, and the blue line displays the 50-day SMA.</span><a class="headerlink" href="#simple-moving-averages" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 4.1 </span><span class="caption-text">NVIDIA closing prices with trailing 20-day and 50-day simple moving averages. Longer windows smooth more observations but also react differently to changes in the observed series.</span><a class="headerlink" href="#simple-moving-averages" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#simple-moving-averages"><span class="std std-numref">Fig. 4.1</span></a> demonstrates several fundamental behaviors of moving averages applied to NVIDIA stock prices from November 2022 through October 2025. The gray line traces actual daily closing prices, revealing substantial volatility throughout the period. NVIDIA’s dramatic growth during this AI boom period is unmistakable—prices climb from approximately $13 in late 2022 to surpass $200 by late 2025, representing more than a 15-fold increase.</p>
-<p>The red 20-day SMA tracks price movements relatively closely while smoothing daily fluctuations. We can observe how it responds to weekly and monthly trends with only modest delay. During the explosive growth phases visible in mid-2023 and throughout 2024, the 20-day average follows prices upward but consistently lags slightly below, confirming sustained upward momentum rather than isolated daily spikes. When prices consolidate—oscillating within a range without clear directional movement (visible in several periods during 2024)—the 20-day SMA settles near the range midpoint, effectively filtering out the noise of daily price reversals while capturing the underlying equilibrium level.</p>
-<p>The blue 50-day SMA provides a substantially smoother representation of long-term trend direction, removing nearly all short-term volatility. The overall trajectory becomes unmistakable: from the 2022 lows around $13, through steady acceleration in 2023 (rising from roughly $40 to $90), explosive expansion throughout 2024 (climbing from $90 to peaks near $140, then consolidating), and a final surge to the $180-190 range by late 2025. This long-term average clarifies the sustained multi-year uptrend despite numerous intermediate corrections.</p>
-<p>However, the 50-day SMA’s extreme smoothness comes at the cost of substantial lag. We can observe several instances where prices peak and begin reversing—most notably the corrections in late 2024 around August-September where prices dropped from approximately $140 to below $100—yet the 50-day SMA continues rising for several weeks afterward, only reversing direction well after the actual trend shift occurred. This lag illustrates a critical limitation: by the time the 50-day average signals a trend change, much of the move has already transpired.</p>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Moving Average Interactions</div>
-<p class="sd-card-text"><a class="reference internal" href="#simple-moving-averages"><span class="std std-numref">Fig. 4.1</span></a> reveals several periods where the two moving averages converge or cross, which technical analysts interpret as significant signals. In early 2023, we can observe the 20-day SMA crossing above the 50-day SMA as both accelerate upward together—a “golden cross” pattern suggesting strengthening momentum. The gap between the two averages expands during strong trends (2023 mid-year, early 2024, late 2025), indicating not just rising prices but accelerating momentum. Conversely, when the averages converge (visible in the 2024 mid-year consolidation around $120-140), it suggests indecision or trend exhaustion.</p>
-<p class="sd-card-text">The relationship between actual prices and the moving averages also provides context. When prices extend far above both averages—as in the surges past $130 in mid-2024 and above $200 in late 2025—the market is “overextended” relative to recent norms, potentially suggesting either exceptionally strong momentum or increased vulnerability to pullbacks. When prices fall back toward the moving averages, these levels often act as support where buying interest emerges, visible in several bounces throughout the period.</p>
-</div>
-</div>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Practical Insights</div>
-<p class="sd-card-text">For NVIDIA specifically, the moving averages confirm what the raw price data suggests: this has been an extraordinarily strong, sustained uptrend with only brief, shallow corrections. The 20-day SMA spent most of the three-year period rising steadily with few significant reversals, while the 50-day SMA exhibited an almost uninterrupted ascent from $20 to $185. Such persistent trends are unusual—most stocks experience more frequent mean reversion—highlighting NVIDIA’s exceptional fundamental momentum during the AI investment boom.</p>
-<p class="sd-card-text">The chart also illustrates why moving averages work better for some data than others. NVIDIA’s strong trending behavior makes moving averages useful trend-following tools—staying above the 50-day SMA would have kept investors positioned through most of the spectacular gains. However, for more cyclical or mean-reverting stocks, moving averages generate more whipsaw signals as prices repeatedly cross above and below the averages without establishing clear trends.</p>
-</div>
-</div>
+<p>The curves describe this historical price snapshot; they do not guarantee future support, resistance, or profitable signals.</p>
+<p>The 20-day and 50-day averages emphasize different timescales in the historical price series. Crossings or the distance from a moving average are descriptive; evaluating a trading strategy requires a clearly specified rule and genuinely out-of-sample results, including costs.</p>
 </section>
 </section>
 <section id="weighted-moving-average-wma">
 <h2><span class="section-number">4.1.1.3. </span>Weighted Moving Average (WMA)<a class="headerlink" href="#weighted-moving-average-wma" title="Link to this heading">#</a></h2>
-<p>The <strong>Weighted Moving Average (WMA)</strong> addresses a fundamental limitation of the Simple Moving Average by recognizing that not all observations within a time window carry equal informational value. Recent observations typically provide more relevant information about current conditions than older data points. The WMA assigns linearly decreasing weights within a fixed window, giving greater importance to recent data while maintaining the conceptual simplicity of a defined lookback period.</p>
-<p>The WMA occupies middle ground between the SMA (which treats all window observations equally) and the Exponential Moving Average (which applies exponentially decreasing weights across infinite history). This intermediate position offers advantages in specific applications where we want enhanced responsiveness without committing to EMA’s infinite memory structure.</p>
-<p><strong>Conceptual Framework:</strong> We assign weights that decrease in arithmetic progression, with the most recent observation receiving the highest weight. For a 3-day window, we might use weights of 3, 2, and 1 for days <span class="math notranslate nohighlight">\(t\)</span>, <span class="math notranslate nohighlight">\(t-1\)</span>, and <span class="math notranslate nohighlight">\(t-2\)</span> respectively. This weighting scheme ensures that today’s price influences the average three times more strongly than the price from two days ago—a reasonable approximation of how information relevance decays with time.</p>
-<p><strong>Use Cases:</strong> The WMA proves most valuable when we need greater responsiveness than the SMA provides but want precise control over the lookback period without the complexity of EMA’s infinite memory. Applications include medium-term trend following, technical analysis where specific window lengths have conventional significance (e.g., 20-day trading month), and situations where we want complete data obsolescence after <span class="math notranslate nohighlight">\(N\)</span> periods rather than EMA’s gradual decay.</p>
-<div class="important admonition">
-<p class="admonition-title">Comparison: WMA vs. EMA</p>
-<ul class="simple">
-<li><p><strong>Memory and Computational Structure:</strong></p>
-<ul>
-<li><p><strong>WMA</strong>: Maintains finite memory with linear weighting. The oldest data point drops completely from the calculation after <span class="math notranslate nohighlight">\(N\)</span> periods, creating a sharp cutoff. We must store and process the full window of past values for each calculation, making it computationally similar to SMA but with the added complexity of weight multiplication.</p></li>
-<li><p><strong>EMA</strong>: Theoretically maintains infinite memory with exponential decay. However, it’s computationally efficient because we only need the previous EMA value and the current observation—no historical data storage required. The recursive formulation <span class="math notranslate nohighlight">\(EMA_t = \alpha \cdot X_t + (1-\alpha) \cdot EMA_{t-1}\)</span> makes real-time calculation trivial.</p></li>
-</ul>
-</li>
-<li><p><strong>Responsiveness Characteristics:</strong></p>
-<ul>
-<li><p><strong>WMA</strong>: Provides intermediate responsiveness between SMA and EMA. The linear weighting scheme creates moderate sensitivity to recent price changes. When prices shift suddenly, the WMA adjusts faster than SMA because recent observations dominate, but slower than EMA because older observations still contribute with diminishing but substantial weights.</p></li>
-<li><p><strong>EMA</strong>: Exhibits the highest responsiveness to recent changes due to exponential decay, making it preferred for short-term trading strategies where rapid adaptation to new information matters most. However, this responsiveness comes at the cost of never fully forgetting old data—even ancient observations contribute microscopically to current EMA values.</p></li>
-</ul>
-</li>
-</ul>
-<p><strong>Practical Tradeoffs:</strong>
-For longer window lengths (e.g., 20-50 periods), the practical difference between WMA and SMA often proves minimal because the enhanced weighting of recent observations in WMA gets averaged out over the longer period. The WMA shines most clearly with shorter windows (3-10 periods) where the linear weighting creates meaningful differentiation from equal weighting.</p>
-</div>
+<p>A weighted moving average assigns specified weights to the observations in a finite window. For nonnegative weights <span class="math notranslate nohighlight">\(w_i\)</span> that sum to one,</p>
+<div class="amsmath math notranslate nohighlight" id="equation-89624cde-b823-460b-b51e-caa857834d67">
+<span class="eqno">(4.2)<a class="headerlink" href="#equation-89624cde-b823-460b-b51e-caa857834d67" title="Permalink to this equation">#</a></span>\[\begin{equation}
+WMA_t = \sum_{i=0}^{k-1} w_i X_{t-i}.
+\end{equation}\]</div>
+<p>One common choice uses linearly increasing weights from oldest to newest. For a three-observation window, the oldest, middle, and newest observations receive weights <span class="math notranslate nohighlight">\(1/6\)</span>, <span class="math notranslate nohighlight">\(2/6\)</span>, and <span class="math notranslate nohighlight">\(3/6\)</span>. The newest observation therefore contributes half of the weighted average, compared with one-third in a three-point SMA. Other weighting schemes express different assumptions about the relevance of past observations.</p>
+<p>Increasing recent weights changes the response to a particular signal; it does not guarantee a better forecast. For a linearly weighted window with weights proportional to <span class="math notranslate nohighlight">\(k,k-1,\ldots,1\)</span> from newest to oldest, the mean observation lag is <span class="math notranslate nohighlight">\((k-1)/3\)</span>. The trailing SMA’s mean lag is <span class="math notranslate nohighlight">\((k-1)/2\)</span>. Both require a complete window before the first value is available.</p>
 <section id="id2">
 <h3><span class="section-number">4.1.1.3.1. </span>Mathematical Formulation<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
 <p>For a window of size <span class="math notranslate nohighlight">\(N\)</span>, we assign weights <span class="math notranslate nohighlight">\(w_t, w_{t-1}, \ldots, w_{t-N+1}\)</span> to the data points in the window. The most common form is the <strong>Linear Weighted Moving Average</strong>, where the weight for the current observation is <span class="math notranslate nohighlight">\(N\)</span>, the previous observation is <span class="math notranslate nohighlight">\(N-1\)</span>, continuing down to 1 for the oldest observation in the window.</p>
 <p>For a time series <span class="math notranslate nohighlight">\(X(t)\)</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8d63950a-e111-48cb-846d-bbffe13d827c">
-<span class="eqno">(4.2)<a class="headerlink" href="#equation-8d63950a-e111-48cb-846d-bbffe13d827c" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-d5ce3d3e-1e91-4e93-8e3c-b3843b9fbb4f">
+<span class="eqno">(4.3)<a class="headerlink" href="#equation-d5ce3d3e-1e91-4e93-8e3c-b3843b9fbb4f" title="Permalink to this equation">#</a></span>\[\begin{equation}
 WMA_t = \dfrac{\sum_{i=0}^{N-1} (N-i) \times X(t-i)}{\sum_{i=0}^{N-1} (N-i)}
 \end{equation}\]</div>
 <p>We can simplify the denominator using the triangular number formula <span class="math notranslate nohighlight">\(\sum_{i=1}^{N} i = \dfrac{N(N+1)}{2}\)</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-a8e74f63-7366-46a7-9282-a01883b1497c">
-<span class="eqno">(4.3)<a class="headerlink" href="#equation-a8e74f63-7366-46a7-9282-a01883b1497c" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-190fabfb-4347-490e-9d6c-a0a8e1996a5e">
+<span class="eqno">(4.4)<a class="headerlink" href="#equation-190fabfb-4347-490e-9d6c-a0a8e1996a5e" title="Permalink to this equation">#</a></span>\[\begin{equation}
 WMA_t = \dfrac{N \cdot X(t) + (N-1) \cdot X(t-1) + \cdots + 1 \cdot X(t-N+1)}{\dfrac{N(N+1)}{2}}
 \end{equation}\]</div>
 <p>Where:</p>
@@ -1169,78 +1135,21 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/nvda_weighted_moving_averages.png"><img alt="../_images/nvda_weighted_moving_averages.png" src="../_images/nvda_weighted_moving_averages.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 4.2 </span><span class="caption-text">NVIDIA stock price comparison with 20-day SMA (red) and WMA (blue) from late 2022 through October 2025. The gray line represents daily closing prices, revealing the extreme volatility characteristic of the AI boom period.</span><a class="headerlink" href="#nvda-weighted-moving-averages" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 4.2 </span><span class="caption-text">NVIDIA prices and trailing 20-day simple and linearly weighted moving averages. Greater weight on recent prices changes the response to this particular price history.</span><a class="headerlink" href="#nvda-weighted-moving-averages" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#nvda-weighted-moving-averages"><span class="std std-numref">Fig. 4.2</span></a> reveals a surprising finding: despite the theoretical advantages of linear weighting, the 20-day WMA (blue) and 20-day SMA (red) track almost identically throughout the entire three-year period. The two lines appear virtually superimposed, making them difficult to distinguish visually. This near-perfect overlap demonstrates an important practical reality about moving averages: for moderate-to-long window lengths (20 periods or more), the choice between equal and linear weighting often makes negligible difference in practice.</p>
-<p>The minimal differentiation between SMA and WMA at a 20-day window occurs because:</p>
-<ol class="arabic simple">
-<li><p><strong>Averaging effect</strong>: With 20 observations, even though the WMA weights the most recent day at 20× the oldest day, this differential gets averaged across a large number of intermediate observations with intermediate weights. The cumulative effect smooths out much of the intended responsiveness advantage.</p></li>
-<li><p><strong>Strong trend dominance</strong>: NVIDIA’s price trajectory during this period exhibits sustained, powerful trends rather than frequent reversals. In strongly trending markets, both SMA and WMA lag behind prices in similar ways because the fundamental issue—backward-looking averaging—affects both methods equally.</p></li>
-<li><p><strong>High volatility</strong>: Daily price swings in NVIDIA stock are substantial (visible in the gray line’s jagged appearance). This high-frequency volatility affects both averages similarly, as both methods average over the same 20-day period regardless of weighting scheme.</p></li>
-</ol>
-<p>We would observe more meaningful separation between SMA and WMA under conditions such as:</p>
-<ul class="simple">
-<li><p><strong>Shorter windows</strong> (5-10 days): The weight differential becomes more pronounced, making WMA noticeably more responsive</p></li>
-<li><p><strong>Trend reversals</strong>: When prices peak and reverse direction, WMA should theoretically detect the shift faster</p></li>
-<li><p><strong>Lower volatility</strong>: When daily fluctuations are smaller relative to trend changes, the weighting scheme’s influence becomes more visible</p></li>
-</ul>
-<p>Both moving averages exhibit substantial lag behind actual prices during the sustained uptrend visible from early 2023 through mid-2024. When prices climb from approximately <span class="math notranslate nohighlight">\(40 to \)</span>140, both the SMA and WMA consistently trail below, typically lagging by $5-15. This lag is characteristic of all backward-looking moving averages in trending markets—they necessarily average past prices, which in an uptrend are lower than current prices.</p>
-<p>During consolidation periods—most notably in the $120-140 range throughout mid-2024—both moving averages converge closer to actual prices and become more useful as support/resistance indicators. When prices lack a clear directional trend, the averaging process provides valuable information about the range midpoint rather than merely lagging behind a moving target.</p>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Practical Implications</div>
-<p class="sd-card-text">For practitioners considering whether to implement WMA over SMA:</p>
-<ul class="simple">
-<li><p class="sd-card-text"><strong>Computational cost</strong>: WMA requires storing the full 20-day window plus applying custom weighting logic, while SMA uses simpler arithmetic. For real-time systems processing thousands of securities, this overhead matters.</p></li>
-<li><p class="sd-card-text"><strong>Interpretability</strong>: SMA’s equal weighting makes it easier to explain and interpret. When we say “20-day average,” stakeholders understand we’re averaging 20 days equally. WMA’s linear weighting requires additional explanation about why recent days matter more.</p></li>
-<li><p class="sd-card-text"><strong>Practical benefit</strong>: This chart suggests that for 20-day windows, the added complexity of WMA provides minimal practical advantage over SMA. The theoretical responsiveness benefit fails to materialize in meaningful ways for this application.</p></li>
-</ul>
-</div>
-</div>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-When WMA Adds Value</div>
-<p class="sd-card-text">Based on this analysis, we should consider WMA most seriously when:</p>
-<ul class="simple">
-<li><p class="sd-card-text">Using shorter windows (3-10 periods) where weight differentials create visible differences</p></li>
-<li><p class="sd-card-text">Analyzing mean-reverting rather than trending data where rapid reversal detection matters</p></li>
-<li><p class="sd-card-text">Working with lower-frequency data (weekly, monthly) where individual observations carry more distinct information</p></li>
-<li><p class="sd-card-text">Building trading systems where even small edges compound over many trades</p></li>
-</ul>
-<p class="sd-card-text">For the common application of 20-50 day moving averages in financial markets, the SMA’s simplicity and computational efficiency make it the pragmatic choice unless specific backtesting demonstrates that WMA’s marginal responsiveness advantage translates to measurably improved performance.</p>
-</div>
-</div>
+<p>The curves summarize historical observations; their relative proximity to the current price is not evidence that one method will forecast future prices better. Window length and weighting affect both smoothness and lag.</p>
 </section>
 </section>
 <section id="exponential-moving-average-ema">
 <h2><span class="section-number">4.1.1.4. </span>Exponential Moving Average (EMA)<a class="headerlink" href="#exponential-moving-average-ema" title="Link to this heading">#</a></h2>
-<p>While the Simple Moving Average assigns equal weight to all observations within its window, the <strong>Exponential Moving Average (EMA)</strong> applies a weighting scheme that decreases exponentially for older data points. This approach places progressively greater significance on recent observations, making the EMA substantially more responsive to new information—a characteristic particularly valued by traders seeking to identify trend reversals and momentum shifts early.</p>
-<p>The exponential weighting structure represents a fundamental departure from fixed-window methods. Rather than maintaining a sharp cutoff where observations suddenly drop from the calculation (as in SMA and WMA), the EMA theoretically incorporates all historical data with weights that decay exponentially. In practice, very old observations contribute negligibly, but mathematically every past value influences the current EMA to some degree.</p>
-<div class="important admonition">
-<p class="admonition-title">Comparison: SMA vs. EMA</p>
-<ul class="simple">
-<li><p><strong>SMA Characteristics:</strong></p>
-<ul>
-<li><p>Responds slowly to price changes due to equal weighting of all window observations</p></li>
-<li><p>Provides greater smoothing, filtering out more noise</p></li>
-<li><p>Better suited for identifying established long-term trends and support/resistance levels</p></li>
-<li><p>Less prone to false signals during consolidation, but slower to confirm genuine trend changes</p></li>
-</ul>
-</li>
-<li><p><strong>EMA Characteristics:</strong></p>
-<ul>
-<li><p>Reacts faster to price changes due to exponential weighting favoring recent observations</p></li>
-<li><p>Maintains less smoothing, preserving more responsiveness to current conditions</p></li>
-<li><p>Better suited for short-term trend identification and momentum trading</p></li>
-<li><p>More likely to generate false signals during choppy, range-bound markets but catches trend reversals earlier</p></li>
-</ul>
-</li>
-</ul>
-<p>The choice between SMA and EMA depends on our trading or analysis timeframe and tolerance for false signals versus lag in trend detection.</p>
-</div>
+<p>The exponentially weighted moving average updates a level recursively:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-732ad72d-794a-45f4-8286-d96d994a38aa">
+<span class="eqno">(4.5)<a class="headerlink" href="#equation-732ad72d-794a-45f4-8286-d96d994a38aa" title="Permalink to this equation">#</a></span>\[\begin{equation}
+EMA_t = \alpha X_t + (1-\alpha)EMA_{t-1},
+\qquad 0 &lt; \alpha \leq 1.
+\end{equation}\]</div>
+<p>Larger <span class="math notranslate nohighlight">\(\alpha\)</span> gives the latest observation more weight. The starting value matters, especially early in the series. In the long-run exponential weighting scheme, the mean lag is <span class="math notranslate nohighlight">\((1-\alpha)/\alpha\)</span>. For the common choice <span class="math notranslate nohighlight">\(\alpha=2/(k+1)\)</span>, this equals <span class="math notranslate nohighlight">\((k-1)/2\)</span>, the mean lag of a trailing <span class="math notranslate nohighlight">\(k\)</span>-point SMA. Equal mean lags do not imply identical responses to every signal.</p>
 <section id="single-exponential-smoothing-standard-ema">
 <h3><span class="section-number">4.1.1.4.1. </span>Single Exponential Smoothing (Standard EMA)<a class="headerlink" href="#single-exponential-smoothing-standard-ema" title="Link to this heading">#</a></h3>
 <p>The standard EMA represents the foundational form used extensively in technical analysis and time series forecasting. It assumes the data fluctuate around a moving level without consistent trend or seasonality—appropriate for many financial markets where short-term movements lack clear directional bias.</p>
@@ -1251,8 +1160,8 @@ When WMA Adds Value</div>
 </ul>
 <p><strong>Mathematical Formulation:</strong></p>
 <p>For a time series <span class="math notranslate nohighlight">\(X(t)\)</span> and smoothing parameter <span class="math notranslate nohighlight">\(\alpha\)</span> where <span class="math notranslate nohighlight">\(0 \leq \alpha \leq 1\)</span>  <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id64" title="R.G. Brown. Smoothing, Forecasting and Prediction of Discrete Time Series. Dover Phoenix Editions. Dover Publications, 2004. ISBN 978-0-486-49592-7. URL: https://books.google.com/books?id=XXFNW_QaJYgC.">Brown, 2004</a>, <a class="reference internal" href="../References.html#id199" title="R.J. Hyndman and G. Athanasopoulos. Forecasting: principles and practice. OTexts, 2018. ISBN 978-0-9875071-1-2. URL: https://books.google.com/books?id=_bBhDwAAQBAJ.">Hyndman and Athanasopoulos, 2018</a>]</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-21b31bc9-5cef-4cb2-9056-b4a5545b6656">
-<span class="eqno">(4.4)<a class="headerlink" href="#equation-21b31bc9-5cef-4cb2-9056-b4a5545b6656" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-b217c2ab-7a08-4b8d-9cc9-337921dbd13b">
+<span class="eqno">(4.6)<a class="headerlink" href="#equation-b217c2ab-7a08-4b8d-9cc9-337921dbd13b" title="Permalink to this equation">#</a></span>\[\begin{equation}
 S(t) = \alpha X(t) + (1 - \alpha) S(t-1)
 \end{equation}\]</div>
 <p>where,</p>
@@ -1266,13 +1175,13 @@ S(t) = \alpha X(t) + (1 - \alpha) S(t-1)
 <p class="admonition-title">The Smoothing Factor (<span class="math notranslate nohighlight">\(\alpha\)</span>)</p>
 <p>For equivalence with an <span class="math notranslate nohighlight">\(N\)</span>-day moving average, we commonly approximate the smoothing factor as:</p>
 <div class="math notranslate nohighlight" id="equation-ema-smoothing-factor">
-<span class="eqno">(4.5)<a class="headerlink" href="#equation-ema-smoothing-factor" title="Link to this equation">#</a></span>\[\alpha = \dfrac{2}{N + 1}\]</div>
+<span class="eqno">(4.7)<a class="headerlink" href="#equation-ema-smoothing-factor" title="Link to this equation">#</a></span>\[\alpha = \dfrac{2}{N + 1}\]</div>
 <p>This formula ensures that the EMA’s effective lookback roughly corresponds to an <span class="math notranslate nohighlight">\(N\)</span>-day window, though the exponential weighting creates different behavior than true <span class="math notranslate nohighlight">\(N\)</span>-day equal weighting.</p>
 </div>
 <div class="proof example admonition" id="example-ema-calculation">
 <p class="admonition-title"><span class="caption-number">Example 4.3 </span> (Mathematical Calculation: 3-Day EMA)</p>
 <section class="example-content" id="proof-content">
-<p>We’ll demonstrate how the EMA responds more quickly than the SMA using the same NVDA data with a 3-day window.</p>
+<p>We compare a 3-day EMA with the other moving averages for this particular sequence of NVDA prices.</p>
 <p><strong>Smoothing Factor:</strong>
 For a 3-day EMA: <span class="math notranslate nohighlight">\(\alpha = \dfrac{2}{3+1} = 0.5\)</span></p>
 <div class="pst-scrollable-table-container"><table class="table" id="table-nvidia-stock-prices-3day-ema">
@@ -1334,7 +1243,8 @@ EMA_{\text{Day 5}} = (0.5 \times 202.49) + (0.5 \times 201.37)
 EMA_{\text{Day 5}} = 101.245 + 100.685 = \mathbf{201.93}
 \end{equation*}\]</div>
 <p><strong>Comparative Analysis:</strong></p>
-<div class="pst-scrollable-table-container"><table class="table">
+<div class="pst-scrollable-table-container"><table class="table" id="table-nvidia-moving-average-comparison">
+<caption><span class="caption-number">Table 4.5 </span><span class="caption-text">Day 5 comparison of moving averages</span><a class="headerlink" href="#table-nvidia-moving-average-comparison" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head text-left"><p>Method</p></th>
 <th class="head text-center"><p>Day 5 Value</p></th>
@@ -1361,16 +1271,15 @@ EMA_{\text{Day 5}} = 101.245 + 100.685 = \mathbf{201.93}
 </tbody>
 </table>
 </div>
-<p>The EMA tracks closest to the actual Day 5 price, demonstrating its superior responsiveness. The SMA overshoots significantly because it remains “anchored” to the higher prices from Days 3-4, giving them equal weight to the recent decline. The EMA, by contrast, weights Day 5 (202.49) and Day 4 (202.89) most heavily, allowing it to adapt faster to the downward movement.</p>
+<p>The EMA happens to be closest to the actual Day 5 price in this example; that does not establish a general responsiveness or forecasting ranking. The SMA weights Days 3–5 equally, whereas the EMA gives more weight to Days 4 and 5 under this initialization.</p>
 <p><strong>Exponential Weight Structure:</strong></p>
 <p>With <span class="math notranslate nohighlight">\(\alpha = 0.5\)</span>, the effective weights in the Day 5 EMA are:</p>
 <ul class="simple">
 <li><p>Day 5: 50% (direct contribution via <span class="math notranslate nohighlight">\(\alpha\)</span>)</p></li>
 <li><p>Day 4: 25% (contributes 50% of Day 4’s 50% influence on Day 4 EMA)</p></li>
-<li><p>Day 3: 12.5% (exponentially decaying)</p></li>
-<li><p>Days 1-2: 12.5% combined (residual from initialization)</p></li>
+<li><p>Days 1–3: 8⅓% each (the remaining 25% comes from the equally weighted initial SMA)</p></li>
 </ul>
-<p>This exponential decay ensures recent observations dominate while older values fade rapidly—the core advantage over equal weighting.</p>
+<p>These weights depend on the SMA initialization. The later pandas example uses <code class="docutils literal notranslate"><span class="pre">ewm(adjust=False)</span></code>, which initializes the recursion from the first observation instead.</p>
 </section>
 </div></section>
 <section id="python-example-nvidia-ema-analysis">
@@ -1659,49 +1568,10 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/sma_vs_ema.png"><img alt="../_images/sma_vs_ema.png" src="../_images/sma_vs_ema.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 4.3 </span><span class="caption-text">NVIDIA stock comparison of 20-day SMA (red dashed line) versus 20-day EMA (green solid line) from late 2022 through October 2025. The gray line represents daily closing prices, revealing extreme volatility throughout the AI boom period.</span><a class="headerlink" href="#sma-vs-ema" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 4.3 </span><span class="caption-text">NVIDIA prices with 20-day SMA and EMA curves. These are historical smoothers, not guarantees of future price movements.</span><a class="headerlink" href="#sma-vs-ema" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The figure demonstrates the behavioral differences between SMA and EMA applied to NVIDIA’s dramatic three-year price journey. The most striking observation: despite theoretical differences in weighting schemes, the 20-day SMA (red dashed) and 20-day EMA (green solid) track remarkably closely throughout most of the period, often appearing nearly superimposed.</p>
-<p><strong>Early Period Similarity (Late 2022 - Mid 2023):</strong> From the chart’s beginning through mid-2023, as prices climb from approximately $13 to $45, both moving averages follow nearly identical paths. The exponential weighting advantage of the EMA produces minimal visible differentiation from the SMA’s equal weighting at this timescale. Both averages lag similarly behind the rising prices, trailing by roughly $2-5 during steady uptrends.</p>
-<p><strong>Responsiveness During Acceleration (Mid 2023 - Early 2024):</strong> As NVIDIA enters explosive growth from $45 to $90 and then to $125, we begin observing subtle but meaningful differences. The EMA (green) occasionally sits slightly higher than the SMA (red) during strong uptrends. This makes intuitive sense—the EMA weights recent high prices more heavily, pulling it upward faster than the SMA which must “drag along” older lower prices with equal weight. However, the magnitude remains modest, typically $1-3 of separation—meaningful for trading but not dramatically different from a visual perspective.</p>
-<p><strong>Divergence During Volatility (2024 Consolidation):</strong> The most pronounced EMA-SMA separation occurs during the volatile consolidation period in mid-to-late 2024, when prices oscillate between $110 and $145. During sharp reversals—particularly the correction from $140 to $100 visible around August-September 2024—the EMA responds slightly faster to the downturn. We can observe the green EMA line beginning to curve downward marginally ahead of the red SMA line, confirming the EMA’s theoretical advantage in detecting trend changes earlier.</p>
-<p>Following this correction, as prices recover from $100 back toward $130 in late 2024, the EMA again leads slightly on the upside, reaching recovery levels a few days before the SMA. This pattern—EMA leading at turning points—represents its core value proposition for trend-following strategies.</p>
-<p><strong>Final Surge (Late 2025):</strong> In the chart’s final months, as NVIDIA surges from $140 to above $185, both averages again converge closely. The powerful, sustained uptrend creates conditions where both methods produce similar results—when directional movement dominates over noise, the choice of weighting scheme matters less.</p>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Quantitative Assessment</div>
-<p class="sd-card-text">Throughout the three-year period, the typical EMA-SMA separation ranges from $0 to $4, with occasional spikes to $5-6 during extreme volatility. Given NVIDIA’s price scale ($15-$200), this represents roughly 0-2% difference—significant for active traders managing risk tightly, but modest in the context of the stock’s 1,300% gain over the period.</p>
-</div>
-</div>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Practical Implications</div>
-<p class="sd-card-text">The near-overlap of 20-day SMA and EMA suggests several practical insights:</p>
-<ol class="arabic simple">
-<li><p class="sd-card-text"><strong>Window length matters more than weighting</strong>: For 20-day windows, both methods smooth similarly. The distinction becomes more pronounced with shorter windows (5-10 days) where EMA’s responsiveness advantage amplifies.</p></li>
-<li><p class="sd-card-text"><strong>Trend dominance</strong>: In strongly trending markets like NVIDIA’s 2023-2025 run, both methods lag persistently behind prices. The fundamental issue—backward-looking averaging—affects both equally. Neither can “predict” continuation; both merely confirm established trends.</p></li>
-<li><p class="sd-card-text"><strong>Computational considerations</strong>: EMA’s recursive calculation (<span class="math notranslate nohighlight">\(S_t = \alpha X_t + (1-\alpha)S_{t-1}\)</span>) requires minimal memory and computation compared to SMA’s need to store and average 20 values. For systems monitoring thousands of securities in real-time, this efficiency advantage matters despite producing similar visual results.</p></li>
-<li><p class="sd-card-text"><strong>Trading signal generation</strong>: Technical traders often use moving average crossovers (when fast MA crosses slow MA) as trade signals. The chart suggests that using 20-day EMA versus 20-day SMA would generate nearly identical signals—the crossovers with a 50-day average would occur within days of each other.</p></li>
-</ol>
-</div>
-</div>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-When EMA Advantages Materialize</div>
-<p class="sd-card-text">Based on this analysis, we should expect more substantial EMA benefits when:</p>
-<ul class="simple">
-<li><p class="sd-card-text">Using shorter windows (5-12 days) where weight differences amplify</p></li>
-<li><p class="sd-card-text">Trading mean-reverting rather than trending securities where rapid reversals occur frequently</p></li>
-<li><p class="sd-card-text">Operating in choppy, range-bound markets where early reversal detection provides edge</p></li>
-<li><p class="sd-card-text">Requiring real-time computational efficiency for large-scale monitoring systems</p></li>
-</ul>
-<p class="sd-card-text">For the common application of 20-50 day moving averages in equity analysis, the choice between SMA and EMA often comes down to personal preference and existing infrastructure rather than dramatically different analytical outcomes.</p>
-</div>
-</div>
+<p>Both curves smooth the same observed prices, but their weights and initialization differ. A smoother may lag a turning point or react to a short-lived movement. Assess any forecasting or trading rule on separately held-out data, including relevant costs and risks.</p>
 </section>
 </section>
 <section id="practice-exercises">

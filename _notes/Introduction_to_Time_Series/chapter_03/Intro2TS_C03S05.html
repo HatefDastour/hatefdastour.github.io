@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C03.html">3. Seasonality and Stationarity</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -349,9 +349,10 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-stationarity-checklist">3.5.6. Practical Stationarity Checklist</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#common-stationary-time-series">3.5.7. Common Stationary Time Series</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#white-noise-the-gold-standard-of-stationarity">3.5.7.1. White Noise — The “Gold Standard” of Stationarity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pure-white-noise">3.5.7.1. Pure White Noise</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stationary-autoregressive-ar-processes">3.5.7.2. Stationary Autoregressive (AR) Processes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#extended-ar-p-process">3.5.7.3. Extended AR(p) Process</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-adf-and-kpss-tests">3.5.7.4. Worked example: ADF and KPSS tests</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.5.8. Practice exercises</a><ul class="nav section-nav flex-column">
@@ -432,55 +433,6 @@ The Non-Stationary World</div>
 <li><p><strong>Stationary Example:</strong> We will simulate a “Heart Rate at Rest” using an <a class="reference external" href="https://en.wikipedia.org/wiki/Autoregressive_model"><strong>AR(1) process</strong></a>. This model pulls values back toward a mean of zero, keeping the series bounded and consistent.</p></li>
 <li><p><strong>Non-Stationary Example:</strong> We will simulate “Website Traffic” using a <strong>Random Walk with Drift</strong>. We’ll also add a weekly seasonal cycle to make it realistic. You’ll see this series wander away from its starting point and repeat a 7-day pattern.</p></li>
 </ol>
-<div class="cell tag_hide-cell docutils container">
-<details class="admonition hide above-input">
-<summary aria-label="Toggle hidden content">
-<p class="collapsed admonition-title">Show code cell content</p>
-<p class="expanded admonition-title">Hide code cell content</p>
-</summary>
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">3030</span><span class="p">)</span>
-
-<span class="c1"># --- 1. STATIONARY DATA: Heart Rate at Rest ---</span>
-<span class="n">n_hr</span> <span class="o">=</span> <span class="mi">1000</span>
-<span class="n">phi</span> <span class="o">=</span> <span class="mf">0.6</span>
-<span class="n">sigma</span> <span class="o">=</span> <span class="mf">1.0</span>
-<span class="n">mean_hr</span> <span class="o">=</span> <span class="mi">72</span>  <span class="c1"># Define the mean heart rate</span>
-
-<span class="n">noise_hr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_hr</span><span class="p">)</span>
-<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_hr</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_hr</span><span class="p">):</span>
-    <span class="n">X</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">phi</span> <span class="o">*</span> <span class="n">X</span><span class="p">[</span><span class="n">t</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">noise_hr</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
-
-<span class="n">X</span> <span class="o">=</span> <span class="n">X</span> <span class="o">+</span> <span class="n">mean_hr</span>  <span class="c1"># Shift to realistic heart rate</span>
-
-<span class="n">time_index_hr</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">(),</span> <span class="n">periods</span><span class="o">=</span><span class="n">n_hr</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s1">'s'</span><span class="p">)</span>
-<span class="n">df_hr</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'date'</span><span class="p">:</span> <span class="n">time_index_hr</span><span class="p">,</span> <span class="s1">'hr_val'</span><span class="p">:</span> <span class="n">X</span><span class="p">})</span>
-
-<span class="c1"># --- 2. NON-STATIONARY DATA: Website Traffic ---</span>
-<span class="n">n_tr</span> <span class="o">=</span> <span class="mi">400</span>
-<span class="n">mu</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># Daily drift</span>
-<span class="n">time_index_traffic</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s1">'2024-01-01'</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="n">n_tr</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s1">'D'</span><span class="p">)</span>
-
-<span class="c1"># Calculate seasonality using the day of week from the index</span>
-<span class="n">season</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">time_index_traffic</span><span class="o">.</span><span class="n">dayofweek</span><span class="p">)</span> <span class="o">/</span> <span class="mi">7</span><span class="p">)</span>
-<span class="n">innov</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_tr</span><span class="p">)</span>
-
-<span class="n">Z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_tr</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_tr</span><span class="p">):</span>
-    <span class="n">Z</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">Z</span><span class="p">[</span><span class="n">t</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">innov</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
-
-<span class="n">Z_final</span> <span class="o">=</span> <span class="n">Z</span> <span class="o">+</span> <span class="n">season</span>
-<span class="n">df_traffic</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'date'</span><span class="p">:</span> <span class="n">time_index_traffic</span><span class="p">,</span> <span class="s1">'traffic_val'</span><span class="p">:</span> <span class="n">Z_final</span><span class="p">})</span>
-</pre></div>
-</div>
-</div>
-</details>
-</div>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Heart Rate at Rest
@@ -985,10 +937,10 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/stationary_vs_nonstationary.png"><img alt="../_images/stationary_vs_nonstationary.png" src="../_images/stationary_vs_nonstationary.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.26 </span><span class="caption-text">Comparison of Stationary vs. Non-Stationary Processes</span><a class="headerlink" href="#stationary-vs-nonstationary" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.28 </span><span class="caption-text">Comparison of Stationary vs. Non-Stationary Processes</span><a class="headerlink" href="#stationary-vs-nonstationary" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#stationary-vs-nonstationary"><span class="std std-numref">Fig. 3.26</span></a> contrasts these two distinct behaviors using our real-world examples:</p>
+<p><a class="reference internal" href="#stationary-vs-nonstationary"><span class="std std-numref">Fig. 3.28</span></a> contrasts these two distinct behaviors using our real-world examples:</p>
 <ul class="simple">
 <li><p><strong>Top Panel (Stationary Heart Rate):</strong> We can see the data “vibrating” around a constant center (our resting heart rate). Notice how the series never escapes its baseline; even when a random spike occurs, it is immediately pulled back toward the middle. Because the average and the spread of the wiggles stay the same throughout the entire timeline, we call this <strong>stationary</strong>. If we looked at any small slice of this graph, it would look statistically identical to any other slice.</p></li>
 <li><p><strong>Bottom Panel (Non-Stationary Website Traffic):</strong> In our traffic data, the “rules” are constantly shifting. We see a clear upward drift—the mean is higher at the end of the chart than at the beginning. We also see a repeating weekly “wave” (seasonality) that gives the data a specific structure depending on the day of the week. Because the average value and the patterns change as time passes, we call this <strong>non-stationary</strong>.</p></li>
@@ -1000,8 +952,8 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <p>The number we put in the parentheses tells us <strong>how many steps back</strong> the memory goes:</p>
 <ul>
 <li><p><strong>AR(1) = “Short-Term Memory”</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-95b981cf-fd5f-4083-8b9c-fc1aa20277be">
-<span class="eqno">(3.16)<a class="headerlink" href="#equation-95b981cf-fd5f-4083-8b9c-fc1aa20277be" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-fd47fc20-b01e-42cd-b6a3-a88946c64261">
+<span class="eqno">(3.16)<a class="headerlink" href="#equation-fd47fc20-b01e-42cd-b6a3-a88946c64261" title="Permalink to this equation">#</a></span>\[\begin{equation}
 X_t = \phi X_{t-1} + \epsilon_t
 \end{equation}\]</div>
 <ul class="simple">
@@ -1010,8 +962,8 @@ X_t = \phi X_{t-1} + \epsilon_t
 </ul>
 </li>
 <li><p><strong>AR(2) = “Richer Memory”</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-be76005a-d73a-4435-a11f-a799047cf96b">
-<span class="eqno">(3.17)<a class="headerlink" href="#equation-be76005a-d73a-4435-a11f-a799047cf96b" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-297230d5-0ca7-4897-aebe-6d13622ba327">
+<span class="eqno">(3.17)<a class="headerlink" href="#equation-297230d5-0ca7-4897-aebe-6d13622ba327" title="Permalink to this equation">#</a></span>\[\begin{equation}
 X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \epsilon_t
 \end{equation}\]</div>
 <ul class="simple">
@@ -1020,8 +972,8 @@ X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \epsilon_t
 </ul>
 </li>
 <li><p><strong>AR(p) = “Deep Memory”</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-8950ee18-b99a-42e7-baa0-9faed6cdcd71">
-<span class="eqno">(3.18)<a class="headerlink" href="#equation-8950ee18-b99a-42e7-baa0-9faed6cdcd71" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-346fb719-ccd8-42f7-9c63-0656540c9978">
+<span class="eqno">(3.18)<a class="headerlink" href="#equation-346fb719-ccd8-42f7-9c63-0656540c9978" title="Permalink to this equation">#</a></span>\[\begin{equation}
 X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \cdots + \phi_p X_{t-p} + \epsilon_t
 \end{equation}\]</div>
 <ul class="simple">
@@ -1031,8 +983,8 @@ X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \cdots + \phi_p X_{t-p} + \epsilon_t
 </li>
 </ul>
 <p><strong>Contrast with our Random Walk (Non-Stationary):</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-ec9a2f99-04e7-45df-924f-2b6180e340e8">
-<span class="eqno">(3.19)<a class="headerlink" href="#equation-ec9a2f99-04e7-45df-924f-2b6180e340e8" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-7aeab496-7ebb-4ded-9293-be604529b7e8">
+<span class="eqno">(3.19)<a class="headerlink" href="#equation-7aeab496-7ebb-4ded-9293-be604529b7e8" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Z_t = Z_{t-1} + \mu + \epsilon_t
 \end{equation}\]</div>
 <ul class="simple">
@@ -1044,53 +996,16 @@ Z_t = Z_{t-1} + \mu + \epsilon_t
 </section>
 <section id="types-of-stationarity">
 <h2><span class="section-number">3.5.3. </span>Types of Stationarity<a class="headerlink" href="#types-of-stationarity" title="Link to this heading">#</a></h2>
-<p>In time-series analysis, we generally talk about two levels of stationarity: the “impossible ideal” (Strict) and the “practical compromise” (Weak).</p>
-<ol class="arabic simple">
-<li><p>Strict Stationarity (The Ideal)</p></li>
-<li><p>Weak Stationarity (The Practical Standard)</p></li>
-</ol>
+<p>Two useful definitions are <strong>strict stationarity</strong>, stated in terms of all finite-dimensional distributions, and <strong>weak stationarity</strong>, stated in terms of means and autocovariances.</p>
 </section>
 <section id="strict-stationarity">
 <h2><span class="section-number">3.5.4. </span>Strict Stationarity<a class="headerlink" href="#strict-stationarity" title="Link to this heading">#</a></h2>
-<p>Strict stationarity <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span> represents a very high bar to clear in time series analysis. It demands that the <strong>entire probability distribution</strong> of your data remains identical, regardless of where you look in time.</p>
-<p>In formal terms, for any set of time points  and any time shift (or lag) , the joint distributions must be equal:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-a5a211bd-856c-4616-9e54-b07b5d8f7ef9">
-<span class="eqno">(3.20)<a class="headerlink" href="#equation-a5a211bd-856c-4616-9e54-b07b5d8f7ef9" title="Permalink to this equation">#</a></span>\[\begin{equation}
-(X_{t_1}, \ldots, X_{t_n}) \stackrel{d}{=} (X_{t_1+h}, \ldots, X_{t_n+h})
+<p>A process is strictly stationary <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span> if, for every positive integer <span class="math notranslate nohighlight">\(n\)</span>, any time points <span class="math notranslate nohighlight">\(t_1,\ldots,t_n\)</span>, and any shift <span class="math notranslate nohighlight">\(h\)</span>, the joint distributions are identical:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-ae98c613-0425-452f-8471-89270174d8dc">
+<span class="eqno">(3.20)<a class="headerlink" href="#equation-ae98c613-0425-452f-8471-89270174d8dc" title="Permalink to this equation">#</a></span>\[\begin{equation}
+(X_{t_1},\ldots,X_{t_n}) \stackrel{d}{=} (X_{t_1+h},\ldots,X_{t_n+h}).
 \end{equation}\]</div>
-<p>Practically, this means much more than simply keeping a stable average. It requires <strong>every single statistical property</strong>—the mean, variance, skewness, kurtosis, and even higher-order moments—to remain frozen in time. If you were to take a snippet of data from January and compare it to another from June, they must be statistically indistinguishable. Furthermore, any relationship you observe today must hold exactly true tomorrow, next week, and in the next century.</p>
-<p>To understand this intuitively, consider the example of flipping a fair coin every day for a year. On January 1st, the probability of obtaining Heads is 50%; on December 31st, that probability remains exactly 50%. Even the chance of flipping three Heads in a row remains the same in winter as it does in summer. Because the underlying rules (the physics of the coin) never change and the flips are independent and identical (IID), this process is strictly stationary.</p>
-<p>However, applying this in the real world is challenging. While strict stationarity is theoretically useful, it is practically impossible to verify because proving that <em>every</em> possible statistical moment is constant would require infinite data.</p>
-<div class="cell tag_hide-cell docutils container">
-<details class="admonition hide above-input">
-<summary aria-label="Toggle hidden content">
-<p class="collapsed admonition-title">Show code cell content</p>
-<p class="expanded admonition-title">Hide code cell content</p>
-</summary>
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">4242</span><span class="p">)</span>
-
-<span class="n">T</span> <span class="o">=</span> <span class="mi">400</span>
-<span class="c1"># Simulate fair coin flips (Bernoulli trial, p=0.5)</span>
-<span class="n">coin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">T</span><span class="p">)</span>
-
-<span class="c1"># Calculate a rolling mean just to visualize the "average" behavior over time</span>
-<span class="c1"># We use a centered window of 25 periods</span>
-<span class="n">roll_mean</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">coin</span><span class="p">)</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-
-<span class="c1"># Organize into a DataFrame</span>
-<span class="n">df_strict</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s1">'flip_outcome'</span><span class="p">:</span> <span class="n">coin</span><span class="p">,</span>
-    <span class="s1">'rolling_mean'</span><span class="p">:</span> <span class="n">roll_mean</span>
-<span class="p">})</span>
-</pre></div>
-</div>
-</div>
-</details>
-</div>
+<p>This condition concerns distributions; it does not require the mean, variance, or higher moments to exist. When moments do exist, their corresponding values are invariant under a common time shift. An independent and identically distributed sequence is strictly stationary. It is not possible to verify equality of all finite-dimensional distributions from a finite sample.</p>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
 <div class="output text_html"><script type="module">
@@ -1344,20 +1259,19 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/strict_stationarity_coin_flips.png"><img alt="../_images/strict_stationarity_coin_flips.png" src="../_images/strict_stationarity_coin_flips.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.27 </span><span class="caption-text">Strict Stationarity: Whether you look at Window A or Window B, the probability distribution (the randomness of the coin) is identical.</span><a class="headerlink" href="#strict-stationarity-coin-flips" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.29 </span><span class="caption-text">Strict Stationarity: Whether you look at Window A or Window B, the probability distribution (the randomness of the coin) is identical.</span><a class="headerlink" href="#strict-stationarity-coin-flips" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <section id="weak-stationarity">
 <h3><span class="section-number">3.5.4.1. </span>Weak Stationarity<a class="headerlink" href="#weak-stationarity" title="Link to this heading">#</a></h3>
-<p>Because strict stationarity <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span> is so practically difficult to prove, analysts usually settle for <strong>Weak Stationarity</strong> (often called <em>Covariance Stationarity</em>). This is the version actually tested for in most econometric models.</p>
-<p>In this framework, the requirements are relaxed. We stop worrying about the <em>entire</em> distribution and focus only on the first two “moments.” To achieve weak stationarity, the data must satisfy three specific conditions:</p>
-<ol class="arabic simple">
-<li><p><strong>Constant Mean:</strong> The average value (<span class="math notranslate nohighlight">\(E[X_t]\)</span>) doesn’t change over time.</p></li>
-<li><p><strong>Constant Variance:</strong> The spread of the data (<span class="math notranslate nohighlight">\(Var(X_t)\)</span>) is stable.</p></li>
-<li><p><strong>Constant Autocovariance:</strong> The relationship between two points depends only on the <em>time distance</em> (lag) between them, not <em>when</em> they occurred.</p></li>
-</ol>
-<p>To see this in action, we often look at an <strong>AR(1) process</strong>. This type of process is considered weakly stationary because it fluctuates around 0 with a stable variance, and its “memory” fades consistently over time.</p>
-<p>To verify this behavior, we use the <strong>ACF (Autocorrelation Function)</strong>. This is our primary tool for visualizing that “memory,” allowing us to confirm that correlations diminish as the time lag increases.</p>
+<p>A process is weakly stationary <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span> when it has a finite constant mean, finite constant variance, and an autocovariance depending only on the lag:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-d0dbdd07-16d6-4703-af37-a4516db877c1">
+<span class="eqno">(3.21)<a class="headerlink" href="#equation-d0dbdd07-16d6-4703-af37-a4516db877c1" title="Permalink to this equation">#</a></span>\[\begin{equation}
+E[X_t]=\mu,\qquad
+\operatorname{Cov}(X_t,X_{t-h})=\gamma(h).
+\end{equation}\]</div>
+<p>Strict stationarity with finite second moments implies weak stationarity, but weak stationarity does not generally imply strict stationarity. A stationary AR(1) process is a useful example of weak stationarity: its theoretical autocorrelation decays with lag when the autoregressive coefficient has magnitude below one. The simulation below starts at zero, so its early observations include a transient; after that, its behavior approximates the stationary solution.</p>
+<p>An estimated ACF can help diagnose serial dependence, but an ACF plot alone cannot prove stationarity. Sampling variability also means sample correlations need not equal their theoretical values.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -1647,7 +1561,7 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/weak_stationarity_acf.png"><img alt="../_images/weak_stationarity_acf.png" src="../_images/weak_stationarity_acf.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.28 </span><span class="caption-text">Weak Stationarity: The top panel shows the series fluctuating around a constant mean. The bottom panel (ACF) shows how the “memory” of the process depends only on the time lag.</span><a class="headerlink" href="#weak-stationarity-acf" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.30 </span><span class="caption-text">Weak Stationarity: The top panel shows the series fluctuating around a constant mean. The bottom panel shows the estimated ACF; by itself it cannot establish stationarity.</span><a class="headerlink" href="#weak-stationarity-acf" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <!-- 
@@ -1665,7 +1579,7 @@ The ACF plot visualizes the correlation of the time series with *itself* at diff
 *   **Lag 0:** This is always **1.0**, because a data point is perfectly correlated with itself.
 
 **What it tells us about Stationarity:**
-In a weakly stationary series like this AR(1) process, the ACF confirms the third rule of stationarity (dependence on lag only). 
+In a weakly stationary series like this AR(1) process, the ACF illustrates serial dependence but does not prove that autocovariance is time-invariant. 
 *   Notice how the bars (stems) start high and gradually decay toward zero? This shows that the process has "memory"—what happened yesterday (Lag 1) strongly influences today—but that influence fades as time passes.
 *   Crucially, if we computed this ACF for the first half of the dataset and then for the second half, the plot would look nearly identical. The *structure of the memory* is constant.
 
@@ -1677,8 +1591,8 @@ In a weakly stationary series like this AR(1) process, the ACF confirms the thir
 <section id="condition-1-constant-mean-the-center-never-drifts">
 <h3><span class="section-number">3.5.5.1. </span>Condition 1: Constant Mean — The “Center” Never Drifts<a class="headerlink" href="#condition-1-constant-mean-the-center-never-drifts" title="Link to this heading">#</a></h3>
 <p>The first condition requires a <strong>Constant Mean</strong>, meaning the “center” of the data never drifts. Mathematically, this is expressed as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-3d2843a4-e0ff-4c4b-a173-749c432fd779">
-<span class="eqno">(3.21)<a class="headerlink" href="#equation-3d2843a4-e0ff-4c4b-a173-749c432fd779" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-7fa7c3e2-0869-4c5d-9c25-d61027819171">
+<span class="eqno">(3.22)<a class="headerlink" href="#equation-7fa7c3e2-0869-4c5d-9c25-d61027819171" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \mathbb{E}[X_t] = \mu \quad \text{for all } t
 \end{equation}\]</div>
 <p>In practice, this ensures that the long-run average is stable. Whether you examine the first 100 observations or the last, the center of the distribution stays put.</p>
@@ -1988,15 +1902,15 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/weak_stationarity_constant_mean.png"><img alt="../_images/weak_stationarity_constant_mean.png" src="../_images/weak_stationarity_constant_mean.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.29 </span><span class="caption-text">Weak Stationarity – Condition 1: The mean remains constant across the beginning, middle, and end of the series. Notice how the segment means (green dashed lines for three equal segments) all hover around 1000 units.</span><a class="headerlink" href="#weak-stationarity-constant-mean" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.31 </span><span class="caption-text">Weak Stationarity – Condition 1: The mean remains constant across the beginning, middle, and end of the series. Notice how the segment means (green dashed lines for three equal segments) all hover around 1000 units.</span><a class="headerlink" href="#weak-stationarity-constant-mean" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="condition-2-finite-constant-variance-the-spread-stays-stable">
 <h3><span class="section-number">3.5.5.2. </span>Condition 2: Finite, Constant Variance — The “Spread” Stays Stable<a class="headerlink" href="#condition-2-finite-constant-variance-the-spread-stays-stable" title="Link to this heading">#</a></h3>
 <p>Following the requirement for a constant mean, the second condition dictates a <strong>Finite, Constant Variance</strong>, ensuring the “spread” of the data remains stable. Mathematically, this is defined as <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-4dc608cd-7c14-45d2-ae0f-018bcaf6fe7c">
-<span class="eqno">(3.22)<a class="headerlink" href="#equation-4dc608cd-7c14-45d2-ae0f-018bcaf6fe7c" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-1d0ae4db-75f5-41b3-a2e8-64b117a047c8">
+<span class="eqno">(3.23)<a class="headerlink" href="#equation-1d0ae4db-75f5-41b3-a2e8-64b117a047c8" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \text{Var}[X_t] = \sigma^2 &lt; \infty \quad \text{for all } t
 \end{equation}\]</div>
 <p>In practice, this means the amount of variability—or volatility—around the mean does not explode or shrink over time. Good days and bad days happen with roughly the same frequency and magnitude throughout the entire series.</p>
@@ -2292,15 +2206,15 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/weak_stationarity_constant_variance.png"><img alt="../_images/weak_stationarity_constant_variance.png" src="../_images/weak_stationarity_constant_variance.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.30 </span><span class="caption-text">Weak Stationarity – Condition 2: The spread (variance) of the returns stays stable over time. The rolling standard deviation lines hover around the true σ value.</span><a class="headerlink" href="#weak-stationarity-constant-variance" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.32 </span><span class="caption-text">Weak Stationarity – Condition 2: The spread (variance) of the returns stays stable over time. The rolling standard deviation lines hover around the true σ value.</span><a class="headerlink" href="#weak-stationarity-constant-variance" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="condition-3-time-invariant-covariance-relationships-depend-only-on-distance">
 <h3><span class="section-number">3.5.5.3. </span>Condition 3: Time-Invariant Covariance — Relationships Depend Only on Distance<a class="headerlink" href="#condition-3-time-invariant-covariance-relationships-depend-only-on-distance" title="Link to this heading">#</a></h3>
 <p>The final piece of the puzzle is <strong>Time-Invariant Covariance</strong>, which ensures that relationships depend only on distance, not on the calendar date. Mathematically, this condition is expressed as <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id167" title="Ulf Grenander and Murray Rosenblatt. Statistical analysis of stationary time series. AMS Chelsea Publ, Providence, RI, 2., (corr.) ed., repr edition, 2008. ISBN 978-0-8218-4437-3.">Grenander and Rosenblatt, 2008</a>]</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-fb8d994d-7621-4615-98a3-958c50931165">
-<span class="eqno">(3.23)<a class="headerlink" href="#equation-fb8d994d-7621-4615-98a3-958c50931165" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-f1052550-4cda-4a1c-afdb-084e529a3fc4">
+<span class="eqno">(3.24)<a class="headerlink" href="#equation-f1052550-4cda-4a1c-afdb-084e529a3fc4" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \text{Cov}[X_t, X_{t+h}] = \gamma(h) \quad \text{(function of lag } h \text{ only)}
 \end{equation}\]</div>
 <p>n practice, this means the strength of the relationship between observations depends only on how far apart they are in time (<span class="math notranslate nohighlight">\(h\)</span>), not on the specific moment <span class="math notranslate nohighlight">\(t\)</span> when they occurred.</p>
@@ -2605,7 +2519,7 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/weak_stationarity_time_invariant_covariance.png"><img alt="../_images/weak_stationarity_time_invariant_covariance.png" src="../_images/weak_stationarity_time_invariant_covariance.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.31 </span><span class="caption-text">Weak Stationarity – Condition 3: The autocorrelation structure depends only on lag, not calendar time. Window A and Window B are from different periods, yet their ACF curves nearly overlap with the full-series ACF.</span><a class="headerlink" href="#weak-stationarity-time-invariant-covariance" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.33 </span><span class="caption-text">Weak Stationarity – Condition 3: The autocorrelation structure depends only on lag, not calendar time. Window A and Window B are from different periods, yet their ACF curves nearly overlap with the full-series ACF.</span><a class="headerlink" href="#weak-stationarity-time-invariant-covariance" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -2646,7 +2560,7 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 4. <strong>No Problematic Seasonal Components</strong></label><div class="sd-tab-content docutils">
 <p>⚠️ <em>Be Careful Here</em></p>
 <ul class="simple">
-<li><p><strong>Maybe OK:</strong> Regular, repeating patterns can still be stationary (see the special case below).</p></li>
+<li><p><strong>Maybe OK:</strong> A stationary process can have seasonal dependence in its autocovariance. A deterministic changing seasonal mean, however, violates weak stationarity.</p></li>
 <li><p><strong>Red Flag:</strong> Seasonal patterns with changing amplitude (e.g., winter variance growing over the years) or shifting timing.</p></li>
 <li><p><strong>Key Question:</strong> Is the seasonal pattern <em>itself</em> evolving over time?</p></li>
 </ul>
@@ -2656,36 +2570,27 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/Practical_Stationarity_Checklist.png"><img alt="../_images/Practical_Stationarity_Checklist.png" src="../_images/Practical_Stationarity_Checklist.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.32 </span><span class="caption-text">A visual guide to the four key heuristic checks—constant mean, constant variance, consistent autocorrelation, and stable seasonal components—used to assess whether a time series is stationary. (Image generated using <a class="reference external" href="https://gemini.google.com/">Google Gemini</a>).</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.34 </span><span class="caption-text">A visual guide to the four key heuristic checks—constant mean, constant variance, consistent autocorrelation, and stable seasonal components—used to assess whether a time series is stationary. (Image generated using <a class="reference external" href="https://gemini.google.com/">Google Gemini</a>).</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="common-stationary-time-series">
 <h2><span class="section-number">3.5.7. </span>Common Stationary Time Series<a class="headerlink" href="#common-stationary-time-series" title="Link to this heading">#</a></h2>
-<p>Now that we’ve got a feel for what it means for a process to be stationary, let’s take a closer look at two of the most common examples you’ll encounter: white noise and autoregressive (AR) models.</p>
-<section id="white-noise-the-gold-standard-of-stationarity">
-<h3><span class="section-number">3.5.7.1. </span>White Noise — The “Gold Standard” of Stationarity<a class="headerlink" href="#white-noise-the-gold-standard-of-stationarity" title="Link to this heading">#</a></h3>
-<p>Mathematically, white noise is defined as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-326d86cd-9acb-4854-9032-f7526b6a1c5a">
-<span class="eqno">(3.24)<a class="headerlink" href="#equation-326d86cd-9acb-4854-9032-f7526b6a1c5a" title="Permalink to this equation">#</a></span>\[\begin{equation}
-X_t \sim \text{i.i.d.}(\mu, \sigma^2)
+<p>White noise and autoregressive processes are useful building blocks for time-series models.</p>
+<section id="pure-white-noise">
+<h3><span class="section-number">3.5.7.1. </span>Pure White Noise<a class="headerlink" href="#pure-white-noise" title="Link to this heading">#</a></h3>
+<p>White noise is commonly defined by a constant mean, finite constant variance, and zero autocovariance at nonzero lags:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-31f6390f-458d-441a-998e-22ca7a041214">
+<span class="eqno">(3.25)<a class="headerlink" href="#equation-31f6390f-458d-441a-998e-22ca7a041214" title="Permalink to this equation">#</a></span>\[\begin{equation}
+E[\varepsilon_t]=\mu,\qquad
+\operatorname{Cov}(\varepsilon_t,\varepsilon_{t-h}) =
+\begin{cases}
+\sigma^2, &amp; h=0,\\
+0, &amp; h\ne 0.
+\end{cases}
 \end{equation}\]</div>
-<p>This means that each observation in the series is drawn independently from the same distribution.</p>
-<p>Some key features of white noise include:</p>
-<ol class="arabic simple">
-<li><p><strong>Independence:</strong> Every observation is completely unrelated to the others.</p></li>
-<li><p><strong>Identical distribution:</strong> The underlying probability distribution doesn’t change over time.</p></li>
-<li><p><strong>Constant mean and variance:</strong> <span class="math notranslate nohighlight">\(\mathbb{E}[X_t] = \mu\)</span> and <span class="math notranslate nohighlight">\(\text{Var}[X_t] = \sigma^2\)</span>.</p></li>
-<li><p><strong>Zero autocorrelation:</strong> <span class="math notranslate nohighlight">\(\text{Corr}[X_t, X_{t+h}] = 0\)</span> for all <span class="math notranslate nohighlight">\(h \neq 0\)</span>.</p></li>
-</ol>
-<p>The most common form of white noise is <strong>Gaussian white noise</strong>, written as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-228a3dd6-3eb8-4ff4-a3cc-df4703eaad6b">
-<span class="eqno">(3.25)<a class="headerlink" href="#equation-228a3dd6-3eb8-4ff4-a3cc-df4703eaad6b" title="Permalink to this equation">#</a></span>\[\begin{equation}
-X_t \sim \mathcal{N}(0, \sigma^2) \quad \text{independently.}
-\end{equation}\]</div>
-<p>You can think of white noise as representing completely random fluctuations without any predictable structure. Examples include measurement errors from a precise instrument, daily stock returns (roughly, under the efficient market hypothesis), regression residuals from a well-fitted model, or even a series of fair coin flips coded as 0 and 1.</p>
-<p>White noise matters because it serves as the simplest example of a stationary process and provides a foundation for more complex models. It’s often used as a <strong>benchmark</strong>—many models can be described as transformations of white noise—and as a <strong>diagnostic tool</strong>—if your model’s residuals resemble white noise, that’s a sign you’ve captured the underlying patterns of your data well.</p>
-<p>Next, we’ll see how white noise extends into something more structured: the autoregressive model.</p>
+<p>These are weak-stationarity conditions; they do <strong>not</strong> generally imply independence or identical distributions. An i.i.d. sequence is a stronger example. Gaussian white noise is i.i.d. under the usual joint-Gaussian definition. For instance, independent <span class="math notranslate nohighlight">\(N(0,\sigma^2)\)</span> innovations are both white noise and strictly stationary.</p>
+<p>White noise is a benchmark for assessing residual dependence and building more structured models. Approximate examples may include measurement errors or model residuals, but these should be checked rather than assumed. Even for i.i.d. Gaussian noise, estimated sample autocorrelations are generally close to, rather than exactly, zero.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -2845,7 +2750,7 @@ X_t \sim \mathcal{N}(0, \sigma^2) \quad \text{independently.}
 <a class="reference internal image-reference" href="../_images/white_noise.png"><img alt="../_images/white_noise.png" src="../_images/white_noise.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.33 </span><span class="caption-text">White Noise: The top panel shows completely random, uncorrelated observations. The bottom panel (ACF) shows zero correlation at all lags except lag 0, confirming independence.</span><a class="headerlink" href="#white-noise" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.35 </span><span class="caption-text">White Noise: The top panel shows a simulated i.i.d. Gaussian sequence. Its estimated ACF fluctuates around zero at nonzero lags; an ACF alone cannot establish independence.</span><a class="headerlink" href="#white-noise" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -2853,8 +2758,8 @@ X_t \sim \mathcal{N}(0, \sigma^2) \quad \text{independently.}
 <h3><span class="section-number">3.5.7.2. </span>Stationary Autoregressive (AR) Processes<a class="headerlink" href="#stationary-autoregressive-ar-processes" title="Link to this heading">#</a></h3>
 <p>White noise is completely random, but most real-world time series aren’t like that. In reality, what happens today often depends, at least a little, on what happened yesterday. That’s where <strong>autoregressive (AR)</strong> processes come into play.</p>
 <p>The simplest version is the AR(1) model, defined as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-36aeb1be-eaf3-42b2-84c8-1e3461b766b9">
-<span class="eqno">(3.26)<a class="headerlink" href="#equation-36aeb1be-eaf3-42b2-84c8-1e3461b766b9" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-1c562fe2-fe25-4ea0-ac39-7d6989d0ab71">
+<span class="eqno">(3.26)<a class="headerlink" href="#equation-1c562fe2-fe25-4ea0-ac39-7d6989d0ab71" title="Permalink to this equation">#</a></span>\[\begin{equation}
 X_t = \phi X_{t-1} + \epsilon_t \quad \text{where } |\phi| &lt; 1 \text{ and } \epsilon_t \sim \text{WN}(0, \sigma^2)
 \end{equation}\]</div>
 <p>Here, each new value <span class="math notranslate nohighlight">\(X_t\)</span> depends partly on its previous value <span class="math notranslate nohighlight">\(X_{t-1}\)</span> and partly on a random shock <span class="math notranslate nohighlight">\(\epsilon_t\)</span>.</p>
@@ -3047,7 +2952,7 @@ X_t = \phi X_{t-1} + \epsilon_t \quad \text{where } |\phi| &lt; 1 \text{ and } \
 <a class="reference internal image-reference" href="../_images/ar1_process.png"><img alt="../_images/ar1_process.png" src="../_images/ar1_process.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.34 </span><span class="caption-text">AR(1) Process with φ=0.7: The top panel shows mean-reverting behavior around zero. The bottom panel shows exponentially decaying autocorrelation, with sample ACF (orange) closely matching the theoretical curve (blue dashed line).</span><a class="headerlink" href="#ar1-process" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.36 </span><span class="caption-text">AR(1) Process with φ=0.7: The top panel shows mean-reverting behavior around zero. The bottom panel shows exponentially decaying autocorrelation, with sample ACF (orange) closely matching the theoretical curve (blue dashed line).</span><a class="headerlink" href="#ar1-process" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -3055,8 +2960,8 @@ X_t = \phi X_{t-1} + \epsilon_t \quad \text{where } |\phi| &lt; 1 \text{ and } \
 <h3><span class="section-number">3.5.7.3. </span>Extended AR(p) Process<a class="headerlink" href="#extended-ar-p-process" title="Link to this heading">#</a></h3>
 <p>So far, we’ve looked at the simplest autoregressive model, where each observation depends only on the previous one. But in many real-world scenarios, today’s value might also be influenced by data from two, three, or even more time steps back. To capture those longer memory effects, we extend the model to an <strong>AR(p)</strong> process.</p>
 <p>The general form looks like this:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-88bfa2dc-ad01-44b7-b6ca-27710c3d4b44">
-<span class="eqno">(3.27)<a class="headerlink" href="#equation-88bfa2dc-ad01-44b7-b6ca-27710c3d4b44" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-79ff64bc-eea3-4142-bba6-6faca1f5765f">
+<span class="eqno">(3.27)<a class="headerlink" href="#equation-79ff64bc-eea3-4142-bba6-6faca1f5765f" title="Permalink to this equation">#</a></span>\[\begin{equation}
 X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \dots + \phi_p X_{t-p} + \epsilon_t
 \end{equation}\]</div>
 <p>Here, <span class="math notranslate nohighlight">\(p\)</span> represents the number of past terms (or “lags”) that help determine the current value <span class="math notranslate nohighlight">\(X_t\)</span>.</p>
@@ -3233,7 +3138,7 @@ X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \dots + \phi_p X_{t-p} + \epsilon_t
 <a class="reference internal image-reference" href="../_images/ar2_process.png"><img alt="../_images/ar2_process.png" src="../_images/ar2_process.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.35 </span><span class="caption-text">AR(2) Process with φ₁=0.6, φ₂=0.3: The ACF shows a richer decay pattern compared to AR(1), reflecting the influence of two past values rather than one.</span><a class="headerlink" href="#ar2-process" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.37 </span><span class="caption-text">AR(2) Process with φ₁=0.6, φ₂=0.3: The ACF shows a richer decay pattern compared to AR(1), reflecting the influence of two past values rather than one.</span><a class="headerlink" href="#ar2-process" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <div class="admonition-key-takeaways-for-this-section admonition">
@@ -3251,6 +3156,63 @@ X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \dots + \phi_p X_{t-p} + \epsilon_t
 <li><p><strong>AR processes balance memory and stability:</strong> Past dependence doesn’t prevent stationarity as long as the coefficients create mean reversion (<span class="math notranslate nohighlight">\(|\phi| &lt; 1\)</span>).</p></li>
 </ul>
 </div>
+</section>
+<section id="worked-example-adf-and-kpss-tests">
+<h3><span class="section-number">3.5.7.4. </span>Worked example: ADF and KPSS tests<a class="headerlink" href="#worked-example-adf-and-kpss-tests" title="Link to this heading">#</a></h3>
+<p>The augmented Dickey–Fuller (ADF) test has a <strong>unit-root null hypothesis</strong>; the KPSS test with a constant has a <strong>level-stationarity null hypothesis</strong>. Their nulls differ, so use them as complementary diagnostics rather than interchangeable proofs. The following reproducible example compares a stationary AR(1) process with a random walk, using constant-only regressions.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.stattools</span><span class="w"> </span><span class="kn">import</span> <span class="n">adfuller</span><span class="p">,</span> <span class="n">kpss</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tools.sm_exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InterpolationWarning</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">600</span>
+<span class="n">innovations</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+<span class="n">stationary_ar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="n">stationary_ar</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">innovations</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mf">0.65</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">stationary_ar</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.65</span> <span class="o">*</span> <span class="n">stationary_ar</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">innovations</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="n">random_walk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">))</span>
+
+<span class="n">test_rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"Stationary AR(1)"</span><span class="p">:</span> <span class="n">stationary_ar</span><span class="p">,</span> <span class="s2">"Random walk"</span><span class="p">:</span> <span class="n">random_walk</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">adf_stat</span><span class="p">,</span> <span class="n">adf_p</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">adfuller</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">regression</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span> <span class="n">autolag</span><span class="o">=</span><span class="s2">"AIC"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="n">InterpolationWarning</span><span class="p">)</span>
+        <span class="n">kpss_stat</span><span class="p">,</span> <span class="n">kpss_p</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">kpss</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">regression</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span> <span class="n">nlags</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+    <span class="n">test_rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">adf_stat</span><span class="p">,</span> <span class="n">adf_p</span><span class="p">,</span> <span class="n">kpss_stat</span><span class="p">,</span> <span class="n">kpss_p</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">adf_stat</span><span class="p">,</span> <span class="n">adf_p</span><span class="p">,</span> <span class="n">kpss_stat</span><span class="p">,</span> <span class="n">kpss_p</span> <span class="ow">in</span> <span class="n">test_rows</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: ADF statistic=</span><span class="si">{</span><span class="n">adf_stat</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, p=</span><span class="si">{</span><span class="n">adf_p</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2">; "</span>
+          <span class="sa">f</span><span class="s2">"KPSS statistic=</span><span class="si">{</span><span class="n">kpss_stat</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, p=</span><span class="si">{</span><span class="n">kpss_p</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"KPSS p-values at 0.01 or 0.10 can be bounds of the lookup table."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Stationary AR(1): ADF statistic=-10.9698, p=7.934e-20; KPSS statistic=0.2399, p=0.10
+Random walk: ADF statistic=-1.3330, p=0.614; KPSS statistic=3.0931, p=0.01
+KPSS p-values at 0.01 or 0.10 can be bounds of the lookup table.
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="fig-stationarity-adf-kpss">
+<a class="reference internal image-reference" href="../_images/stationarity_adf_kpss.png"><img alt="../_images/stationarity_adf_kpss.png" src="../_images/stationarity_adf_kpss.png" style="width: 600px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 3.38 </span><span class="caption-text">Simulated stationary AR(1) and random-walk paths used in the diagnostic tests.</span><a class="headerlink" href="#fig-stationarity-adf-kpss" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>For this realization, at a 5% significance level, ADF rejects the unit-root null for the AR(1), while KPSS does not reject level stationarity. For the random walk, ADF does not reject a unit root and KPSS rejects level stationarity. A failure to reject is not proof of the null, and different samples or specifications can yield different decisions. <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code> KPSS p-values at 0.01 and 0.10 can be lower and upper lookup-table bounds, respectively. Differencing a random walk produces its innovations in this simulation, but differencing should be guided by the data and the analysis rather than applied automatically.</p>
 </section>
 </section>
 <section id="practice-exercises">
@@ -3354,9 +3316,10 @@ X_t = \phi_1 X_{t-1} + \phi_2 X_{t-2} + \dots + \phi_p X_{t-p} + \epsilon_t
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practical-stationarity-checklist">3.5.6. Practical Stationarity Checklist</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#common-stationary-time-series">3.5.7. Common Stationary Time Series</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#white-noise-the-gold-standard-of-stationarity">3.5.7.1. White Noise — The “Gold Standard” of Stationarity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pure-white-noise">3.5.7.1. Pure White Noise</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stationary-autoregressive-ar-processes">3.5.7.2. Stationary Autoregressive (AR) Processes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#extended-ar-p-process">3.5.7.3. Extended AR(p) Process</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-adf-and-kpss-tests">3.5.7.4. Worked example: ADF and KPSS tests</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.5.8. Practice exercises</a><ul class="nav section-nav flex-column">

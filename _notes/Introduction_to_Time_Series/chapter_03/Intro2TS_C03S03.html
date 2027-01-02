@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C03.html">3. Seasonality and Stationarity</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -337,6 +337,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reconstruction-verifying-the-multiplicative-decomposition">3.3.5. Reconstruction: Verifying the Multiplicative Decomposition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#forecasting-implications">3.3.6. Forecasting Implications</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-stl-based-multiplicative-forecasts">3.3.6.1. Example: STL-Based Multiplicative Forecasts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-compare-forecasts-chronologically">3.3.6.2. Worked example: compare forecasts chronologically</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.3.7. Practice exercises</a></li>
@@ -351,7 +352,62 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <div class="important admonition">
+  <div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
+
+<span class="n">air_series</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"chapter03_data/AirPassengers.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"Passengers"</span><span class="p">]</span>
+<span class="n">air_series</span> <span class="o">=</span> <span class="n">air_series</span><span class="o">.</span><span class="n">asfreq</span><span class="p">(</span><span class="s2">"ME"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Air Passengers Dataset:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time range: </span><span class="si">{</span><span class="n">air_series</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">air_series</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total observations: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">air_series</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">First 10 values:</span><span class="se">\n</span><span class="si">{</span><span class="n">air_series</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Summary statistics:</span><span class="se">\n</span><span class="si">{</span><span class="n">air_series</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Air Passengers Dataset:
+Time range: 1949-01-31 00:00:00 to 1960-12-31 00:00:00
+Total observations: 144
+
+First 10 values:
+1949-01-31    112
+1949-02-28    118
+1949-03-31    132
+1949-04-30    129
+1949-05-31    121
+1949-06-30    135
+1949-07-31    148
+1949-08-31    148
+1949-09-30    136
+1949-10-31    119
+Freq: ME, Name: Passengers, dtype: int64
+
+Summary statistics:
+count    144.000000
+mean     280.298611
+std      119.966317
+min      104.000000
+25%      180.000000
+50%      265.500000
+75%      360.500000
+max      622.000000
+Name: Passengers, dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<div class="important admonition">
 <p class="admonition-title">Remark</p>
 <p>Please be aware that these lecture notes are accessible online in an ‘<strong>early access</strong>’ format. They are actively being developed, and certain sections will be further enriched to provide a comprehensive understanding of the subject matter.</p>
 </div>
@@ -361,23 +417,23 @@
 <h2><span class="section-number">3.3.1. </span>Mathematical Framework<a class="headerlink" href="#mathematical-framework" title="Link to this heading">#</a></h2>
 <p>For a time series <span class="math notranslate nohighlight">\(y_t\)</span>, two decomposition models exist <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id91" title="Robert B Cleveland, William S Cleveland, Jean E McRae, and Irma Terpenning. STL: a seasonal-trend decomposition. Journal of Official Stattistics, 6(1):3–73, 1990. URL: https://www.math.unm.edu/~lil/Stat581/STL.pdf.">Cleveland <em>et al.</em>, 1990</a>, <a class="reference internal" href="../References.html#id428" title="Qingsong Wen, Jingkun Gao, Xiaomin Song, Liang Sun, Huan Xu, and Shenghuo Zhu. RobustSTL: A Robust Seasonal-Trend Decomposition Algorithm for Long Time Series. Proceedings of the AAAI Conference on Artificial Intelligence, 33(01):5409–5416, July 2019. doi:10.1609/aaai.v33i01.33015409.">Wen <em>et al.</em>, 2019</a>, <a class="reference internal" href="../References.html#id429" title="Qingsong Wen, Zhe Zhang, Yan Li, and Liang Sun. Fast RobustSTL: Efficient and Robust Seasonal-Trend Decomposition for Time Series with Complex Patterns. In Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining, 2203–2213. Virtual Event CA USA, August 2020. ACM. doi:10.1145/3394486.3403271.">Wen <em>et al.</em>, 2020</a>]</span>:</p>
 <p><strong>Additive model</strong> (appropriate when seasonal amplitude is constant):</p>
-<div class="amsmath math notranslate nohighlight" id="equation-220a5d5a-100a-473d-a324-67e25a6a34a2">
-<span class="eqno">(3.8)<a class="headerlink" href="#equation-220a5d5a-100a-473d-a324-67e25a6a34a2" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-93b35ca4-1da8-4ec2-b346-044dc06e7779">
+<span class="eqno">(3.8)<a class="headerlink" href="#equation-93b35ca4-1da8-4ec2-b346-044dc06e7779" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = T_t + S_t + R_t
 \end{equation}\]</div>
 <p><strong>Multiplicative model</strong> (appropriate when seasonal amplitude grows with trend):</p>
-<div class="amsmath math notranslate nohighlight" id="equation-22408d2e-ee01-42a1-a5e9-41d55742d756">
-<span class="eqno">(3.9)<a class="headerlink" href="#equation-22408d2e-ee01-42a1-a5e9-41d55742d756" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-9ba97a13-9292-4df4-893c-613b72d176de">
+<span class="eqno">(3.9)<a class="headerlink" href="#equation-9ba97a13-9292-4df4-893c-613b72d176de" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = T_t \times S_t \times R_t
 \end{equation}\]</div>
 <p>When seasonal variations scale proportionally with the series level, a multiplicative model is more appropriate. STL, which assumes an additive structure, handles multiplicative data via <strong>logarithmic transformation</strong>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8eddc942-ad29-4aa8-a79f-7cdc7852fbe1">
-<span class="eqno">(3.10)<a class="headerlink" href="#equation-8eddc942-ad29-4aa8-a79f-7cdc7852fbe1" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-a3fd444a-e13c-4b35-921f-4a4e27ddfb06">
+<span class="eqno">(3.10)<a class="headerlink" href="#equation-a3fd444a-e13c-4b35-921f-4a4e27ddfb06" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \log(y_t) = \log(T_t \times S_t \times R_t) = \log(T_t) + \log(S_t) + \log(R_t)
 \end{equation}\]</div>
 <p>After decomposing <span class="math notranslate nohighlight">\(\log(y_t)\)</span> additively, components are back-transformed:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-7973b6c6-5392-4649-b266-242bc1ae83b1">
-<span class="eqno">(3.11)<a class="headerlink" href="#equation-7973b6c6-5392-4649-b266-242bc1ae83b1" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-0ca4789d-f094-4b31-89aa-1a2776a80c02">
+<span class="eqno">(3.11)<a class="headerlink" href="#equation-0ca4789d-f094-4b31-89aa-1a2776a80c02" title="Permalink to this equation">#</a></span>\[\begin{align}
 T_t &amp;= \exp(\tilde{T}_t) \\
 S_t &amp;= \exp(\tilde{S}_t) \\
 R_t &amp;= \exp(\tilde{R}_t)
@@ -387,7 +443,7 @@ R_t &amp;= \exp(\tilde{R}_t)
 <a class="reference internal image-reference" href="../_images/toy_additive_vs_multiplicative.png"><img alt="../_images/toy_additive_vs_multiplicative.png" src="../_images/toy_additive_vs_multiplicative.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.13 </span><span class="caption-text">Stylized illustration of additive versus multiplicative seasonality. <strong>Left panel</strong>: Additive model with constant seasonal amplitude (the vertical distance between peaks and troughs is fixed at ±4 units, regardless of the trend level). <strong>Right panel</strong>: Multiplicative model where seasonal amplitude scales with the level of the trend (the band is ±40% of the local trend), so seasonal swings become larger in absolute terms as the series grows, while remaining comparable in relative percentage terms.</span><a class="headerlink" href="#fig-toy-additive-vs-multiplicative" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.14 </span><span class="caption-text">Stylized illustration of additive versus multiplicative seasonality. <strong>Left panel</strong>: Additive model with constant seasonal amplitude (the vertical distance between peaks and troughs is fixed at ±4 units, regardless of the trend level). <strong>Right panel</strong>: Multiplicative model where seasonal amplitude scales with the level of the trend (the band is ±40% of the local trend), so seasonal swings become larger in absolute terms as the series grows, while remaining comparable in relative percentage terms.</span><a class="headerlink" href="#fig-toy-additive-vs-multiplicative" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -398,7 +454,7 @@ R_t &amp;= \exp(\tilde{R}_t)
 <a class="reference internal image-reference" href="../_images/air_passengers_original.png"><img alt="../_images/air_passengers_original.png" src="../_images/air_passengers_original.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.14 </span><span class="caption-text">Monthly airline passenger totals from January 1949 to December 1960. The series exhibits a strong upward trend with clear seasonal peaks during summer months (June–August). Crucially, the amplitude of seasonal fluctuations increases proportionally with the trend level, indicating multiplicative rather than additive seasonality.</span><a class="headerlink" href="#fig-air-passengers-original" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.15 </span><span class="caption-text">Monthly airline passenger totals from January 1949 to December 1960. The series exhibits a strong upward trend with clear seasonal peaks during summer months (June–August). Crucially, the amplitude of seasonal fluctuations increases proportionally with the trend level, indicating multiplicative rather than additive seasonality.</span><a class="headerlink" href="#fig-air-passengers-original" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
@@ -429,11 +485,11 @@ R_t &amp;= \exp(\tilde{R}_t)
 <a class="reference internal image-reference" href="../_images/air_passengers_additive_vs_multiplicative.png"><img alt="../_images/air_passengers_additive_vs_multiplicative.png" src="../_images/air_passengers_additive_vs_multiplicative.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.15 </span><span class="caption-text">Comparison of additive (left) versus multiplicative (right) STL decomposition for the Air Passengers series. <strong>Left panels</strong>: Additive decomposition incorrectly assumes constant seasonal amplitude, leading to increasing residual variance over time as the model fails to account for growing seasonal fluctuations. <strong>Right panels</strong>: Multiplicative decomposition (via log-transformation) correctly captures proportional seasonal growth, yielding residuals with stable variance throughout the series. The multiplicative model is appropriate for this dataset.</span><a class="headerlink" href="#fig-additive-vs-multiplicative" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.16 </span><span class="caption-text">Comparison of additive (left) versus multiplicative (right) STL decomposition for the Air Passengers series. <strong>Left panels</strong>: Additive decomposition shows residual variation that appears to increase as the series grows. <strong>Right panels</strong>: Multiplicative decomposition (via log-transformation) represents proportional seasonal growth; the residuals still require diagnostic checking.</span><a class="headerlink" href="#fig-additive-vs-multiplicative" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </div>
-<p>Key Observations from <a class="reference internal" href="#fig-additive-vs-multiplicative"><span class="std std-numref">Fig. 3.15</span></a></p>
+<p>Key Observations from <a class="reference internal" href="#fig-additive-vs-multiplicative"><span class="std std-numref">Fig. 3.16</span></a></p>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
 <div class="sd-row sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
 <div class="sd-col sd-d-flex-row docutils">
@@ -443,7 +499,7 @@ R_t &amp;= \exp(\tilde{R}_t)
 Additive model (left)</div>
 <ul class="simple">
 <li><p class="sd-card-text"><strong>Trend</strong>: Captures overall growth but underestimates the acceleration.</p></li>
-<li><p class="sd-card-text"><strong>Seasonal</strong>: Fixed amplitude (~20–30 passengers) throughout, failing to account for larger seasonal swings in later years.</p></li>
+<li><p class="sd-card-text"><strong>Seasonal</strong>: An additive seasonal component can evolve over time, but is represented in passenger units rather than as a multiplier of the level.</p></li>
 <li><p class="sd-card-text"><strong>Residual</strong>: Shows <strong>heteroscedasticity</strong> (increasing variance over time), indicating model misspecification.</p></li>
 </ul>
 </div>
@@ -457,7 +513,7 @@ Multiplicative model (right)</div>
 <ul class="simple">
 <li><p class="sd-card-text"><strong>Trend</strong>: Smooth exponential growth trajectory.</p></li>
 <li><p class="sd-card-text"><strong>Seasonal</strong>: Amplitude proportional to trend level (e.g., seasonal multiplier ranges from 0.85 to 1.15, meaning ±15% variation around trend).</p></li>
-<li><p class="sd-card-text"><strong>Residual</strong>: <strong>Homoscedastic</strong> (constant variance), confirming appropriate model choice.</p></li>
+<li><p class="sd-card-text"><strong>Residual</strong>: Inspect the log-scale residuals for changes in spread or dependence; decomposition alone does not establish homoscedasticity or confirm a model.</p></li>
 </ul>
 </div>
 </div>
@@ -504,11 +560,11 @@ Multiplicative model (right)</div>
 <a class="reference internal image-reference" href="../_images/air_passengers_variance.png"><img alt="../_images/air_passengers_variance.png" src="../_images/air_passengers_variance.png" style="width: 600px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.16 </span><span class="caption-text">Variance decomposition for the multiplicative STL decomposition of Air Passengers. The trend dominates, explaining approximately 91.15% of total log-variance, while seasonality accounts for ~8.53%, and residuals capture only ~0.25%, indicating an excellent fit.</span><a class="headerlink" href="#fig-air-passengers-variance" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.17 </span><span class="caption-text">Variance decomposition for the multiplicative STL decomposition of Air Passengers. Each bar is a component’s variance divided by the observed log-series variance: trend 91.15%, seasonal 8.53%, and residual 0.25%. These are not additive explained-variance shares because the components can covary.</span><a class="headerlink" href="#fig-air-passengers-variance" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <div class="pst-scrollable-table-container"><table class="table" id="table-air-passengers-variance">
-<caption><span class="caption-number">Table 3.4 </span><span class="caption-text">Variance decomposition for multiplicative STL (log scale). Trend captures the exponential growth, seasonality captures the annual cycle, and residuals represent unexplained variation.</span><a class="headerlink" href="#table-air-passengers-variance" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 3.5 </span><span class="caption-text">Component variances and their ratios to the observed variance (log scale). Covariances also contribute to the observed variance.</span><a class="headerlink" href="#table-air-passengers-variance" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head text-left"><p>Component</p></th>
 <th class="head text-right"><p>Variance (log scale)</p></th>
@@ -555,11 +611,11 @@ Multiplicative model (right)</div>
 <a class="reference internal image-reference" href="../_images/air_passengers_seasonal_pattern.png"><img alt="../_images/air_passengers_seasonal_pattern.png" src="../_images/air_passengers_seasonal_pattern.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.17 </span><span class="caption-text">Multiplicative seasonal pattern for Air Passengers (1949–1960). Each bar represents the seasonal multiplier for that month (e.g., July ≈ 1.13 means +13% above trend). Summer months (June–August) show strong positive seasonality (blue bars), while winter months (November–February) show negative seasonality (orange bars), reflecting vacation travel patterns.</span><a class="headerlink" href="#fig-seasonal-pattern-multipliers" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.18 </span><span class="caption-text">Multiplicative seasonal pattern for Air Passengers (1949–1960). Each bar represents the seasonal multiplier for that month (e.g., July ≈ 1.1671 means +16.7% above trend). Summer months (June–August) show strong positive seasonality (blue bars), while winter months (November–February) show negative seasonality (orange bars), reflecting vacation travel patterns.</span><a class="headerlink" href="#fig-seasonal-pattern-multipliers" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <div class="pst-scrollable-table-container"><table class="table" id="table-seasonal-multipliers">
-<caption><span class="caption-number">Table 3.5 </span><span class="caption-text">Multiplicative seasonal pattern: monthly multipliers and percent changes relative to trend. Positive values indicate months with above-trend passenger counts; negative values indicate below-trend months.</span><a class="headerlink" href="#table-seasonal-multipliers" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 3.6 </span><span class="caption-text">Multiplicative seasonal pattern: monthly multipliers and percent changes relative to trend. Positive values indicate months with above-trend passenger counts; negative values indicate below-trend months.</span><a class="headerlink" href="#table-seasonal-multipliers" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head text-left"><p>Month</p></th>
 <th class="head text-right"><p>Seasonal_Multiplier</p></th>
@@ -621,7 +677,7 @@ Multiplicative model (right)</div>
 <ol class="arabic simple">
 <li><p><strong>Exponential trend growth</strong>: Air travel still exhibits strong exponential growth over 1949–1960, with passenger volumes increasing several‑fold over the sample, consistent with post‑war economic expansion and rapid adoption of commercial aviation.</p></li>
 <li><p><strong>Proportional seasonality</strong>: Seasonal multipliers now range from about 0.80 in November (roughly 20% below trend) to about 1.17 in July–August (roughly 17% above trend). This confirms a strongly <strong>multiplicative</strong> seasonal structure: as the baseline travel volume rises over time, the absolute seasonal swings become larger (e.g., from tens of thousands of passengers early in the sample to many tens of thousands later), while the <strong>relative percentage variation by month</strong> remains roughly stable from year to year.</p></li>
-<li><p><strong>Stable residuals</strong>: After accounting for the exponential trend and these proportional seasonal effects, the remaining residuals continue to show approximately constant variance and no systematic temporal pattern, indicating that the multiplicative decomposition captures the main systematic features of the series.</p></li>
+<li><p><strong>Residual diagnostics</strong>: Inspect the log-scale residuals for changes in spread and dependence rather than assuming constant variance or concluding that the decomposition is the correct model.</p></li>
 </ol>
 </section>
 <section id="reconstruction-verifying-the-multiplicative-decomposition">
@@ -656,15 +712,15 @@ Root mean squared error: 0.0000
 <a class="reference internal image-reference" href="../_images/air_passengers_reconstruction.png"><img alt="../_images/air_passengers_reconstruction.png" src="../_images/air_passengers_reconstruction.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.18 </span><span class="caption-text"><strong>Top panel</strong>: Original Air Passengers series (black) versus reconstructed series from multiplicative STL components <span class="math notranslate nohighlight">\(T_t \times S_t \times R_t\)</span> (red dashed). The two curves are nearly indistinguishable. <strong>Bottom panel</strong>: Reconstruction error, showing negligible deviations (&lt; 1 passenger on average), confirming that the multiplicative decomposition accurately represents the observed data.</span><a class="headerlink" href="#fig-reconstruction" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.19 </span><span class="caption-text"><strong>Top panel</strong>: Original Air Passengers series (black) versus reconstructed series from multiplicative STL components <span class="math notranslate nohighlight">\(T_t \times S_t \times R_t\)</span> (red dashed). The two curves are nearly indistinguishable. <strong>Bottom panel</strong>: Reconstruction error, showing negligible deviations (&lt; 1 passenger on average), as expected from the in-sample reconstruction identity: the residual is defined from the observations and fitted components. This does not measure forecast accuracy.</span><a class="headerlink" href="#fig-reconstruction" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="forecasting-implications">
 <h2><span class="section-number">3.3.6. </span>Forecasting Implications<a class="headerlink" href="#forecasting-implications" title="Link to this heading">#</a></h2>
 <p>For forecasting, the multiplicative decomposition enables:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-b5a49e37-20a8-4ee5-a2ce-7075f5da6ae4">
-<span class="eqno">(3.12)<a class="headerlink" href="#equation-b5a49e37-20a8-4ee5-a2ce-7075f5da6ae4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-68a67bcc-4b80-46fe-8564-b1794ccefe9f">
+<span class="eqno">(3.12)<a class="headerlink" href="#equation-68a67bcc-4b80-46fe-8564-b1794ccefe9f" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \hat{y}_{T+h} = \hat{T}_{T+h} \times \hat{S}_{(T+h \mod 12)}
 \end{equation}\]</div>
 <p>where:</p>
@@ -682,8 +738,8 @@ Root mean squared error: 0.0000
 <li><p>Extrapolate the <strong>log-trend</strong> <span class="math notranslate nohighlight">\(h\)</span> steps ahead.</p></li>
 <li><p>Reuse the <strong>seasonal pattern</strong> in a seasonal-naive fashion (cycle the last 12 monthly seasonal effects).</p></li>
 <li><p>Combine trend and seasonality according to</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8c6631e1-8c48-4847-94eb-df0f932346d6">
-<span class="eqno">(3.13)<a class="headerlink" href="#equation-8c6631e1-8c48-4847-94eb-df0f932346d6" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-960aaebc-4f70-4c86-8647-190cc6956ca7">
+<span class="eqno">(3.13)<a class="headerlink" href="#equation-960aaebc-4f70-4c86-8647-190cc6956ca7" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \hat{y}_{T+h} = \exp\big(\hat{\ell}_{T+h} + \hat{s}_{(T+h \bmod 12)}\big),
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\hat{\ell}_{T+h}\)</span> is the extrapolated log-trend and <span class="math notranslate nohighlight">\(\hat{s}_{(T+h \bmod 12)}\)</span> the STL seasonal component on the log scale.</p>
@@ -740,9 +796,100 @@ Root mean squared error: 0.0000
 <a class="reference internal image-reference" href="../_images/air_passengers_stl_forecast.png"><img alt="../_images/air_passengers_stl_forecast.png" src="../_images/air_passengers_stl_forecast.png" style="width: 800px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.19 </span><span class="caption-text">STL-based multiplicative forecasts for the Air Passengers series. The STL decomposition is used to extract a smooth log-trend and stable multiplicative seasonal pattern. A simple linear model extrapolates the log-trend, while the seasonal multipliers are reused in a seasonal-naive fashion. The resulting forecasts preserve <strong>proportional seasonal variation</strong> around a growing trend, consistent with the multiplicative formulation.</span><a class="headerlink" href="#fig-stl-forecast" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.20 </span><span class="caption-text">STL-based multiplicative forecasts for the Air Passengers series. The STL decomposition is used to extract a smooth log-trend and stable multiplicative seasonal pattern. A simple linear model extrapolates the log-trend, while the seasonal multipliers are reused in a seasonal-naive fashion. The resulting forecasts preserve <strong>proportional seasonal variation</strong> around a growing trend, consistent with the multiplicative formulation.</span><a class="headerlink" href="#fig-stl-forecast" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
+</section>
+<section id="worked-example-compare-forecasts-chronologically">
+<h3><span class="section-number">3.3.6.2. </span>Worked example: compare forecasts chronologically<a class="headerlink" href="#worked-example-compare-forecasts-chronologically" title="Link to this heading">#</a></h3>
+<p>A decomposition of the complete sample describes the past but does not validate a forecast. Hold out 1958 for choosing a method and reserve 1959–1960 for one final evaluation. Fit each candidate on 1949–1957 and compare mean absolute error (MAE) on 1958, in thousands of passengers. The seasonal-naive method repeats the last observed year; the second candidate fits log-STL, extrapolates a linear trend fitted to the estimated log trend, and repeats the final seasonal cycle.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">seasonal_naive_forecast</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">horizon</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">12</span><span class="p">:]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">horizon</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">log_stl_trend_forecast</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">horizon</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">STL</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="n">period</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+    <span class="n">trend</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">trend</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">trend</span><span class="p">)),</span> <span class="n">trend</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">future_trend</span> <span class="o">=</span> <span class="n">intercept</span> <span class="o">+</span> <span class="n">slope</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">trend</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">trend</span><span class="p">)</span> <span class="o">+</span> <span class="n">horizon</span><span class="p">)</span>
+    <span class="n">future_seasonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">seasonal</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">12</span><span class="p">:]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">horizon</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">future_trend</span> <span class="o">+</span> <span class="n">future_seasonal</span><span class="p">)</span>
+
+<span class="n">forecast_methods</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Seasonal naive"</span><span class="p">:</span> <span class="n">seasonal_naive_forecast</span><span class="p">,</span> <span class="s2">"Log-STL trend"</span><span class="p">:</span> <span class="n">log_stl_trend_forecast</span><span class="p">}</span>
+<span class="n">training</span> <span class="o">=</span> <span class="n">air_series</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="s2">"1957"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">validation</span> <span class="o">=</span> <span class="n">air_series</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"1958"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">final_test</span> <span class="o">=</span> <span class="n">air_series</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"1959"</span><span class="p">:</span><span class="s2">"1960"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">validation_mae</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">name</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">method</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">validation</span><span class="p">))</span> <span class="o">-</span> <span class="n">validation</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()))</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">forecast_methods</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<span class="p">}</span>
+<span class="n">selected_method</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">validation_mae</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">validation_mae</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="n">refit_history</span> <span class="o">=</span> <span class="n">air_series</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="s2">"1958"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">test_forecast</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="n">forecast_methods</span><span class="p">[</span><span class="n">selected_method</span><span class="p">](</span><span class="n">refit_history</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">final_test</span><span class="p">)),</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">final_test</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"Forecast"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">test_mae</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">test_forecast</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">-</span> <span class="n">final_test</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">mae</span> <span class="ow">in</span> <span class="n">validation_mae</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Validation MAE, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">mae</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> thousand passengers"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected on validation: </span><span class="si">{</span><span class="n">selected_method</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Final test MAE: </span><span class="si">{</span><span class="n">test_mae</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> thousand passengers"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Validation MAE, Seasonal naive: 12.58 thousand passengers
+Validation MAE, Log-STL trend: 43.97 thousand passengers
+Selected on validation: Seasonal naive
+Final test MAE: 71.25 thousand passengers
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="fig-air-passengers-chronological-forecast">
+<a class="reference internal image-reference" href="../_images/air_passengers_chronological_forecast.png"><img alt="../_images/air_passengers_chronological_forecast.png" src="../_images/air_passengers_chronological_forecast.png" style="width: 600px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 3.21 </span><span class="caption-text">The selected method is refitted through 1958 and forecast over the untouched 1959–1960 test period.</span><a class="headerlink" href="#fig-air-passengers-chronological-forecast" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table" id="table-air-passengers-chronological-forecast">
+<caption><span class="caption-number">Table 3.7 </span><span class="caption-text">Forecast comparison in thousands of passengers.</span><a class="headerlink" href="#table-air-passengers-chronological-forecast" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Evaluation</p></th>
+<th class="head text-left"><p>Method</p></th>
+<th class="head text-right"><p>MAE</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>1958 validation</p></td>
+<td class="text-left"><p>Seasonal naive</p></td>
+<td class="text-right"><p>12.58</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>1958 validation</p></td>
+<td class="text-left"><p>Log-STL trend</p></td>
+<td class="text-right"><p>43.97</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>1959–1960 final test</p></td>
+<td class="text-left"><p>Seasonal naive, selected on validation</p></td>
+<td class="text-right"><p>71.25</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Seasonal naive wins this particular validation comparison, but its final-test error is much larger as traffic continues to grow. One split does not establish that it is universally best; rolling-origin evaluation would provide a broader comparison. The log-STL candidate exponentiates its log forecast without bias correction, so it is not generally a conditional mean forecast on the original scale.</p>
 </section>
 </section>
 <section id="practice-exercises">
@@ -827,6 +974,7 @@ Root mean squared error: 0.0000
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reconstruction-verifying-the-multiplicative-decomposition">3.3.5. Reconstruction: Verifying the Multiplicative Decomposition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#forecasting-implications">3.3.6. Forecasting Implications</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-stl-based-multiplicative-forecasts">3.3.6.1. Example: STL-Based Multiplicative Forecasts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-compare-forecasts-chronologically">3.3.6.2. Worked example: compare forecasts chronologically</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.3.7. Practice exercises</a></li>

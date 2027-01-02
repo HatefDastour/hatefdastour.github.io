@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -363,8 +363,8 @@
 <h2><span class="section-number">6.3.1. </span>1. Convolutions for ordered data<a class="headerlink" href="#convolutions-for-ordered-data" title="Link to this heading">#</a></h2>
 <p>A convolutional model applies a filter to a local window of observations. The filter weights are shared across time, so the same local pattern detector can operate at many positions in the series.</p>
 <p>A standard convolution may use values on both sides of a position. That is suitable for some representation-learning tasks, but not for a forecast: using <span class="math notranslate nohighlight">\(y_{t+1}\)</span> to calculate an output at time <span class="math notranslate nohighlight">\(t\)</span> leaks future information. A <strong>causal convolution</strong> uses only the current and earlier inputs:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-23acabde-f6c0-4ca8-a7b7-1693a8771889">
-<span class="eqno">(6.12)<a class="headerlink" href="#equation-23acabde-f6c0-4ca8-a7b7-1693a8771889" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-b4ac77ee-28b3-4d65-9276-119b679c98ec">
+<span class="eqno">(6.12)<a class="headerlink" href="#equation-b4ac77ee-28b3-4d65-9276-119b679c98ec" title="Permalink to this equation">#</a></span>\[\begin{equation}
 z_t = \sum_{j=0}^{k-1} w_j x_{t-j},
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(k\)</span> is the kernel size. Padding is added on the left to preserve the sequence length without introducing future values.</p>
@@ -374,26 +374,26 @@ z_t = \sum_{j=0}^{k-1} w_j x_{t-j},
 <section id="dilation-and-receptive-field">
 <h2><span class="section-number">6.3.2. </span>2. Dilation and receptive field<a class="headerlink" href="#dilation-and-receptive-field" title="Link to this heading">#</a></h2>
 <p>A dilation <span class="math notranslate nohighlight">\(d\)</span> spaces filter taps apart:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-f0f5ce5c-df8a-4ae1-abe3-e3d4bcaf7774">
-<span class="eqno">(6.13)<a class="headerlink" href="#equation-f0f5ce5c-df8a-4ae1-abe3-e3d4bcaf7774" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-845b5f1d-a871-4fe4-9ad9-e5821a760c51">
+<span class="eqno">(6.13)<a class="headerlink" href="#equation-845b5f1d-a871-4fe4-9ad9-e5821a760c51" title="Permalink to this equation">#</a></span>\[\begin{equation}
 z_t = \sum_{j=0}^{k-1} w_jx_{t-jd}.
 \end{equation}\]</div>
 <p>With <span class="math notranslate nohighlight">\(k=3\)</span>, dilation 1 uses <span class="math notranslate nohighlight">\(x_t,x_{t-1},x_{t-2}\)</span>; dilation 2 uses <span class="math notranslate nohighlight">\(x_t,x_{t-2},x_{t-4}\)</span>. A stack of layers can use dilation rates <span class="math notranslate nohighlight">\(1,2,4,8,\ldots\)</span>, expanding the history represented without requiring one layer per time step.</p>
 <p>For a stack with one convolution per layer, kernel size <span class="math notranslate nohighlight">\(k\)</span>, and dilations <span class="math notranslate nohighlight">\(d_i\)</span>, the receptive field is</p>
-<div class="amsmath math notranslate nohighlight" id="equation-1f2028e3-f454-41e0-9b8f-032b7654fbed">
-<span class="eqno">(6.14)<a class="headerlink" href="#equation-1f2028e3-f454-41e0-9b8f-032b7654fbed" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-a352f892-0e2e-4db3-9ca0-8e502687cd42">
+<span class="eqno">(6.14)<a class="headerlink" href="#equation-a352f892-0e2e-4db3-9ca0-8e502687cd42" title="Permalink to this equation">#</a></span>\[\begin{equation}
 R=1+(k-1)\sum_{i=1}^{L}d_i.
 \end{equation}\]</div>
 <p>Many TCN residual blocks have <strong>two convolutions at each dilation</strong>. In that case:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-5a8ff946-8d37-4619-b6d4-f6b64d868ee2">
-<span class="eqno">(6.15)<a class="headerlink" href="#equation-5a8ff946-8d37-4619-b6d4-f6b64d868ee2" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-47683a40-4191-4c54-9163-4ab02fbca36e">
+<span class="eqno">(6.15)<a class="headerlink" href="#equation-47683a40-4191-4c54-9163-4ab02fbca36e" title="Permalink to this equation">#</a></span>\[\begin{equation}
 R=1+2(k-1)\sum_{i=1}^{L}d_i.
 \end{equation}\]</div>
 <section id="worked-receptive-field-calculation">
 <h3><span class="section-number">6.3.2.1. </span>Worked receptive-field calculation<a class="headerlink" href="#worked-receptive-field-calculation" title="Link to this heading">#</a></h3>
 <p>Let <span class="math notranslate nohighlight">\(k=5\)</span> and let four residual blocks use dilations <span class="math notranslate nohighlight">\(1,2,4,8\)</span>. Then</p>
-<div class="amsmath math notranslate nohighlight" id="equation-74fa1bcf-2180-4c5a-aa6d-8dd402817799">
-<span class="eqno">(6.16)<a class="headerlink" href="#equation-74fa1bcf-2180-4c5a-aa6d-8dd402817799" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-8e7add31-7241-4b7b-923b-9b35c842a5db">
+<span class="eqno">(6.16)<a class="headerlink" href="#equation-8e7add31-7241-4b7b-923b-9b35c842a5db" title="Permalink to this equation">#</a></span>\[\begin{equation}
 R=1+2(5-1)(1+2+4+8)=1+8(15)=121.
 \end{equation}\]</div>
 <p>The output can depend on as many as 121 recent observations. For hourly data, that is just over five days; for monthly data, it is just over ten years. The same architecture therefore represents very different spans of real time at different sampling frequencies.</p>
@@ -405,8 +405,8 @@ R=1+2(5-1)(1+2+4+8)=1+8(15)=121.
 <a class="reference internal image-reference" href="../_images/residual_block.png"><img alt="Diagram of a TCN residual block" class="align-center" src="../_images/residual_block.png" style="width: 75%;" />
 </a>
 <p>A residual block adds its input to the output of a transformation:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-97551f17-6d53-4c35-b179-4c18e33ba6e7">
-<span class="eqno">(6.17)<a class="headerlink" href="#equation-97551f17-6d53-4c35-b179-4c18e33ba6e7" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-0648330d-0911-4034-8f46-1f5d5dc611e3">
+<span class="eqno">(6.17)<a class="headerlink" href="#equation-0648330d-0911-4034-8f46-1f5d5dc611e3" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y = x + F(x).
 \end{equation}\]</div>
 <p>If the transformed features have a different number of channels, a projection may be used to make the dimensions match. The skip path provides a direct route for information and gradients, helping deeper stacks train more reliably.</p>

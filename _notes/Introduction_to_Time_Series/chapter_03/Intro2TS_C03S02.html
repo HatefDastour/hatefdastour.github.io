@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="Intro2TS_C03.html">3. Seasonality and Stationarity</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -356,6 +356,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trend-window-trend">3.2.5.2. Trend window (<code class="docutils literal notranslate"><span class="pre">trend</span></code>)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#low-pass-window-low-pass">3.2.5.3. Low-pass window (<code class="docutils literal notranslate"><span class="pre">low_pass</span></code>)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#degree-parameters-deg">3.2.5.4. Degree parameters (<code class="docutils literal notranslate"><span class="pre">*_deg</span></code>)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-changing-seasonal-amplitude">3.2.5.5. Worked example: changing seasonal amplitude</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.2.6. Practice exercises</a></li>
@@ -388,7 +389,7 @@
 <li><p><strong>Robustness to outliers</strong>: The robust fitting option reduces the influence of extreme values on the decomposition (we will dicuss this in <a class="reference internal" href="Intro2TS_C03S04.html#robust-stl"><span class="std std-numref">Section 3.4</span></a>)</p></li>
 <li><p><strong>Handles any periodicity</strong>: Works with daily, weekly, monthly, quarterly, or any other frequency of data</p></li>
 <li><p><strong>User-controllable smoothing</strong>: Parameters allow fine-tuning of how much variation is attributed to each component</p></li>
-<li><p><strong>Handles missing values</strong>: The algorithm can accommodate gaps in the data</p></li>
+<li><p><strong>Missing values require preprocessing</strong>: The demonstrated <code class="docutils literal notranslate"><span class="pre">statsmodels.STL</span></code> does not automatically handle gaps. Investigate missing observations and use an appropriate method; for forecasting, fit preprocessing using only information available at the forecast origin</p></li>
 </ul>
 </section>
 </section>
@@ -429,20 +430,20 @@
 <section id="additive-model">
 <h3><span class="section-number">3.2.3.1. </span>Additive model<a class="headerlink" href="#additive-model" title="Link to this heading">#</a></h3>
 <p>Let <span class="math notranslate nohighlight">\(y_t\)</span> be the observed series, <span class="math notranslate nohighlight">\(t = 1,\dots,N\)</span>. STL uses the <strong>additive model</strong>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-a689aaf0-db90-495e-ac6b-6cf4a6d56dcf">
-<span class="eqno">(3.5)<a class="headerlink" href="#equation-a689aaf0-db90-495e-ac6b-6cf4a6d56dcf" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-7a202b3c-c846-4931-b240-7798eea6003a">
+<span class="eqno">(3.5)<a class="headerlink" href="#equation-7a202b3c-c846-4931-b240-7798eea6003a" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = T_t + S_t + R_t.
 \end{equation}\]</div>
 <p>In iterative form at iteration <span class="math notranslate nohighlight">\(k\)</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-d1dce868-3284-4307-a328-f6aa99ad369c">
-<span class="eqno">(3.6)<a class="headerlink" href="#equation-d1dce868-3284-4307-a328-f6aa99ad369c" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-5a96a17c-8e1c-434a-8d17-caaf677950eb">
+<span class="eqno">(3.6)<a class="headerlink" href="#equation-5a96a17c-8e1c-434a-8d17-caaf677950eb" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = T_t^{(k)} + S_t^{(k)} + R_t^{(k)}.
 \end{equation}\]</div>
 </section>
 <section id="stl-procedure">
 <h3><span class="section-number">3.2.3.2. </span>STL Procedure<a class="headerlink" href="#stl-procedure" title="Link to this heading">#</a></h3>
 <p>Given observations <span class="math notranslate nohighlight">\(y_t\)</span> and a seasonal period <span class="math notranslate nohighlight">\(m\)</span>, STL alternates between estimating the seasonal and trend components through an inner iteration, complemented by a robust outer iteration. Each inner iteration proceeds as follows. First, detrend using the previous trend estimate: <span class="math notranslate nohighlight">\(y_t - T_t^{(k-1)}\)</span>. The detrended series is split into (<span class="math notranslate nohighlight">\(m\)</span>) seasonal subseries defined by indices <span class="math notranslate nohighlight">\(t \equiv j \pmod m\)</span>, and each subseries is smoothed independently using LOESS to produce preliminary cycle-subseries estimates <span class="math notranslate nohighlight">\(C_t^{(k)}\)</span>. A low-pass LOESS smoother is then applied to <span class="math notranslate nohighlight">\(C_t^{(k)}\)</span> so that the seasonal component varies gradually across years, yielding <span class="math notranslate nohighlight">\(S_t^{(k)}\)</span>. Removing this from the original series gives the deseasonalized data <span class="math notranslate nohighlight">\(y_t - S_t^{(k)}\)</span>, which is smoothed with a longer LOESS window to obtain the updated trend <span class="math notranslate nohighlight">\(T_t^{(k)}\)</span>. Residuals are computed as <span class="math notranslate nohighlight">\(R_t^{(k)} = y_t - T_t^{(k)} - S_t^{(k)}\)</span>. These steps are repeated for a fixed number of inner iterations <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../References.html#id173" title="William F. Guthrie. NIST/SEMATECH e-Handbook of Statistical Methods (NIST Handbook 151). 2020. URL: https://www.itl.nist.gov/div898/handbook/, doi:10.18434/M32189.">Guthrie, 2020</a>]</span>.</p>
-<p>To improve robustness to outliers, STL employs an outer loop that updates observation weights. After an inner iteration, compute a robust scale such as <span class="math notranslate nohighlight">\(\text{scale} = \operatorname{median}(|R_t|)\)</span> and standardized residuals <span class="math notranslate nohighlight">\(u_t = R_t/(c \cdot \text{scale})\)</span>, where (c \approx 6). <a class="reference external" href="https://mathworld.wolfram.com/TukeysBiweight.html">Tukey bisquare weights</a> are defined as <span class="math notranslate nohighlight">\(w_t = (1 - u_t^2)^2) for (|u_t| &lt; 1\)</span> and <span class="math notranslate nohighlight">\(w_t = 0\)</span> otherwise. These weights are incorporated into subsequent LOESS smoothers for both the trend and seasonal components, reducing the influence of large deviations. The outer reweighting loop is typically executed a small number of times.</p>
+<p>To improve robustness to outliers, STL employs an outer loop that updates observation weights. In <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>, the scale is <span class="math notranslate nohighlight">\(h=6\operatorname{median}(|R_t|)\)</span>. For <span class="math notranslate nohighlight">\(h&gt;0\)</span>, let <span class="math notranslate nohighlight">\(u_t=R_t/h\)</span>; <a class="reference external" href="https://mathworld.wolfram.com/TukeysBiweight.html">Tukey bisquare weights</a> are <span class="math notranslate nohighlight">\(w_t=(1-u_t^2)^2\)</span> for <span class="math notranslate nohighlight">\(|u_t|&lt;1\)</span> and zero otherwise. The scale uses absolute residuals, not deviations from their median. If <span class="math notranslate nohighlight">\(h=0\)</span>, the implementation handles that limiting case separately rather than dividing by zero. These weights are incorporated into subsequent LOESS smoothers for both the trend and seasonal components, reducing the influence of large deviations. The outer reweighting loop is typically executed a small number of times.</p>
 <p>Hyperparameters control the smoothing spans and polynomial degrees for each LOESS step. Key parameters include the seasonal period (m), the lengths of the seasonal, trend, and low-pass windows (odd integers), and whether robust reweighting is enabled.</p>
 </section>
 <section id="stl-hyperparameters-as-in-statsmodels">
@@ -450,8 +451,8 @@ y_t = T_t^{(k)} + S_t^{(k)} + R_t^{(k)}.
 <p>In <code class="docutils literal notranslate"><span class="pre">statsmodels.tsa.seasonal.STL</span></code>, key arguments are <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code> <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../References.html#id120" title="Statsmodels Developers. Statsmodels api reference. https://www.statsmodels.org/stable/api.html, 2023. [Online; accessed 01-August-2023].">Statsmodels Developers, 2023</a>]</span>):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: seasonal period <span class="math notranslate nohighlight">\(m\)</span> (e.g., 12 for monthly).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">seasonal</span></code>: length of seasonal smoother (odd; typically a bit larger than <code class="docutils literal notranslate"><span class="pre">period</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">trend</span></code>: length of trend smoother (odd; usually <span class="math notranslate nohighlight">\(\approx 1.5 \times \text{seasonal}\)</span>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seasonal</span></code>: odd LOESS span within seasonal subseries; it need not exceed the period (for example, 7 is valid when the period is 12).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trend</span></code>: odd trend smoother span greater than the period. If omitted, <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code> derives it from the period and seasonal span.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">low_pass</span></code>: length of low-pass smoother (smallest odd integer &gt; <code class="docutils literal notranslate"><span class="pre">period</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">seasonal_deg</span></code>: polynomial degree for seasonal LOESS (0 or 1).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trend_deg</span></code>: polynomial degree for trend LOESS (0 or 1).</p></li>
@@ -806,7 +807,12 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <section id="stl-decomposition-python">
 <h3><span class="section-number">3.2.4.2. </span>STL decomposition (Python)<a class="headerlink" href="#stl-decomposition-python" title="Link to this heading">#</a></h3>
 <p>Using the statsmodels settings from the example:</p>
-<div class="cell docutils container">
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
 
@@ -821,6 +827,7 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 </pre></div>
 </div>
 </div>
+</details>
 </div>
 <figure class="align-center" id="stl-co2-decomposition">
 <a class="reference internal image-reference" href="../_images/stl_co2_decomposition.png"><img alt="../_images/stl_co2_decomposition.png" src="../_images/stl_co2_decomposition.png" style="width: 800px;" />
@@ -1083,9 +1090,38 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 </script>
 </div></div>
 </div>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Print some statistics</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Component Statistics ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Trend range: </span><span class="si">{</span><span class="n">trend</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">trend</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Seasonal range: </span><span class="si">{</span><span class="n">seasonal</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">seasonal</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Residual std: </span><span class="si">{</span><span class="n">residual</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Residual mean: </span><span class="si">{</span><span class="n">residual</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== Component Statistics ===
+
+Trend range: 315.57 to 349.56
+Seasonal range: -3.41 to 3.21
+Residual std: 0.2136
+Residual mean: -0.001902
+</pre></div>
+</div>
+</div>
+</div>
 <p>The resulting components satisfy</p>
-<div class="amsmath math notranslate nohighlight" id="equation-ad9d61ee-500a-48a0-ac66-eada112c4b34">
-<span class="eqno">(3.7)<a class="headerlink" href="#equation-ad9d61ee-500a-48a0-ac66-eada112c4b34" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-af331b63-7eaf-44ba-8c37-adf5f120575f">
+<span class="eqno">(3.7)<a class="headerlink" href="#equation-af331b63-7eaf-44ba-8c37-adf5f120575f" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t = T_t + S_t + R_t
 \end{equation}\]</div>
 <p>exactly (floating‑point error ≈ 0):</p>
@@ -1205,7 +1241,7 @@ Sum of seasonal components (should be ≈0): -0.051344
 <span class="n">seasonal_var</span> <span class="o">=</span> <span class="n">seasonal</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
 <span class="n">residual_var</span> <span class="o">=</span> <span class="n">residual</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">====== Variance Decomposition ======"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">====== Component Variance Ratios ======"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total variance: </span><span class="se">\t\t</span><span class="si">{</span><span class="n">total_var</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Trend variance: </span><span class="se">\t\t</span><span class="si">{</span><span class="n">trend_var</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">trend_var</span><span class="o">/</span><span class="n">total_var</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Seasonal variance: </span><span class="se">\t\t</span><span class="si">{</span><span class="n">seasonal_var</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">seasonal_var</span><span class="o">/</span><span class="n">total_var</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%)"</span><span class="p">)</span>
@@ -1216,7 +1252,7 @@ Sum of seasonal components (should be ≈0): -0.051344
 </div>
 </details>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>====== Variance Decomposition ======
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>====== Component Variance Ratios ======
 Total variance: 		101.1985
 Trend variance: 		98.0467 (96.89%)
 Seasonal variance: 		3.9386 (3.89%)
@@ -1226,14 +1262,14 @@ Sum of component variances: 	102.0309
 </div>
 </div>
 </div>
-<p>Typically trend and seasonal explain most of the variance; residual variance should be small relative to total if STL fits well.</p>
+<p>The trend and seasonal variance ratios are large relative to the residual variance. Each ratio divides a component variance by the observed variance; these are not additive shares of explained variance. The components can covary, so covariance terms also contribute to the observed variance.</p>
 </section>
 </section>
 <section id="stl-hyperparameters-seasonal-trend-and-lowpass">
 <h2><span class="section-number">3.2.5. </span>STL Hyperparameters: Seasonal, Trend, and Low‑pass<a class="headerlink" href="#stl-hyperparameters-seasonal-trend-and-lowpass" title="Link to this heading">#</a></h2>
 <section id="seasonal-window-seasonal">
 <h3><span class="section-number">3.2.5.1. </span>Seasonal window (<code class="docutils literal notranslate"><span class="pre">seasonal</span></code>)<a class="headerlink" href="#seasonal-window-seasonal" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">seasonal</span></code> = length of seasonal LOESS window (odd integer), usually slightly <strong>larger than the period</strong> (e.g., period = 12 months → <code class="docutils literal notranslate"><span class="pre">seasonal</span> <span class="pre">≥</span> <span class="pre">13</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">seasonal</span></code> is the odd LOESS span within each seasonal subseries; it does not have to exceed the period. For monthly data, <code class="docutils literal notranslate"><span class="pre">seasonal=7</span></code> is valid with period 12.</p>
 <ul class="simple">
 <li><p><strong>Small <code class="docutils literal notranslate"><span class="pre">seasonal</span></code></strong> (e.g., 7) → seasonal component can change rapidly from year to year.</p></li>
 <li><p><strong>Large <code class="docutils literal notranslate"><span class="pre">seasonal</span></code></strong> (e.g., 25) → more stable, near‑constant seasonal pattern across years.</p></li>
@@ -1333,21 +1369,7 @@ Sum of component variances: 	102.0309
 </section>
 <section id="trend-window-trend">
 <h3><span class="section-number">3.2.5.2. </span>Trend window (<code class="docutils literal notranslate"><span class="pre">trend</span></code>)<a class="headerlink" href="#trend-window-trend" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">trend</span></code> = length of trend LOESS window (odd integer):</p>
-<ul class="simple">
-<li><p><strong>Cleveland et al. suggest</strong> <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">≈</span> <span class="pre">1.5</span> <span class="pre">×</span> <span class="pre">seasonal</span></code>.</p></li>
-<li><p><strong>Longer windows</strong> → smoother trend, lower responsiveness to medium‑scale cycles, suppresses short-term fluctuations.</p></li>
-<li><p><strong>Shorter windows</strong> → more flexible trend capable of capturing finer structure, but risk of absorbing residual seasonal or noise.</p></li>
-</ul>
-<div class="warning admonition">
-<p class="admonition-title">Key points</p>
-<ul class="simple">
-<li><p>The trend window is typically <strong>1.5 to 2 times larger</strong> than the seasonal window.</p></li>
-<li><p>Increasing <code class="docutils literal notranslate"><span class="pre">trend</span></code> causes <strong>variance of <span class="math notranslate nohighlight">\(T_t\)</span> to decrease slightly</strong>, reflecting additional smoothing.</p></li>
-<li><p>Shorter windows produce visibly <strong>more wiggly trends</strong> with local inflections; longer windows produce <strong>gradually smooth curves</strong>.</p></li>
-<li><p>The choice of <code class="docutils literal notranslate"><span class="pre">trend</span></code> has a <strong>far more pronounced effect</strong> than <code class="docutils literal notranslate"><span class="pre">seasonal</span></code> on the decomposition, as trend dominates the total variance (typically &gt; 90%).</p></li>
-</ul>
-</div>
+<p>The trend window is an odd integer greater than the seasonal period. Longer windows generally produce a smoother, less locally responsive trend; shorter ones can follow local changes more closely but may also absorb noise. The <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code> default depends on both the period and the seasonal window, not simply on a multiple of the seasonal window. The relative importance of the trend and seasonal spans depends on the series and the purpose of the analysis.</p>
 <p><strong>Example</strong>: Comparing <code class="docutils literal notranslate"><span class="pre">trend=15</span></code>, <code class="docutils literal notranslate"><span class="pre">21</span></code>, <code class="docutils literal notranslate"><span class="pre">35</span></code> on the CO₂ series (with <code class="docutils literal notranslate"><span class="pre">seasonal=13</span></code>) illustrates the critical role of the trend window in controlling the balance between <strong>smoothness and adaptability</strong> in <span class="math notranslate nohighlight">\(T_t\)</span>.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
@@ -1361,10 +1383,9 @@ Sum of component variances: 	102.0309
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="c1"># Different trend window lengths</span>
-<span class="c1"># Cleveland et al. suggest trend ≈ 1.5 × seasonal</span>
-<span class="c1"># For seasonal=13, we use trend values around 1.5 × 13 ≈ 20</span>
+<span class="c1"># Compare three valid odd trend spans greater than the period.</span>
 
-<span class="n">trend_values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">35</span><span class="p">]</span>  <span class="c1"># short, medium (1.5×13), long</span>
+<span class="n">trend_values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">35</span><span class="p">]</span>  <span class="c1"># short, medium, long</span>
 <span class="n">trend_results</span> <span class="o">=</span> <span class="p">{}</span>
 
 <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">trend_values</span><span class="p">:</span>
@@ -1379,13 +1400,13 @@ Sum of component variances: 	102.0309
 <a class="reference internal image-reference" href="../_images/effects_of_trend_window.png"><img alt="../_images/effects_of_trend_window.png" src="../_images/effects_of_trend_window.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3.9 </span><span class="caption-text">Effect of trend window (<code class="docutils literal notranslate"><span class="pre">trend=15,</span> <span class="pre">21,</span> <span class="pre">35</span></code>) on the trend component <span class="math notranslate nohighlight">\(T_t\)</span> over the full 1959–1987 time series. The three curves exhibit nearly identical overall trajectories, with CO₂ levels rising steadily from ~315 ppm to ~349 ppm. Subtle differences emerge at inflection points (circa 1972–1975), where the shorter window (<code class="docutils literal notranslate"><span class="pre">trend=15</span></code>, solid blue) shows slightly more pronounced local curvature, while the longer window (<code class="docutils literal notranslate"><span class="pre">trend=35</span></code>, dotted red) enforces a smoother, more uniform acceleration. The intermediate choice (<code class="docutils literal notranslate"><span class="pre">trend=21</span></code>, dashed green, recommended by Cleveland et al. as ≈ 1.5 × <code class="docutils literal notranslate"><span class="pre">seasonal</span></code>) provides a balanced compromise.</span><a class="headerlink" href="#fig-trend-window-effect" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 3.9 </span><span class="caption-text">Effect of trend window (<code class="docutils literal notranslate"><span class="pre">trend=15,</span> <span class="pre">21,</span> <span class="pre">35</span></code>) on the trend component <span class="math notranslate nohighlight">\(T_t\)</span> over the full 1959–1987 time series. The three curves exhibit nearly identical overall trajectories, with CO₂ levels rising steadily from ~315 ppm to ~349 ppm. Subtle differences emerge at inflection points (circa 1972–1975), where the shorter window (<code class="docutils literal notranslate"><span class="pre">trend=15</span></code>, solid blue) shows slightly more pronounced local curvature, while the longer window (<code class="docutils literal notranslate"><span class="pre">trend=35</span></code>, dotted red) enforces a smoother, more uniform acceleration. The intermediate choice (<code class="docutils literal notranslate"><span class="pre">trend=21</span></code>, dashed green) lies between these settings.</span><a class="headerlink" href="#fig-trend-window-effect" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The three curves in <a class="reference internal" href="#fig-trend-window-effect"><span class="std std-numref">Fig. 3.9</span></a> follow nearly identical long‑term trajectories, reflecting the dominance of the underlying upward trend in atmospheric CO₂. However, subtle but important differences emerge at transition zones:</p>
 <ul class="simple">
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">trend=15</span></code> (short window)</strong>: allows the trend to respond more quickly to local rate changes, producing a trend curve with slightly more flexibility and local curvature, particularly visible around 1970–1976.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">trend=21</span></code> (medium window)</strong>: the Cleveland et al. recommendation (<code class="docutils literal notranslate"><span class="pre">≈</span> <span class="pre">1.5</span> <span class="pre">×</span> <span class="pre">seasonal=13</span></code>), balances smoothness with adaptability. The trend captures genuine shifts in the rate of increase without over-fitting to noise.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">trend=21</span></code> (medium window)</strong>: provides an intermediate level of smoothing. The plot alone does not establish which local movements are signal rather than noise.</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">trend=35</span></code> (long window)</strong>: enforces stronger smoothing, suppressing medium‑term variations and revealing a more uniform, gradually accelerating long‑term trajectory.</p></li>
 </ul>
 <div class="cell tag_hide-input docutils container">
@@ -1415,36 +1436,30 @@ Sum of component variances: 	102.0309
 </details>
 </div>
 <div class="pst-scrollable-table-container"><table class="table" id="table-trend-variance">
-<caption><span class="caption-number">Table 3.2 </span><span class="caption-text">Trend variance as a function of window length. The trend window has a modest effect on variance, with longer windows producing slightly lower variance (more smoothing). Trend explains &gt; 92% of total variance across all three window choices.</span><a class="headerlink" href="#table-trend-variance" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 3.2 </span><span class="caption-text">CO₂ trend variance for different STL trend windows. Percentages are ratios to the observed variance, not additive explained-variance shares.</span><a class="headerlink" href="#table-trend-variance" title="Link to this table">#</a></caption>
 <thead>
-<tr class="row-odd"><th class="head"><p>trend_window</p></th>
-<th class="head"><p>trend_variance</p></th>
-<th class="head"><p>percent_of_total</p></th>
+<tr class="row-odd"><th class="head text-right"><p>Trend window</p></th>
+<th class="head text-right"><p>Trend variance</p></th>
+<th class="head text-right"><p>Percent of observed variance</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>15</p></td>
-<td><p>94.5234</p></td>
-<td><p>93.47%</p></td>
+<tr class="row-even"><td class="text-right"><p>15</p></td>
+<td class="text-right"><p>98.0408</p></td>
+<td class="text-right"><p>96.8797</p></td>
 </tr>
-<tr class="row-odd"><td><p>21</p></td>
-<td><p>94.3821</p></td>
-<td><p>93.33%</p></td>
+<tr class="row-odd"><td class="text-right"><p>21</p></td>
+<td class="text-right"><p>98.0467</p></td>
+<td class="text-right"><p>96.8855</p></td>
 </tr>
-<tr class="row-even"><td><p>35</p></td>
-<td><p>93.8956</p></td>
-<td><p>92.82%</p></td>
+<tr class="row-even"><td class="text-right"><p>35</p></td>
+<td class="text-right"><p>98.0047</p></td>
+<td class="text-right"><p>96.8440</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The trend variance in <a class="reference internal" href="#table-trend-variance"><span class="std std-numref">Table 3.2</span></a> decreases modestly from 93.47% to 92.82% as the window increases from 15 to 35, reflecting the progressive suppression of medium‑scale fluctuations. However, unlike the seasonal window (which had <strong>negligible impact</strong> on the CO₂ series), the trend window has a <strong>meaningful, though subtle, visual effect</strong>. This is because:</p>
-<ol class="arabic simple">
-<li><p><strong>Trend dominates variance</strong>: The trend accounts for &gt; 92% of total variance, so changes to its extraction methodology affect the decomposition more noticeably.</p></li>
-<li><p><strong>Cleveland et al. recommendation is empirically grounded</strong>: The choice <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">≈</span> <span class="pre">1.5</span> <span class="pre">×</span> <span class="pre">seasonal</span></code> provides a principled balance. For <code class="docutils literal notranslate"><span class="pre">seasonal=13</span></code>, the recommended <code class="docutils literal notranslate"><span class="pre">trend=21</span></code> smooths out high-frequency noise and local cycles while remaining responsive to genuine long‑term changes in the series level.</p></li>
-<li><p><strong>Over-smoothing risks</strong>: Excessively large <code class="docutils literal notranslate"><span class="pre">trend</span></code> windows (e.g., <code class="docutils literal notranslate"><span class="pre">trend=35</span></code>) risk obscuring real shifts in the rate of increase; excessively small windows (e.g., <code class="docutils literal notranslate"><span class="pre">trend=15</span></code>) risk capturing noise or residual seasonal structure not fully eliminated by the seasonal LOESS step.</p></li>
-</ol>
-<p>For the CO₂ series, the Cleveland et al. default (<code class="docutils literal notranslate"><span class="pre">trend=21</span></code> for <code class="docutils literal notranslate"><span class="pre">seasonal=13</span></code>) is optimal, yielding a trend that clearly reveals the steady acceleration of atmospheric CO₂ accumulation without spurious local fluctuations.</p>
+<p>The three trend-variance ratios are very similar and are not strictly monotonic. A window should be chosen using the intended degree of smoothing and, for forecasting, an appropriate chronological validation procedure rather than maximizing this ratio.</p>
 </section>
 <section id="low-pass-window-low-pass">
 <h3><span class="section-number">3.2.5.3. </span>Low-pass window (<code class="docutils literal notranslate"><span class="pre">low_pass</span></code>)<a class="headerlink" href="#low-pass-window-low-pass" title="Link to this heading">#</a></h3>
@@ -1568,7 +1583,7 @@ Sum of component variances: 	102.0309
 </details>
 </div>
 <figure class="align-center" id="labeffect-of-degree-parametersel">
-<a class="reference internal image-reference" href="../_images/effect_of_degree_parameters.png"><img alt="../_images/effect_of_degree_parameters.png" src="../_images/effect_of_degree_parameters.png" style="width: 700px;" />
+<a class="reference internal image-reference" href="../_images/effect_of_degree_parameters_seasonal.png"><img alt="../_images/effect_of_degree_parameters_seasonal.png" src="../_images/effect_of_degree_parameters_seasonal.png" style="width: 700px;" />
 </a>
 <figcaption>
 <p><span class="caption-number">Fig. 3.11 </span><span class="caption-text">Comparison of seasonal components under different degree parameter settings.</span><a class="headerlink" href="#labeffect-of-degree-parametersel" title="Link to this image">#</a></p>
@@ -1583,7 +1598,75 @@ Sum of component variances: 	102.0309
 </figcaption>
 </figure>
 <p>All three lines overlap almost completely, showing that degree parameter choices have negligible effect on the smooth, monotonic trend in the CO₂ data.</p>
-<p>Setting <code class="docutils literal notranslate"><span class="pre">seasonal_deg=0</span></code> produces a more rigid, stepwise seasonal pattern, while <code class="docutils literal notranslate"><span class="pre">trend_deg=0</span></code> creates a more piecewise-constant trend. Degree 1 (default) provides smoother, more adaptive fits with better boundary behavior. For the CO₂ series, which exhibits smooth trends and stable seasonality, the choice of degree parameters makes minimal practical difference.</p>
+<p>Degree 0 fits a local constant and degree 1 fits a local line; the resulting smoothness and boundary behavior depend on the data and the window settings. For the CO₂ series, which exhibits smooth trends and stable seasonality, the choice of degree parameters makes minimal practical difference.</p>
+</section>
+<section id="worked-example-changing-seasonal-amplitude">
+<h3><span class="section-number">3.2.5.5. </span>Worked example: changing seasonal amplitude<a class="headerlink" href="#worked-example-changing-seasonal-amplitude" title="Link to this heading">#</a></h3>
+<p>Consider monthly data with a known seasonal component whose amplitude changes from 2 to 7 halfway through the series. Because the truth is known in this simulation, we can compare estimated seasonal components directly using root mean squared error (RMSE). Both fits use the complete series and are therefore <em>retrospective</em>; their components are not leakage-free features for earlier forecast origins.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">360</span><span class="p">)</span>
+<span class="n">seasonal_truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;</span> <span class="mi">180</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">evolving_series</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="mi">15</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="n">seasonal_truth</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"1990-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">seasonal_estimates</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">span</span><span class="p">:</span> <span class="n">STL</span><span class="p">(</span><span class="n">evolving_series</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="n">span</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span><span class="o">.</span><span class="n">seasonal</span>
+    <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="n">seasonal_rmse</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">span</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">-</span> <span class="n">seasonal_truth</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">span</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">seasonal_estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">span</span><span class="p">,</span> <span class="n">rmse</span> <span class="ow">in</span> <span class="n">seasonal_rmse</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Seasonal span </span><span class="si">{</span><span class="n">span</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">: seasonal-component RMSE = </span><span class="si">{</span><span class="n">rmse</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Seasonal span  7: seasonal-component RMSE = 0.4865
+Seasonal span 25: seasonal-component RMSE = 0.8079
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="fig-stl-evolving-seasonality">
+<a class="reference internal image-reference" href="../_images/stl_evolving_seasonality.png"><img alt="../_images/stl_evolving_seasonality.png" src="../_images/stl_evolving_seasonality.png" style="width: 600px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 3.13 </span><span class="caption-text">STL estimates of an evolving seasonal component. The dashed line marks the amplitude change.</span><a class="headerlink" href="#fig-stl-evolving-seasonality" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table" id="table-stl-evolving-seasonality">
+<caption><span class="caption-number">Table 3.4 </span><span class="caption-text">Accuracy of the estimated seasonal component in this simulation.</span><a class="headerlink" href="#table-stl-evolving-seasonality" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>Seasonal span</p></th>
+<th class="head text-right"><p>Seasonal-component RMSE</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>7</p></td>
+<td class="text-right"><p>0.4865</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>25</p></td>
+<td class="text-right"><p>0.8079</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Here the shorter span adapts more quickly to the change, while the longer span smooths more strongly across years. This comparison is specific to the simulated signal and noise; shorter spans can also follow noise more closely. In a forecasting application, repeat preprocessing and decomposition using only observations available at each forecast origin.</p>
 </section>
 </section>
 <section id="practice-exercises">
@@ -1687,6 +1770,7 @@ Sum of component variances: 	102.0309
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trend-window-trend">3.2.5.2. Trend window (<code class="docutils literal notranslate"><span class="pre">trend</span></code>)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#low-pass-window-low-pass">3.2.5.3. Low-pass window (<code class="docutils literal notranslate"><span class="pre">low_pass</span></code>)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#degree-parameters-deg">3.2.5.4. Degree parameters (<code class="docutils literal notranslate"><span class="pre">*_deg</span></code>)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example-changing-seasonal-amplitude">3.2.5.5. Worked example: changing seasonal amplitude</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">3.2.6. Practice exercises</a></li>

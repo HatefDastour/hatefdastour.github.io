@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -356,8 +356,8 @@
 <section id="from-a-point-to-a-distribution">
 <h2><span class="section-number">6.6.1. </span>1. From a point to a distribution<a class="headerlink" href="#from-a-point-to-a-distribution" title="Link to this heading">#</a></h2>
 <p>A point forecast might say that tomorrow’s demand will be 120 units. It does not distinguish whether values from 118 to 122 or from 80 to 160 are plausible. A probabilistic forecast describes a distribution over future outcomes:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-88d105eb-dad7-425f-be3f-9ede869dd4f4">
-<span class="eqno">(6.23)<a class="headerlink" href="#equation-88d105eb-dad7-425f-be3f-9ede869dd4f4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-dc01787a-f5dc-46a3-8f30-8317efd102d1">
+<span class="eqno">(6.23)<a class="headerlink" href="#equation-dc01787a-f5dc-46a3-8f30-8317efd102d1" title="Permalink to this equation">#</a></span>\[\begin{equation}
 p(y_{t+h}\mid y_{\leq t},\mathbf{x}_{\leq t+h},\theta),
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> contains covariates available at forecast time and <span class="math notranslate nohighlight">\(\theta\)</span> represents learned model parameters.</p>
@@ -366,19 +366,19 @@ p(y_{t+h}\mid y_{\leq t},\mathbf{x}_{\leq t+h},\theta),
 <section id="autoregressive-probabilistic-models">
 <h2><span class="section-number">6.6.2. </span>2. Autoregressive probabilistic models<a class="headerlink" href="#autoregressive-probabilistic-models" title="Link to this heading">#</a></h2>
 <p>An autoregressive neural model predicts a distribution at each forecast step, conditioned on observed history and previously generated values. A recurrent hidden state summarizes the observations seen so far. The model produces distribution parameters rather than a single value:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-bc423016-b721-4620-943a-7dc4d2da7aac">
-<span class="eqno">(6.24)<a class="headerlink" href="#equation-bc423016-b721-4620-943a-7dc4d2da7aac" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-9c228e7f-f729-4f96-b1ed-276d6277ece9">
+<span class="eqno">(6.24)<a class="headerlink" href="#equation-9c228e7f-f729-4f96-b1ed-276d6277ece9" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t\mid\mathcal{H}_{t-1}\sim p(y_t;\theta_t),
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathcal{H}_{t-1}\)</span> is the history available before predicting <span class="math notranslate nohighlight">\(y_t\)</span> and <span class="math notranslate nohighlight">\(\theta_t\)</span> are parameters emitted by the network.</p>
 <p>For a Gaussian likelihood, the network predicts a location <span class="math notranslate nohighlight">\(\mu_t\)</span> and a positive scale <span class="math notranslate nohighlight">\(\sigma_t\)</span>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-70e8d967-23ad-4472-97b1-d00ac6eb6c11">
-<span class="eqno">(6.25)<a class="headerlink" href="#equation-70e8d967-23ad-4472-97b1-d00ac6eb6c11" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-be3bcabc-4e8b-4707-9106-8163b0415fc8">
+<span class="eqno">(6.25)<a class="headerlink" href="#equation-be3bcabc-4e8b-4707-9106-8163b0415fc8" title="Permalink to this equation">#</a></span>\[\begin{equation}
 y_t\mid\mathcal{H}_{t-1}\sim\mathcal{N}(\mu_t,\sigma_t^2).
 \end{equation}\]</div>
 <p>The parameters can be learned by minimizing negative log-likelihood. For a Gaussian observation, one contribution to the loss is</p>
-<div class="amsmath math notranslate nohighlight" id="equation-5dc7360a-7b00-47a2-a185-89919da1ef71">
-<span class="eqno">(6.26)<a class="headerlink" href="#equation-5dc7360a-7b00-47a2-a185-89919da1ef71" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-3eedd792-bf79-4c34-ad70-b003a20f2c12">
+<span class="eqno">(6.26)<a class="headerlink" href="#equation-3eedd792-bf79-4c34-ad70-b003a20f2c12" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \ell_t
 =\frac{1}{2}\log(2\pi\sigma_t^2)
 +\frac{(y_t-\mu_t)^2}{2\sigma_t^2}.
@@ -421,8 +421,8 @@ y_t\mid\mathcal{H}_{t-1}\sim\mathcal{N}(\mu_t,\sigma_t^2).
 <section id="deepar-style-sample-generation">
 <h2><span class="section-number">6.6.4. </span>4. DeepAR-style sample generation<a class="headerlink" href="#deepar-style-sample-generation" title="Link to this heading">#</a></h2>
 <p>At each future step, the model predicts a conditional distribution. It samples a value, feeds that sample into the next step, and repeats. Repeating the complete procedure generates many possible future <strong>trajectories</strong>:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-dabf4f10-8194-4dff-b55e-03fa681959d9">
-<span class="eqno">(6.27)<a class="headerlink" href="#equation-dabf4f10-8194-4dff-b55e-03fa681959d9" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-c5ddc128-0257-49ba-8fe7-f96e19e88bad">
+<span class="eqno">(6.27)<a class="headerlink" href="#equation-c5ddc128-0257-49ba-8fe7-f96e19e88bad" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \tilde y_{t+1:t+H}^{(m)}
 \sim p(y_{t+1:t+H}\mid\mathcal{H}_{t}),
 \qquad m=1,\ldots,M.

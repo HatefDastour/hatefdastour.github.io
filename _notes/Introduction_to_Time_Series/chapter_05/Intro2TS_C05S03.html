@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -343,13 +343,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#type-4-transient-change-tc-temporary-structural-change">5.1.3.3.5. Type 4: Transient Change (TC) – Temporary Structural Change</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distinguishing-among-outlier-types">5.1.3.4. Distinguishing Among Outlier Types</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#temporal-signatures">5.1.3.4.1. Temporal Signatures</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implications-for-time-series-analysis">5.1.3.4.2. Implications for Time Series Analysis</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#detection-strategy-considerations">5.1.3.4.3. Detection Strategy Considerations</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forecasting-implications">5.1.3.4.4. Forecasting Implications</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distinguishing-among-outlier-types">5.1.3.4. Distinguishing Among Outlier Types</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">5.1.3.5. Practice exercises</a></li>
 </ul>
             </nav>
@@ -381,7 +375,7 @@
 <li><p><strong>Global Perspective:</strong> Compared to an average month (e.g., March with $600k), $1.2 million looks fantastic—double the typical revenue.</p></li>
 <li><p><strong>Seasonal Perspective:</strong> Compared to previous Decembers (2022: $2.8M, 2023: $3.1M), $1.2 million is a disaster. It represents a massive underperformance relative to the seasonal norm.</p></li>
 </ul>
-<p>Standard outlier detection methods (e.g. Z-Scores calculated on the entire dataset) would fail here. They might see $1.2M as “high” or “normal,” completely missing the fact that it is an anomaly for December. Effective detection requires methods that decompose the signal into trend, seasonality, and residual components (e.g., STL decomposition) to isolate the true anomalies.</p>
+<p>A global outlier detector might miss this seasonal deviation. For example, it might see $1.2M as “high” or “normal,” completely missing the fact that it is an anomaly for December. Conditional comparisons, regression, or decomposition can help detect seasonal deviations; no method automatically establishes that a flag is a true anomaly.</p>
 </section>
 <section id="seasonal-outliers-so">
 <h2><span class="section-number">5.1.3.2. </span>Seasonal Outliers (SO)<a class="headerlink" href="#seasonal-outliers-so" title="Link to this heading">#</a></h2>
@@ -399,7 +393,7 @@
 <div class="sd-card-title sd-font-weight-bold docutils">
 Examples</div>
 <ul class="simple">
-<li><p class="sd-card-text"><strong>Retail Sales:</strong> December sales of $1.2M are high globally but low seasonally (expected $2.5M). This indicates a failed holiday campaign or supply chain collapse.</p></li>
+<li><p class="sd-card-text"><strong>Retail Sales:</strong> December sales of $1.2M are high globally but low seasonally (expected $2.5M). Possible explanations include a campaign change or supply disruption, but the observation alone does not establish a cause.</p></li>
 <li><p class="sd-card-text"><strong>Energy Consumption:</strong> January electricity usage of 95,000 kWh is higher than September (80k), but far below the winter norm (150k). This could indicate a broken meter or unusually mild weather.</p></li>
 <li><p class="sd-card-text"><strong>Web Traffic:</strong> A travel site gets 50k visits in July (peak season). If July 2024 sees only 25k visits, it is a seasonal outlier, even if 25k is double the traffic of November.</p></li>
 </ul>
@@ -412,10 +406,10 @@ Examples</div>
 <a class="reference internal image-reference" href="../_images/seasonal_outlier_holiday_retail_sales.png"><img alt="../_images/seasonal_outlier_holiday_retail_sales.png" src="../_images/seasonal_outlier_holiday_retail_sales.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 5.8 </span><span class="caption-text"><strong>Seasonal Outlier: The “Missing Peak”.</strong> The chart tracks monthly retail sales over 7 years. The orange dots highlight the expected holiday peaks (Nov-Dec), which typically reach $2.0–$3.0 million. The red ‘X’ in December 2024 marks a value of $1.2 million. While $1.2M is higher than any non-holiday month (blue dots), it is a massive failure compared to the expected holiday performance. A global outlier detector would likely miss this, seeing it as a “high” value, but a seasonal detector correctly flags it as an anomaly.</span><a class="headerlink" href="#seasonal-outlier-holiday-retail-sales" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 5.8 </span><span class="caption-text"><strong>Seasonal Outlier: The “Missing Peak”.</strong> The chart tracks monthly retail sales over 7 years. Earlier holiday observations (orange dots) range from approximately $2.2–$3.3 million. The red ‘X’ in December 2024 marks $1.2 million, higher than the non-holiday observations but well below earlier holiday values. A global detector may miss this seasonal departure; its actual behavior depends on the method and threshold.</span><a class="headerlink" href="#seasonal-outlier-holiday-retail-sales" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#seasonal-outlier-holiday-retail-sales"><span class="std std-numref">Fig. 5.8</span></a> shows monthly retail sales with clear seasonal peaks during November-December (holiday season). The red marker in December 2024 indicates a value of $1.2M. While this exceeds most months throughout the year, it falls dramatically below the typical holiday season performance of $2M–$3M observed in previous years. This seasonal underperformance requires investigation—potential causes include failed marketing campaigns, supply chain disruptions, or changing economic conditions. Detection of this pattern requires seasonal decomposition methods such as STL (Seasonal and Trend decomposition using Loess) or ARIMA-based approaches that model expected seasonal behavior.</p>
+<p><a class="reference internal" href="#seasonal-outlier-holiday-retail-sales"><span class="std std-numref">Fig. 5.8</span></a> shows monthly retail sales with clear seasonal peaks during November-December (holiday season). The red marker in December 2024 indicates a value of $1.2M. While this exceeds most months throughout the year, it falls dramatically below the typical holiday season performance of $2M–$3M observed in previous years. This seasonal underperformance requires investigation—potential causes include failed marketing campaigns, supply chain disruptions, or changing economic conditions. Conditional historical comparisons, seasonal decomposition, or models of expected seasonal behavior can help detect such deviations. The plotted fixed seasonal band is an illustrative static reference, not a calibrated prediction interval, and does not account for the simulated growth.</p>
 </section>
 </section>
 <section id="non-seasonal-outliers">
@@ -492,8 +486,8 @@ Examples</div>
 <div class="sd-card-title sd-font-weight-bold docutils">
 Mathematical Form</div>
 <p class="sd-card-text">The mathematical representation of an Additive Outlier is expressed as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-274faaf3-7a74-4f24-b98e-bad2f11296fd">
-<span class="eqno">(5.2)<a class="headerlink" href="#equation-274faaf3-7a74-4f24-b98e-bad2f11296fd" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-a713cb5a-fb78-4dbe-9a58-2b928a6b89bb">
+<span class="eqno">(5.2)<a class="headerlink" href="#equation-a713cb5a-fb78-4dbe-9a58-2b928a6b89bb" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Y_t' = \begin{cases} Y_t + \omega_a &amp; \text{if } t = T \\ Y_t &amp; \text{if } t \neq T \end{cases}
 \end{equation}\]</div>
 <p class="sd-card-text"><strong>Component Definitions:</strong></p>
@@ -511,21 +505,21 @@ Y_t' = \begin{cases} Y_t + \omega_a &amp; \text{if } t = T \\ Y_t &amp; \text{if
 <div class="proof example admonition" id="example_additive_outlier">
 <p class="admonition-title"><span class="caption-number">Example 5.1 </span></p>
 <section class="example-content" id="proof-content">
-<p>Consider a scenario tracking daily website traffic over 120 days (January to April 2024). The baseline series includes:</p>
+<p>The following numerical baseline values are illustrative; the plotted baseline is independently simulated. Indices are zero-based. Consider a scenario tracking daily website traffic over 120 days (January to April 2024). The baseline series includes:</p>
 <ul class="simple">
 <li><p>A mild upward trend (organic growth of 0.02 units per day)</p></li>
 <li><p>Weekly seasonality (higher traffic on weekdays, lower on weekends)</p></li>
 <li><p>Random noise representing daily fluctuations</p></li>
 </ul>
-<p>On Day 75 (March 16, 2024), a system malfunction or data logging error occurs that causes the recorded traffic <span class="math notranslate nohighlight">\(Y_{75}'\)</span> to spike by exactly <span class="math notranslate nohighlight">\(\omega_a = 12.0\)</span> units above the true value <span class="math notranslate nohighlight">\(Y_{75}\)</span>.</p>
+<p>At index 75 (March 16, 2024), a system malfunction or data logging error occurs that causes the recorded traffic <span class="math notranslate nohighlight">\(Y_{75}'\)</span> to spike by exactly <span class="math notranslate nohighlight">\(\omega_a = 12.0\)</span> units above the true value <span class="math notranslate nohighlight">\(Y_{75}\)</span>.</p>
 <p><strong>Mathematical representation:</strong></p>
-<p>If the true traffic on Day 75 was <span class="math notranslate nohighlight">\(Y_{75} = 48.5\)</span> visits (baseline), then:</p>
+<p>If the true traffic at index 75 was <span class="math notranslate nohighlight">\(Y_{75} = 48.5\)</span> visits (baseline), then:</p>
 <ul class="simple">
 <li><p>Observed value with outlier: <span class="math notranslate nohighlight">\(Y_{75}' = 48.5 + 12.0 = 60.5\)</span> visits</p></li>
-<li><p>Day 74 (unaffected): <span class="math notranslate nohighlight">\(Y_{74}' = Y_{74} = 49.2\)</span> visits</p></li>
-<li><p>Day 76 (unaffected): <span class="math notranslate nohighlight">\(Y_{76}' = Y_{76} = 50.1\)</span> visits</p></li>
+<li><p>index 74 (unaffected): <span class="math notranslate nohighlight">\(Y_{74}' = Y_{74} = 49.2\)</span> visits</p></li>
+<li><p>index 76 (unaffected): <span class="math notranslate nohighlight">\(Y_{76}' = Y_{76} = 50.1\)</span> visits</p></li>
 </ul>
-<p>The outlier only contaminates the single observation at Day 75. The day immediately before and after show normal behavior with no lasting impact. The sharp red spike in the visualization clearly illustrates this isolated disturbance—it appears suddenly, deviates significantly from the baseline (gray line), then the series resumes its normal pattern.</p>
+<p>The outlier only contaminates the single observation at index 75. The day immediately before and after show normal behavior with no lasting impact. The sharp red spike in the visualization clearly illustrates this isolated disturbance—it appears suddenly, deviates significantly from the baseline (gray line), then the series resumes its normal pattern.</p>
 <figure class="align-center" id="additive-outlier-illustration">
 <a class="reference internal image-reference" href="../_images/additive_outlier_illustration.png"><img alt="../_images/additive_outlier_illustration.png" src="../_images/additive_outlier_illustration.png" style="width: 900px;" />
 </a>
@@ -538,11 +532,11 @@ Y_t' = \begin{cases} Y_t + \omega_a &amp; \text{if } t = T \\ Y_t &amp; \text{if
 </div></section>
 <section id="type-2-innovative-outliers-io-decaying-persistence">
 <h3><span class="section-number">5.1.3.3.3. </span>Type 2: Innovative Outliers (IO) – Decaying Persistence<a class="headerlink" href="#type-2-innovative-outliers-io-decaying-persistence" title="Link to this heading">#</a></h3>
-<p>An innovative outlier represents an extraordinary event that creates a shock to the underlying system, affecting not just the current observation but also subsequent ones with gradually diminishing impact over time. Unlike an additive outlier’s isolated spike, an innovative outlier leaves a memory in the system that fades exponentially <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id82" title="Chung Chen and Lon-Mu Liu. Joint Estimation of Model Parameters and Outlier Effects in Time Series. Journal of the American Statistical Association, 88(421):284–297, March 1993. URL: https://www.tandfonline.com/doi/full/10.1080/01621459.1993.10594321, doi:10.1080/01621459.1993.10594321.">Chen and Liu, 1993</a>, <a class="reference internal" href="../References.html#id261" title="Benjamin Lindemann, Benjamin Maschler, Nada Sahlab, and Michael Weyrich. A survey on anomaly detection for technical systems using LSTM networks. Computers in Industry, 131:103498, October 2021. URL: https://linkinghub.elsevier.com/retrieve/pii/S0166361521001056, doi:10.1016/j.compind.2021.103498.">Lindemann <em>et al.</em>, 2021</a>, <a class="reference internal" href="../References.html#id419" title="Gajendra K. Vishwakarma, Chinmoy Paul, and A.M. Elsawah. An algorithm for outlier detection in a time series model using backpropagation neural network. Journal of King Saud University - Science, 32(8):3328–3336, December 2020. URL: https://jksus.org/an-algorithm-for-outlier-detection-in-a-time-series-model-using-backpropagation-neural-network/, doi:10.1016/j.jksus.2020.09.018.">Vishwakarma <em>et al.</em>, 2020</a>]</span>.</p>
+<p>An innovative outlier is a shock to the model’s innovation that propagates according to the process’s impulse response. Its effect can decay, oscillate, or persist depending on the model. In the AR(1) illustration below, its effect decays geometrically <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id82" title="Chung Chen and Lon-Mu Liu. Joint Estimation of Model Parameters and Outlier Effects in Time Series. Journal of the American Statistical Association, 88(421):284–297, March 1993. URL: https://www.tandfonline.com/doi/full/10.1080/01621459.1993.10594321, doi:10.1080/01621459.1993.10594321.">Chen and Liu, 1993</a>, <a class="reference internal" href="../References.html#id261" title="Benjamin Lindemann, Benjamin Maschler, Nada Sahlab, and Michael Weyrich. A survey on anomaly detection for technical systems using LSTM networks. Computers in Industry, 131:103498, October 2021. URL: https://linkinghub.elsevier.com/retrieve/pii/S0166361521001056, doi:10.1016/j.compind.2021.103498.">Lindemann <em>et al.</em>, 2021</a>, <a class="reference internal" href="../References.html#id419" title="Gajendra K. Vishwakarma, Chinmoy Paul, and A.M. Elsawah. An algorithm for outlier detection in a time series model using backpropagation neural network. Journal of King Saud University - Science, 32(8):3328–3336, December 2020. URL: https://jksus.org/an-algorithm-for-outlier-detection-in-a-time-series-model-using-backpropagation-neural-network/, doi:10.1016/j.jksus.2020.09.018.">Vishwakarma <em>et al.</em>, 2020</a>]</span>.</p>
 <div class="tip admonition">
 <p class="admonition-title">Characteristics of Innovative Outliers (IO)</p>
 <ul class="simple">
-<li><p><strong>Duration:</strong> Affects current and multiple future observations</p></li>
+<li><p><strong>Duration:</strong> Can affect the current and future observations</p></li>
 <li><p><strong>Effect:</strong> Persistent but decreasing—strongest at occurrence, then fades</p></li>
 <li><p><strong>Recovery:</strong> Gradual return to baseline over several periods</p></li>
 </ul>
@@ -589,13 +583,13 @@ Examples</div>
 <div class="sd-card-title sd-font-weight-bold docutils">
 Mathematical Form</div>
 <p class="sd-card-text">The mathematical representation of an Innovative Outlier is expressed as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-106dd5e0-6a11-4311-82c5-1ead683e098d">
-<span class="eqno">(5.3)<a class="headerlink" href="#equation-106dd5e0-6a11-4311-82c5-1ead683e098d" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-ea48f35b-bbb0-48b7-b2ed-6471fe4c847c">
+<span class="eqno">(5.3)<a class="headerlink" href="#equation-ea48f35b-bbb0-48b7-b2ed-6471fe4c847c" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Y_t' = \begin{cases} Y_t + \psi_{t-T} \omega_i &amp; \text{if } t \geq T \\ Y_t &amp; \text{if } t &lt; T \end{cases}
 \end{equation}\]</div>
-<p class="sd-card-text">where the decay function is:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-bdbe684a-9199-468e-ae87-496749e206d6">
-<span class="eqno">(5.4)<a class="headerlink" href="#equation-bdbe684a-9199-468e-ae87-496749e206d6" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<p class="sd-card-text">For a stationary AR(1) with a positive coefficient, the impulse response is:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-e82b35fb-6e69-4dfe-8ed6-721af287e2f9">
+<span class="eqno">(5.4)<a class="headerlink" href="#equation-e82b35fb-6e69-4dfe-8ed6-721af287e2f9" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \psi_{t-T} = \phi^{t-T}, \quad 0 &lt; \phi &lt; 1
 \end{equation}\]</div>
 <p class="sd-card-text"><strong>Component Definitions:</strong></p>
@@ -631,21 +625,21 @@ Y_t' = \begin{cases} Y_t + \psi_{t-T} \omega_i &amp; \text{if } t \geq T \\ Y_t 
 <div class="sd-card-title sd-font-weight-bold docutils">
 Mathematical Form</div>
 <p class="sd-card-text">:label: example_innovative_outlier</p>
-<p class="sd-card-text">Consider a scenario tracking daily website traffic over 150 days (January to May 2024). The baseline series includes:</p>
+<p class="sd-card-text">The following numerical calculation uses illustrative baseline values, not the exact plotted values. Indices are zero-based. Consider a scenario tracking daily website traffic over 150 days (January to May 2024). The baseline series includes:</p>
 <ul class="simple">
 <li><p class="sd-card-text">A mild upward trend (organic growth of 0.015 units per day)</p></li>
 <li><p class="sd-card-text">Weekly seasonality (higher traffic on weekdays, lower on weekends)</p></li>
 <li><p class="sd-card-text">Random noise representing daily fluctuations</p></li>
 </ul>
-<p class="sd-card-text">On Day 70 (March 11, 2024), a successful viral marketing campaign launches that creates an initial shock of <span class="math notranslate nohighlight">\(\omega_i = 10.0\)</span> additional visits. However, unlike a data entry error (which affects only one day), this campaign’s effect decays gradually with decay factor <span class="math notranslate nohighlight">\(\phi = 0.85\)</span>.</p>
+<p class="sd-card-text">At index 70 (March 11, 2024), a successful viral marketing campaign launches that creates an initial shock of <span class="math notranslate nohighlight">\(\omega_i = 10.0\)</span> additional visits. However, unlike a data entry error (which affects only one day), this campaign’s effect decays gradually with decay factor <span class="math notranslate nohighlight">\(\phi = 0.85\)</span>.</p>
 <p class="sd-card-text"><strong>Mathematical representation:</strong></p>
-<p class="sd-card-text">If the baseline traffic on Day 70 was <span class="math notranslate nohighlight">\(Y_{70} = 62.5\)</span> visits, then:</p>
+<p class="sd-card-text">If the baseline traffic at index 70 was <span class="math notranslate nohighlight">\(Y_{70} = 62.5\)</span> visits, then:</p>
 <ul class="simple">
-<li><p class="sd-card-text">Day 70 (shock event at T): <span class="math notranslate nohighlight">\(Y_{70}' = 62.5 + (0.85^0 \times 10.0) = 62.5 + 10.0 = 72.5\)</span> visits</p></li>
-<li><p class="sd-card-text">Day 71 (one day later): <span class="math notranslate nohighlight">\(Y_{71}' = Y_{71} + (0.85^1 \times 10.0) = Y_{71} + 8.5\)</span> visits</p></li>
-<li><p class="sd-card-text">Day 72: <span class="math notranslate nohighlight">\(Y_{72}' = Y_{72} + (0.85^2 \times 10.0) = Y_{72} + 7.2\)</span> visits</p></li>
-<li><p class="sd-card-text">Day 75 (5 days later): <span class="math notranslate nohighlight">\(Y_{75}' = Y_{75} + (0.85^5 \times 10.0) = Y_{75} + 4.4\)</span> visits</p></li>
-<li><p class="sd-card-text">Day 80 (10 days later): <span class="math notranslate nohighlight">\(Y_{80}' = Y_{80} + (0.85^{10} \times 10.0) = Y_{80} + 2.0\)</span> visits</p></li>
+<li><p class="sd-card-text">index 70 (shock event at T): <span class="math notranslate nohighlight">\(Y_{70}' = 62.5 + (0.85^0 \times 10.0) = 62.5 + 10.0 = 72.5\)</span> visits</p></li>
+<li><p class="sd-card-text">index 71 (one day later): <span class="math notranslate nohighlight">\(Y_{71}' = Y_{71} + (0.85^1 \times 10.0) = Y_{71} + 8.5\)</span> visits</p></li>
+<li><p class="sd-card-text">index 72: <span class="math notranslate nohighlight">\(Y_{72}' = Y_{72} + (0.85^2 \times 10.0) = Y_{72} + 7.2\)</span> visits</p></li>
+<li><p class="sd-card-text">index 75 (5 days later): <span class="math notranslate nohighlight">\(Y_{75}' = Y_{75} + (0.85^5 \times 10.0) = Y_{75} + 4.4\)</span> visits</p></li>
+<li><p class="sd-card-text">index 80 (10 days later): <span class="math notranslate nohighlight">\(Y_{80}' = Y_{80} + (0.85^{10} \times 10.0) = Y_{80} + 2.0\)</span> visits</p></li>
 </ul>
 <p class="sd-card-text">The outlier’s effect does not vanish after one day like an additive outlier. Instead, it persists and gradually decays—each day the additional impact is 85% of the previous day’s impact. After approximately 10 days, the campaign’s effect has diminished to just 20% of its original shock value, but it continues to fade slowly.</p>
 <figure class="align-center" id="innovative-outlier-illustration">
@@ -655,7 +649,7 @@ Mathematical Form</div>
 <p><span class="caption-number">Fig. 5.11 </span><span class="caption-text">Innovative Outlier (IO): Shock with exponentially decaying persistence over multiple time periods.</span><a class="headerlink" href="#innovative-outlier-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p class="sd-card-text">The figure shows the difference between baseline behavior (gray line) and the observed data with the innovative outlier (blue line). The sharp upward shift begins at Day 70 when the campaign launches. Rather than returning to baseline the next day, the series gradually descends back toward the baseline in an exponential decay pattern. The orange shaded area between the two lines represents the persistent impact zone—notice how its width shrinks as days pass, illustrating the decaying nature of the effect.</p>
+<p class="sd-card-text">The figure shows the difference between baseline behavior (gray line) and the observed data with the innovative outlier (blue line). The sharp upward shift begins at index 70 when the campaign launches. Rather than returning to baseline the next day, the series gradually descends back toward the baseline in an exponential decay pattern. The orange shaded area between the two lines represents the persistent impact zone—notice how its width shrinks as days pass, illustrating the decaying nature of the effect.</p>
 <p class="sd-card-text">The initial shock appears as a dramatic spike above baseline. However, unlike an additive outlier, the series does not immediately return to the previous level. Instead, you observe a gradual decay pattern—each subsequent observation is closer to the baseline than the previous one, creating an exponential decay curve back to normal. The system has been perturbed and takes time to settle. The gap between the observed and baseline values shrinks in a smooth, mathematically predictable way rather than dropping sharply.</p>
 </div>
 </div>
@@ -720,8 +714,8 @@ Examples</div>
 <div class="sd-card-title sd-font-weight-bold docutils">
 Mathematical Form</div>
 <p class="sd-card-text">The mathematical representation of a Level Shift is expressed as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-ce7d8e2a-ea56-4600-8ac2-4196da6177e1">
-<span class="eqno">(5.5)<a class="headerlink" href="#equation-ce7d8e2a-ea56-4600-8ac2-4196da6177e1" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-aef47a42-b8fb-43ac-b705-12c57909e5d6">
+<span class="eqno">(5.5)<a class="headerlink" href="#equation-aef47a42-b8fb-43ac-b705-12c57909e5d6" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \omega_{ls} &amp; \text{if } t \geq T \end{cases}
 \end{equation}\]</div>
 <p class="sd-card-text"><strong>Component Definitions:</strong></p>
@@ -752,21 +746,21 @@ Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \omega_{ls} &amp; \t
 <div class="proof example admonition" id="example_level_shift">
 <p class="admonition-title"><span class="caption-number">Example 5.2 </span></p>
 <section class="example-content" id="proof-content">
-<p>Consider a scenario tracking daily production output over 200 days (January to July 2024). The baseline series includes:</p>
+<p>The following numerical baseline values are illustrative; the plotted baseline is independently simulated. Indices are zero-based. Consider a scenario tracking daily production output over 200 days (January to July 2024). The baseline series includes:</p>
 <ul class="simple">
 <li><p>A small upward trend (organic efficiency gains of 0.01 units/day)</p></li>
 <li><p>Weekly seasonality (lower output on Mondays, higher on Thursdays)</p></li>
 <li><p>Random noise representing daily operational variability</p></li>
 </ul>
-<p>On Day 100 (April 10, 2024), the company implements a new automation system that permanently increases production capacity. This creates a level shift of <span class="math notranslate nohighlight">\(\omega_{ls} = 8.0\)</span> units—production immediately jumps and stays at this elevated level.</p>
+<p>At index 100 (April 10, 2024), the company implements a new automation system that permanently increases production capacity. This creates a level shift of <span class="math notranslate nohighlight">\(\omega_{ls} = 8.0\)</span> units—production immediately jumps and stays at this elevated level.</p>
 <p><strong>Mathematical representation:</strong></p>
-<p>If the baseline production on Day 100 was <span class="math notranslate nohighlight">\(Y_{100} = 82.5\)</span> units, then:</p>
+<p>If the baseline production at index 100 was <span class="math notranslate nohighlight">\(Y_{100} = 82.5\)</span> units, then:</p>
 <ul class="simple">
-<li><p>Day 99 (before automation): <span class="math notranslate nohighlight">\(Y_{99}' = Y_{99} = 81.2\)</span> units (no shift)</p></li>
-<li><p>Day 100 (automation implemented at T): <span class="math notranslate nohighlight">\(Y_{100}' = 82.5 + 8.0 = 90.5\)</span> units (shift occurs)</p></li>
-<li><p>Day 101 (one day later): <span class="math notranslate nohighlight">\(Y_{101}' = Y_{101} + 8.0\)</span> units (offset persists)</p></li>
-<li><p>Day 150 (50 days later): <span class="math notranslate nohighlight">\(Y_{150}' = Y_{150} + 8.0\)</span> units (still elevated by same amount)</p></li>
-<li><p>Day 200 (100 days later): <span class="math notranslate nohighlight">\(Y_{200}' = Y_{200} + 8.0\)</span> units (offset remains unchanged)</p></li>
+<li><p>index 99 (before automation): <span class="math notranslate nohighlight">\(Y_{99}' = Y_{99} = 81.2\)</span> units (no shift)</p></li>
+<li><p>index 100 (automation implemented at T): <span class="math notranslate nohighlight">\(Y_{100}' = 82.5 + 8.0 = 90.5\)</span> units (shift occurs)</p></li>
+<li><p>index 101 (one day later): <span class="math notranslate nohighlight">\(Y_{101}' = Y_{101} + 8.0\)</span> units (offset persists)</p></li>
+<li><p>index 150 (50 days later): <span class="math notranslate nohighlight">\(Y_{150}' = Y_{150} + 8.0\)</span> units (still elevated by same amount)</p></li>
+<li><p>index 200 (100 days later): <span class="math notranslate nohighlight">\(Y_{200}' = Y_{200} + 8.0\)</span> units (offset remains unchanged)</p></li>
 </ul>
 <p>Unlike an innovative outlier that decays back toward the original baseline, or an additive outlier that affects only a single day, this level shift permanently alters the series level. The production output remains 8.0 units higher every single day for the rest of the observation period—and would continue indefinitely. There is no recovery to the original level; the structural change is permanent.</p>
 <figure class="align-center" id="level-shift-illustration">
@@ -776,7 +770,7 @@ Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \omega_{ls} &amp; \t
 <p><span class="caption-number">Fig. 5.12 </span><span class="caption-text">Level Shift (LS): Permanent step change in mean level with no return to baseline.</span><a class="headerlink" href="#level-shift-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The figure clearly shows the difference between baseline behavior (gray line) and the observed data with the level shift (blue line). Before Day 100, both lines fluctuate around the same baseline level. At Day 100 (marked by the vertical red dashed line), the observed series immediately jumps upward. After the jump, the series does not drift back downward—instead, it continues to fluctuate around a permanently elevated mean level (shown by the green dashed line). The orange dashed line represents the pre-shift mean, illustrating how the mean has permanently increased. The constant vertical distance between baseline and observed post-shift demonstrates the persistent, unchanging nature of <span class="math notranslate nohighlight">\(\omega_{ls}\)</span>.</p>
+<p>The figure clearly shows the difference between baseline behavior (gray line) and the observed data with the level shift (blue line). Before index 100, both lines fluctuate around the same baseline level. At index 100 (marked by the vertical red dashed line), the observed series immediately jumps upward. After the jump, the series does not drift back downward—instead, it continues to fluctuate around a permanently elevated mean level (shown by the green dashed line). The orange dashed line represents the pre-shift mean, illustrating how the mean has permanently increased. The constant vertical distance between baseline and observed post-shift demonstrates the persistent, unchanging nature of <span class="math notranslate nohighlight">\(\omega_{ls}\)</span>.</p>
 <p>Before the change point, the series fluctuates around one stable baseline level. At a specific change point, there is a sharp, immediate jump. After the change point, the series fluctuates around a new, higher (or lower) baseline with no tendency to return to the previous level. The sections before and after appear like two separate time series at different mean levels. Unlike a decaying outlier where the gap shrinks over time, the gap between pre-shift and post-shift levels remains constant—the shift is truly structural and permanent.</p>
 </section>
 </div></section>
@@ -852,13 +846,13 @@ Examples</div>
 <div class="sd-card-title sd-font-weight-bold docutils">
 Mathematical Form</div>
 <p class="sd-card-text">The mathematical representation of a Transient Change is expressed as:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-2258f43c-a15e-4262-afeb-91d2114f7863">
-<span class="eqno">(5.6)<a class="headerlink" href="#equation-2258f43c-a15e-4262-afeb-91d2114f7863" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-4a72db46-0852-4830-82ee-ba1537af1f76">
+<span class="eqno">(5.6)<a class="headerlink" href="#equation-4a72db46-0852-4830-82ee-ba1537af1f76" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \delta^{t-T} \cdot \omega_{tc} &amp; \text{if } t \geq T \end{cases}
 \end{equation}\]</div>
 <p class="sd-card-text">where the decay function is:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-102499f2-d3dd-4beb-b55b-91e26163f725">
-<span class="eqno">(5.7)<a class="headerlink" href="#equation-102499f2-d3dd-4beb-b55b-91e26163f725" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-1b7e974c-1a41-4e07-801d-7fc063e8b732">
+<span class="eqno">(5.7)<a class="headerlink" href="#equation-1b7e974c-1a41-4e07-801d-7fc063e8b732" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \psi_{t-T} = \delta^{t-T}, \quad 0 &lt; \delta &lt; 1
 \end{equation}\]</div>
 <p class="sd-card-text"><strong>Component Definitions:</strong></p>
@@ -900,24 +894,24 @@ Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \delta^{t-T} \cdot \
 <div class="proof example admonition" id="example_transient_change">
 <p class="admonition-title"><span class="caption-number">Example 5.3 </span></p>
 <section class="example-content" id="proof-content">
-<p>Consider a scenario tracking daily retail sales over 180 days (January to June 2024). The baseline series includes:</p>
+<p>The following numerical baseline values are illustrative; the plotted baseline is independently simulated. Indices are zero-based. Consider a scenario tracking daily unit costs over 180 days (January to June 2024). The baseline series includes:</p>
 <ul class="simple">
 <li><p>A small upward trend (seasonal growth of 0.012 units/day)</p></li>
-<li><p>Weekly seasonality (higher sales on weekends, lower on Mondays)</p></li>
-<li><p>Random noise representing daily customer variability</p></li>
+<li><p>A weekly seasonal cycle</p></li>
+<li><p>Random noise representing daily variability</p></li>
 </ul>
-<p>On Day 60 (March 1, 2024), a major supply chain disruption occurs—a hurricane damages the primary supplier facility. This forces the company to use more expensive alternative suppliers, creating an initial shock of <span class="math notranslate nohighlight">\(\omega_{tc} = 9.0\)</span> in daily unit costs. However, as the primary supplier rebuilds and resumes operations, the disruption’s effect gradually decays with factor <span class="math notranslate nohighlight">\(\delta = 0.80\)</span>.</p>
+<p>At index 60 (March 1, 2024), a major supply chain disruption occurs—a hurricane damages the primary supplier facility. This forces the company to use more expensive alternative suppliers, creating an initial shock of <span class="math notranslate nohighlight">\(\omega_{tc} = 9.0\)</span> in daily unit costs. However, as the primary supplier rebuilds and resumes operations, the disruption’s effect gradually decays with factor <span class="math notranslate nohighlight">\(\delta = 0.80\)</span>.</p>
 <p><strong>Mathematical representation:</strong></p>
-<p>If the baseline cost per unit on Day 60 was <span class="math notranslate nohighlight">\(Y_{60} = 70.0\)</span>, then:</p>
+<p>If the baseline cost per unit at index 60 was <span class="math notranslate nohighlight">\(Y_{60} = 70.0\)</span>, then:</p>
 <ul class="simple">
-<li><p>Day 59 (before disruption): <span class="math notranslate nohighlight">\(Y_{59}' = Y_{59} = 70.0\)</span> (no change)</p></li>
-<li><p>Day 60 (disruption onset at T): <span class="math notranslate nohighlight">\(Y_{60}' = 70.0 + (0.80^0 \times 9.0) = 70.0 + 9.0 = 79.0\)</span> (full impact)</p></li>
-<li><p>Day 61 (one day later): <span class="math notranslate nohighlight">\(Y_{61}' = Y_{61} + (0.80^1 \times 9.0) = Y_{61} + 7.2\)</span> (80% of impact remains)</p></li>
-<li><p>Day 62: <span class="math notranslate nohighlight">\(Y_{62}' = Y_{62} + (0.80^2 \times 9.0) = Y_{62} + 5.76\)</span> (64% of impact)</p></li>
-<li><p>Day 65 (5 days later): <span class="math notranslate nohighlight">\(Y_{65}' = Y_{65} + (0.80^5 \times 9.0) = Y_{65} + 2.95\)</span> (only 33% remains)</p></li>
-<li><p>Day 75 (15 days later): <span class="math notranslate nohighlight">\(Y_{75}' = Y_{75} + (0.80^{15} \times 9.0) = Y_{75} + 0.34\)</span> (only 4% remains)</p></li>
+<li><p>index 59 (before disruption): <span class="math notranslate nohighlight">\(Y_{59}' = Y_{59} = 70.0\)</span> (no change)</p></li>
+<li><p>index 60 (disruption onset at T): <span class="math notranslate nohighlight">\(Y_{60}' = 70.0 + (0.80^0 \times 9.0) = 70.0 + 9.0 = 79.0\)</span> (full impact)</p></li>
+<li><p>index 61 (one day later): <span class="math notranslate nohighlight">\(Y_{61}' = Y_{61} + (0.80^1 \times 9.0) = Y_{61} + 7.2\)</span> (80% of impact remains)</p></li>
+<li><p>index 62: <span class="math notranslate nohighlight">\(Y_{62}' = Y_{62} + (0.80^2 \times 9.0) = Y_{62} + 5.76\)</span> (64% of impact)</p></li>
+<li><p>index 65 (5 days later): <span class="math notranslate nohighlight">\(Y_{65}' = Y_{65} + (0.80^5 \times 9.0) = Y_{65} + 2.95\)</span> (only 33% remains)</p></li>
+<li><p>index 75 (15 days later): <span class="math notranslate nohighlight">\(Y_{75}' = Y_{75} + (0.80^{15} \times 9.0) = Y_{75} + 0.34\)</span> (only 4% remains)</p></li>
 </ul>
-<p>The transient change creates an initial spike that resembles a level shift—costs jump from 70 to 79. However, unlike a permanent level shift, the excess cost gradually declines. By Day 75 (two weeks after the event), the disruption’s effect has diminished to nearly nothing, and the series has recovered most of the way back to its original baseline. The recovery follows an exponential decay pattern rather than remaining stuck at the elevated level or returning immediately.</p>
+<p>The transient change creates an initial spike that resembles a level shift—costs jump from 70 to 79. However, unlike a permanent level shift, the excess cost gradually declines. By index 75 (two weeks after the event), the disruption’s effect has diminished to nearly nothing, and the series has recovered most of the way back to its original baseline. The recovery follows an exponential decay pattern rather than remaining stuck at the elevated level or returning immediately.</p>
 <figure class="align-center" id="transient-change-illustration">
 <a class="reference internal image-reference" href="../_images/transient_change_illustration.png"><img alt="../_images/transient_change_illustration.png" src="../_images/transient_change_illustration.png" style="width: 900px;" />
 </a>
@@ -925,41 +919,17 @@ Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \delta^{t-T} \cdot \
 <p><span class="caption-number">Fig. 5.13 </span><span class="caption-text">Transient Change (TC): Temporary structural change with gradual exponential decay back to baseline.</span><a class="headerlink" href="#transient-change-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The figure shows the behavior of a transient change. Before Day 60 (marked by the vertical red dashed line), the baseline (gray line) and observed series (blue line) are identical. At Day 60, the observed series jumps upward due to the disruption—resembling a level shift. However, the series does not stay at this elevated level. Instead, the orange shaded area between the baseline and observed lines gradually shrinks, indicating the decaying nature of the transient effect. The observed series curves back toward the baseline in an exponential decay pattern, eventually approaching it asymptotically.</p>
-<p>The series shows a sudden step change (upward or downward) similar to a level shift. However, unlike a level shift that permanently stays at the new level, you observe a gradual drift back toward the original baseline. The recovery is not immediate like an additive outlier, and it is not a continuous decay from the shock point like an innovative outlier. Instead, the series appears to step to a new level momentarily, then slowly recover from that temporarily elevated (or depressed) state. The gap between observed and baseline systematically shrinks over time in an exponential decay pattern.</p>
+<p>The figure shows the behavior of a transient change. Before index 60 (marked by the vertical red dashed line), the baseline (gray line) and observed series (blue line) are identical. At index 60, the observed series jumps upward due to the disruption—resembling a level shift. However, the series does not stay at this elevated level. Instead, the orange shaded area between the baseline and observed lines gradually shrinks, indicating the decaying nature of the transient effect. The observed series curves back toward the baseline in an exponential decay pattern, eventually approaching it asymptotically.</p>
+<p>The series shows a sudden step change (upward or downward) similar to a level shift. However, unlike a level shift that permanently stays at the new level, you observe a gradual drift back toward the original baseline. The recovery is not immediate like an additive outlier, and its geometric decay can look identical to an innovation propagated through an AR(1) model. Distinguishing those mechanisms requires assumptions about the underlying process, not the plotted shape alone. The gap between observed and baseline systematically shrinks over time in an exponential decay pattern.</p>
 </section>
 </div></section>
 </section>
 <section id="distinguishing-among-outlier-types">
 <h2><span class="section-number">5.1.3.4. </span>Distinguishing Among Outlier Types<a class="headerlink" href="#distinguishing-among-outlier-types" title="Link to this heading">#</a></h2>
-<p>The critical feature that distinguishes these four outlier types is their temporal fingerprint—the pattern of influence they exert on observations following the initial event. Understanding these distinctions is essential for proper model specification and accurate forecasting.</p>
-<section id="temporal-signatures">
-<h3><span class="section-number">5.1.3.4.1. </span>Temporal Signatures<a class="headerlink" href="#temporal-signatures" title="Link to this heading">#</a></h3>
-<p>Each outlier type creates a distinct pattern in the time series post-event:</p>
-<ul class="simple">
-<li><p><strong>Additive Outliers</strong> affect only the observation at time <span class="math notranslate nohighlight">\(T\)</span>, with no influence on subsequent values. The series returns to its baseline immediately, creating an isolated spike that appears disconnected from the surrounding pattern.</p></li>
-<li><p><strong>Innovative Outliers</strong> create a shock that propagates through the system’s autoregressive structure. The effect diminishes exponentially according to the decay parameter <span class="math notranslate nohighlight">\(\phi\)</span>, with each subsequent observation carrying a fraction of the previous period’s impact. The visual pattern resembles a sharp initial spike followed by a curved, smooth decline back to baseline.</p></li>
-<li><p><strong>Level Shifts</strong> introduce a permanent change in the series mean. All observations at <span class="math notranslate nohighlight">\(t \geq T\)</span> are shifted by a constant amount <span class="math notranslate nohighlight">\(\omega_{ls}\)</span>, creating a clear step function in the data. The pre-shift and post-shift segments appear as two distinct processes operating at different mean levels.</p></li>
-<li><p><strong>Transient Changes</strong> combine characteristics of level shifts and innovative outliers. The series experiences an initial step change at time <span class="math notranslate nohighlight">\(T\)</span>, but unlike a permanent level shift, the deviation decays exponentially. This creates a plateau-like pattern where the series temporarily operates at an elevated (or depressed) level before gradually returning to baseline.</p></li>
-</ul>
-</section>
-<section id="implications-for-time-series-analysis">
-<h3><span class="section-number">5.1.3.4.2. </span>Implications for Time Series Analysis<a class="headerlink" href="#implications-for-time-series-analysis" title="Link to this heading">#</a></h3>
-<p>The distinction among these outlier types has direct consequences for model identification, parameter estimation, and forecasting accuracy. Chen and Liu (1993) demonstrated that misclassifying outlier types can lead to severely biased parameter estimates in ARIMA models and degraded forecast performance <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id82" title="Chung Chen and Lon-Mu Liu. Joint Estimation of Model Parameters and Outlier Effects in Time Series. Journal of the American Statistical Association, 88(421):284–297, March 1993. URL: https://www.tandfonline.com/doi/full/10.1080/01621459.1993.10594321, doi:10.1080/01621459.1993.10594321.">Chen and Liu, 1993</a>]</span>.</p>
-<p>When a level shift is incorrectly treated as an additive outlier and removed from the data, the model will consistently underpredict (or overpredict) all future values because it fails to recognize the structural change in the process mean. Conversely, treating a transient change as a permanent level shift will lead to forecast errors that persist long after the transient effect has dissipated.</p>
-<p>The temporal pattern also provides diagnostic information about the underlying cause. Additive outliers typically result from measurement errors, data entry mistakes, or brief equipment malfunctions that do not affect the actual system state. Level shifts indicate fundamental structural changes—policy interventions, technological implementations, or business model changes that permanently alter system behavior. Innovative and transient outliers often arise from external shocks that temporarily disturb the system but do not permanently change its fundamental dynamics.</p>
-</section>
-<section id="detection-strategy-considerations">
-<h3><span class="section-number">5.1.3.4.3. </span>Detection Strategy Considerations<a class="headerlink" href="#detection-strategy-considerations" title="Link to this heading">#</a></h3>
-<p>Accurate outlier classification requires methods that can distinguish among these temporal patterns. Simple threshold-based approaches that only examine the magnitude of deviations at individual time points cannot distinguish an additive outlier from the initial observation of a level shift. Both appear as extreme values at time <span class="math notranslate nohighlight">\(T\)</span>, but they require completely different modeling responses.</p>
-<p>Effective detection algorithms must evaluate not just the magnitude of deviation at a single point, but the pattern of residuals in the neighborhood surrounding the candidate outlier. The iterative outlier detection procedure proposed by Chen and Liu (1993) <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../References.html#id82" title="Chung Chen and Lon-Mu Liu. Joint Estimation of Model Parameters and Outlier Effects in Time Series. Journal of the American Statistical Association, 88(421):284–297, March 1993. URL: https://www.tandfonline.com/doi/full/10.1080/01621459.1993.10594321, doi:10.1080/01621459.1993.10594321.">Chen and Liu, 1993</a>]</span> and implemented in various statistical software packages tests for each outlier type simultaneously by fitting intervention models and comparing likelihood ratios. Change-point detection algorithms such as PELT (Pruned Exact Linear Time) <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../References.html#id183" title="Kaylea Haynes, Paul Fearnhead, and Idris A. Eckley. A computationally efficient nonparametric approach for changepoint detection. Statistics and Computing, 27(5):1293–1305, September 2017. doi:10.1007/s11222-016-9687-5.">Haynes <em>et al.</em>, 2017</a>]</span> and Binary Segmentation can identify level shifts by detecting abrupt changes in distributional parameters.</p>
-<p>For seasonal time series, proper decomposition into trend, seasonal, and residual components is essential before applying outlier detection. STL (Seasonal and Trend decomposition using Loess) and X-13-ARIMA-SEATS provide robust frameworks for separating these components, allowing outlier detection methods to operate on the deseasonalized residuals where deviations from expected patterns become more apparent.</p>
-</section>
-<section id="forecasting-implications">
-<h3><span class="section-number">5.1.3.4.4. </span>Forecasting Implications<a class="headerlink" href="#forecasting-implications" title="Link to this heading">#</a></h3>
-<p>The choice of how to handle each outlier type directly impacts forecast accuracy. Additive outliers should be replaced with interpolated values or treated as missing data during model estimation to prevent them from distorting parameter estimates. Level shifts require updating the model structure to include an intervention variable that captures the permanent change in mean level. Innovative and transient outliers may require explicit modeling through transfer functions that capture the temporal dynamics of the shock’s decay.</p>
-<p>Ignoring these distinctions leads to systematic forecast errors. Forecasts from models that fail to account for level shifts will exhibit persistent bias, while models that inappropriately retain additive outliers will show inflated residual variance and wider prediction intervals than warranted.</p>
-</section>
+<p>An additive outlier affects one observation, whereas a level shift adds a persistent offset. A transient change adds a decaying intervention to the observed series. An innovative outlier is a shock to the model’s innovation, propagated through its impulse response.</p>
+<p>The two geometric-decay examples above have the same mathematical shape when the AR(1) coefficient equals the transient decay factor. An observed shape alone therefore cannot uniquely establish which mechanism occurred. For other models, an innovation’s response can oscillate or persist rather than decay geometrically.</p>
+<p>Candidate intervention models and residual diagnostics can help compare explanations <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id82" title="Chung Chen and Lon-Mu Liu. Joint Estimation of Model Parameters and Outlier Effects in Time Series. Journal of the American Statistical Association, 88(421):284–297, March 1993. URL: https://www.tandfonline.com/doi/full/10.1080/01621459.1993.10594321, doi:10.1080/01621459.1993.10594321.">Chen and Liu, 1993</a>]</span>, but identification depends on model assumptions and available context. Seasonal adjustment can help expose contextual deviations, though it may also absorb or distort anomalies. For online detection, estimate or update models using only information available at each decision time.</p>
+<p>Finally, investigate flagged observations before changing them. A verified measurement error, a genuine rare event, and a lasting regime change can call for different treatments. Compare their consequences using appropriate validation rather than assuming a particular correction always improves forecasts.</p>
 </section>
 <section id="practice-exercises">
 <h2><span class="section-number">5.1.3.5. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
@@ -1049,13 +1019,7 @@ Y_t' = \begin{cases} Y_t &amp; \text{if } t &lt; T \\ Y_t + \delta^{t-T} \cdot \
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#type-4-transient-change-tc-temporary-structural-change">5.1.3.3.5. Type 4: Transient Change (TC) – Temporary Structural Change</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distinguishing-among-outlier-types">5.1.3.4. Distinguishing Among Outlier Types</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#temporal-signatures">5.1.3.4.1. Temporal Signatures</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#implications-for-time-series-analysis">5.1.3.4.2. Implications for Time Series Analysis</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#detection-strategy-considerations">5.1.3.4.3. Detection Strategy Considerations</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forecasting-implications">5.1.3.4.4. Forecasting Implications</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distinguishing-among-outlier-types">5.1.3.4. Distinguishing Among Outlier Types</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">5.1.3.5. Practice exercises</a></li>
 </ul>
   </nav></div>

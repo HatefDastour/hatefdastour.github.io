@@ -67,7 +67,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_02/Intro2TS_C02S04';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods" href="Intro2TS_C02S05.html" />
+    <link rel="next" title="2.5. Model-Based Imputation: Iterative Methods and Random Forests" href="Intro2TS_C02S05.html" />
     <link rel="prev" title="2.3. Handling Missing Values" href="Intro2TS_C02S03.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -330,14 +330,14 @@
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-knn-works">2.4.1. How KNN works</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example">2.4.1.1. Worked example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#similarity-scaling-and-donors">2.4.1. Similarity, scaling, and donors</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-small-calculation">2.4.1.1. A small calculation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#create-independent-masks">2.4.2. Create independent masks</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-candidates-on-validation">2.4.3. Compare candidates on validation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluate-once-on-the-held-out-mask">2.4.4. Evaluate once on the held-out mask</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-and-limitations">2.4.5. Interpretation and limitations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#designing-the-masking-experiment">2.4.2. Designing the masking experiment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparing-candidate-methods">2.4.3. Comparing candidate methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluating-the-selected-method">2.4.4. Evaluating the selected method</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-the-figure-and-extending-the-experiment">2.4.5. Interpreting the figure and extending the experiment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">2.4.6. Practice exercises</a></li>
 </ul>
             </nav>
@@ -352,19 +352,21 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="imputation-with-k-nearest-neighbors-knn">
 <h1><span class="section-number">2.4. </span>Imputation with K-Nearest Neighbors (KNN)<a class="headerlink" href="#imputation-with-k-nearest-neighbors-knn" title="Link to this heading">#</a></h1>
-<p>KNN imputation estimates a missing variable using values from similar observations. Unlike forward fill or interpolation, it can use relationships among several variables, but its default distance does not encode time or ensure that neighbors come from the same season. Averaging neighbors can also reduce variability; good recovery is not guaranteed.</p>
-<p>This example uses monthly Vancouver weather observations. We hide known values to compare methods, select a method and <span class="math notranslate nohighlight">\(k\)</span> on a <strong>validation mask</strong>, and evaluate only the selected method on a separate <strong>test mask</strong>. This is retrospective reconstruction: all unmasked months are available. For forecasting, rebuild the procedure at each origin with only information available then.</p>
-<section id="how-knn-works">
-<h2><span class="section-number">2.4.1. </span>How KNN works<a class="headerlink" href="#how-knn-works" title="Link to this heading">#</a></h2>
-<p>For a missing feature, <code class="docutils literal notranslate"><span class="pre">KNNImputer</span></code> computes a NaN-aware Euclidean distance using features observed in both rows and selects nearby rows with the target feature observed. For <span class="math notranslate nohighlight">\(p\)</span> total features and <span class="math notranslate nohighlight">\(q\)</span> jointly observed features, the distance rescales the observed squared differences:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-ee129180-db27-4d7f-b0a8-84f96e99f2a4">
-<span class="eqno">(2.3)<a class="headerlink" href="#equation-ee129180-db27-4d7f-b0a8-84f96e99f2a4" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<p>A missing weather reading need not be estimated from time alone. If temperature, humidity, precipitation, and wind speed tend to occur together in recognizable combinations, months with similar observed measurements may provide information about a missing variable. K-nearest neighbors (KNN) imputation makes this idea operational: find rows that resemble the incomplete row, then use their observed values of the missing variable to form an estimate.</p>
+<p>The method is different from interpolation. Interpolation looks at observations near the gap in time; KNN, as used here, looks at similarity in the other variables. A January may therefore borrow from a distant January, or even from a month in another season if its available measurements happen to be similar. Temporal closeness and seasonal membership do not enter the default distance. This distinction can help when contemporaneous variables are strongly related, but it can also produce implausible estimates when a relationship changes over time.</p>
+<section id="similarity-scaling-and-donors">
+<h2><span class="section-number">2.4.1. </span>Similarity, scaling, and donors<a class="headerlink" href="#similarity-scaling-and-donors" title="Link to this heading">#</a></h2>
+<p>For two rows <span class="math notranslate nohighlight">\(x_i\)</span> and <span class="math notranslate nohighlight">\(x_j\)</span>, let <span class="math notranslate nohighlight">\(O_{ij}\)</span> be the features observed in both, <span class="math notranslate nohighlight">\(q\)</span> the number of such features, and <span class="math notranslate nohighlight">\(p\)</span> the total number of features. The NaN-aware Euclidean distance used by <code class="docutils literal notranslate"><span class="pre">KNNImputer</span></code> is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-382f75ae-784a-4a3e-b6df-0b536c2713b2">
+<span class="eqno">(2.1)<a class="headerlink" href="#equation-382f75ae-784a-4a3e-b6df-0b536c2713b2" title="Permalink to this equation">#</a></span>\[\begin{equation}
 d(x_i,x_j)=\sqrt{\frac{p}{q}\sum_{r\in O_{ij}}(x_{ir}-x_{jr})^2}.
 \end{equation}\]</div>
-<p>Scaling matters because otherwise variables with larger numeric ranges dominate distance. We standardize the available historical values, impute on the standardized scale, and inverse-transform estimates to original units. The number of neighbors is selected empirically; neither sample size nor temporal resolution alone determines the best <span class="math notranslate nohighlight">\(k\)</span>.</p>
-<section id="worked-example">
-<h3><span class="section-number">2.4.1.1. </span>Worked example<a class="headerlink" href="#worked-example" title="Link to this heading">#</a></h3>
-<p>Suppose four features are available in principle, but the incomplete row and each candidate neighbor share only two observed, standardized features. The two observed differences from neighbor A are <span class="math notranslate nohighlight">\((1,0)\)</span> and those from neighbor B are <span class="math notranslate nohighlight">\((0,2)\)</span>. Their NaN-aware distances are <span class="math notranslate nohighlight">\(\sqrt{(4/2)(1^2+0^2)}=\sqrt{2}\)</span> and <span class="math notranslate nohighlight">\(\sqrt{(4/2)(0^2+2^2)}=2\sqrt{2}\)</span>. With inverse-distance weights, A receives twice B’s weight. If their temperatures are 8°C and 14°C, the two-neighbor estimate is <span class="math notranslate nohighlight">\((2\cdot8+14)/3=10\)</span>°C. This calculation illustrates the weights, not a guarantee of accuracy: actual distances depend on which features are observed.</p>
+<p>The factor <span class="math notranslate nohighlight">\(p/q\)</span> adjusts the sum for the number of shared features; it does not create information about the unobserved ones. When <span class="math notranslate nohighlight">\(q\)</span> is small, the apparent similarity can be unreliable. Rows with no shared observed features have no defined pairwise distance. Moreover, a donor must have the particular target variable observed, so the set of useful neighbors can differ from one missing variable to another. If no eligible donor has a defined distance, the implementation can fall back to the observed feature mean rather than finding a meaningful neighbor.</p>
+<p>Distances depend on units. For instance, monthly precipitation in millimeters has a much wider numerical range than wind speed in kilometers per hour and could dominate the distance merely because of its scale. Here, <code class="docutils literal notranslate"><span class="pre">StandardScaler</span></code> estimates a mean and standard deviation from the available values of each feature; KNN is applied to those standardized values, and the estimates are converted back to the original units. Scaling balances numerical ranges, although it does not establish that each variable is equally informative.</p>
+<section id="a-small-calculation">
+<h3><span class="section-number">2.4.1.1. </span>A small calculation<a class="headerlink" href="#a-small-calculation" title="Link to this heading">#</a></h3>
+<p>Suppose there are four features, but an incomplete row and each of two eligible donors share only two standardized features. For donor A the shared-feature differences are <span class="math notranslate nohighlight">\((1,0)\)</span>; for donor B they are <span class="math notranslate nohighlight">\((0,2)\)</span>. The distances are <span class="math notranslate nohighlight">\(\sqrt{2}\)</span> and <span class="math notranslate nohighlight">\(2\sqrt{2}\)</span>, respectively. With inverse-distance weighting, A has twice B’s weight. If their observed temperatures are 8°C and 14°C, the two-neighbor estimate is <span class="math notranslate nohighlight">\((2\cdot8+14)/3=10\)</span>°C. Changing the shared features, the scaling, the donors, or <span class="math notranslate nohighlight">\(k\)</span> can change this result.</p>
+<p>We now apply this idea to monthly Vancouver weather observations from 2013 through 2024. The example compares KNN with simpler methods rather than assuming it will be superior. Known observations will be hidden for validation and testing; because the true values are retained separately, the errors at those locations can be measured.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -425,9 +427,11 @@ max          20.83     90.96         515.90       24.80
 </div>
 </section>
 </section>
-<section id="create-independent-masks">
-<h2><span class="section-number">2.4.2. </span>Create independent masks<a class="headerlink" href="#create-independent-masks" title="Link to this heading">#</a></h2>
-<p>For each variable, create distinct validation and test gaps; the precipitation test mask is a six-month block. Both masks remain hidden from all candidates during selection. The experiment evaluates recovery of these artificial gaps, not naturally missing values whose true values are unknown. Random point masks alone may not represent long outages or missing-not-at-random mechanisms.</p>
+<section id="designing-the-masking-experiment">
+<h2><span class="section-number">2.4.2. </span>Designing the masking experiment<a class="headerlink" href="#designing-the-masking-experiment" title="Link to this heading">#</a></h2>
+<p>The monthly series contains 144 observations for each of four variables. For every variable, six values are hidden for validation and six different values for testing. Most locations are selected individually, while precipitation has a six-month test block. A block is a more demanding experiment than isolated gaps: interpolation, for example, has to span the whole interval without knowing the intermediate values.</p>
+<p>Both masks are applied before fitting any candidate. Thus neither the validation truth nor the test truth is available to the scaler or imputers. The validation mask is used to choose a candidate; the separate test mask is reserved to assess that choice. The test locations must not influence the choice, even though their corresponding observed values are available elsewhere in the program for the final calculation.</p>
+<p>Artificial masking evaluates a known set of missingness patterns. It does not show how well a method recovers values missing because of the unobserved measurement itself, and a single mask cannot represent every season or outage length. Here the exercise is retrospective: observations from the entire study period outside both masks are available.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -466,10 +470,17 @@ Test counts: {'temperature': 6, 'humidity': 6, 'precipitation': 6, 'wind_speed':
 </div>
 </div>
 </section>
-<section id="compare-candidates-on-validation">
-<h2><span class="section-number">2.4.3. </span>Compare candidates on validation<a class="headerlink" href="#compare-candidates-on-validation" title="Link to this heading">#</a></h2>
-<p>We compare forward fill, backward fill, linear interpolation, mean imputation, and several KNN choices. Backward fill and interpolation use later historical observations and are included only because this experiment is retrospective. The scaler and imputers fit on the masked data, never on hidden values.</p>
-<p>Compare methods using MAE per variable in its own units. To select a single candidate across variables, divide each variable’s validation MAE by its standard deviation computed from the <strong>unmasked</strong> observations, then average the four normalized scores with equal variable weights. This choice expresses a specific equal-weight objective; it is not the only valid objective and should match the application.</p>
+<section id="comparing-candidate-methods">
+<h2><span class="section-number">2.4.3. </span>Comparing candidate methods<a class="headerlink" href="#comparing-candidate-methods" title="Link to this heading">#</a></h2>
+<p>Forward fill carries the last available observation into a gap; backward fill carries the next one backward. Time interpolation connects observations on either side, while mean imputation uses the observed mean of each variable. The remaining candidates use distance-weighted KNN with six choices of <span class="math notranslate nohighlight">\(k\)</span>. Each candidate is fitted to the same incomplete table, so the comparison concerns methods rather than differences in what they were allowed to observe.</p>
+<p>For each variable, the validation mean absolute error (MAE) is the average absolute difference between the estimate and the hidden truth at the six validation locations. Raw errors cannot be meaningfully averaged across temperature, humidity, precipitation, and wind speed because their units differ. To select one method for the whole table, we divide each variable’s validation MAE by its standard deviation among unmasked observations and then average the four ratios:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-4dd0891a-f3d4-41cd-ba0a-0960572d73f5">
+<span class="eqno">(2.2)<a class="headerlink" href="#equation-4dd0891a-f3d4-41cd-ba0a-0960572d73f5" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\operatorname{score}(m)=\frac{1}{4}\sum_{j=1}^{4}
+\frac{\operatorname{MAE}_{j,m}}{s_j}.
+\end{equation}\]</div>
+<p>This objective gives each variable equal weight after scaling. An application concerned primarily with precipitation might reasonably choose different weights, but those weights should be specified before examining the test errors. Lower scores are better for this particular objective.</p>
+<p>For the saved run, interpolation has the lowest normalized validation score, 0.455; the best KNN candidate is <span class="math notranslate nohighlight">\(k=15\)</span> at 0.564. KNN is nevertheless competitive for humidity. The conclusion is not that interpolation always wins, but that using multiple variables does not automatically compensate for a useful temporal pattern in these data.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -551,9 +562,10 @@ Selected candidate: interpolation
 </div>
 </div>
 </section>
-<section id="evaluate-once-on-the-held-out-mask">
-<h2><span class="section-number">2.4.4. </span>Evaluate once on the held-out mask<a class="headerlink" href="#evaluate-once-on-the-held-out-mask" title="Link to this heading">#</a></h2>
-<p>After selection, compute the chosen method’s errors on the untouched test mask. MAE and RMSE are reported separately for temperature (°C), humidity (percentage points), precipitation (mm), and wind speed (km/h). We do not pool raw errors with different units or use MAPE for Celsius temperatures, whose zero is arbitrary. MAPE is also unstable near zero.</p>
+<section id="evaluating-the-selected-method">
+<h2><span class="section-number">2.4.4. </span>Evaluating the selected method<a class="headerlink" href="#evaluating-the-selected-method" title="Link to this heading">#</a></h2>
+<p>The selected candidate is evaluated once at the separate test locations. MAE describes a typical absolute error in the original units, while root mean squared error (RMSE) places more emphasis on larger deviations. We report the variables separately: temperature in °C, humidity in percentage points, precipitation in millimeters, and wind speed in km/h. Percentage errors would be inappropriate for Celsius temperature, whose zero is arbitrary, and unstable for values close to zero.</p>
+<p>In the saved run, interpolation yields test MAEs of 1.399°C for temperature, 4.760 percentage points for humidity, 133.248 mm for precipitation, and 0.984 km/h for wind speed. The precipitation test consists of a continuous six-month gap and has an RMSE of 166.627 mm; those six withheld months are a much narrower basis for inference than twelve years of observed data. A method selected on scattered validation gaps may not be the best choice for an extended outage. If long gaps are important, validation should include comparable blocks before the final test is examined.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -588,21 +600,23 @@ wind_speed       0.984    1.079      6
 <a class="reference internal image-reference" href="../_images/knn_imputation_test_comparison.png"><img alt="../_images/knn_imputation_test_comparison.png" src="../_images/knn_imputation_test_comparison.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 2.19 </span><span class="caption-text">Observed data, held-out values, and the selected imputation for each variable.</span><a class="headerlink" href="#fig-c02-knn-imputation-test" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 2.4 </span><span class="caption-text">Observed data, held-out values, and the selected imputation for each variable.</span><a class="headerlink" href="#fig-c02-knn-imputation-test" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </div>
 </section>
-<section id="interpretation-and-limitations">
-<h2><span class="section-number">2.4.5. </span>Interpretation and limitations<a class="headerlink" href="#interpretation-and-limitations" title="Link to this heading">#</a></h2>
-<p>A low score on one mask does not establish that a method will work for all seasons, outage lengths, or missingness mechanisms. Repeat the experiment with several independently generated masks and realistic blocks. Report per-variable errors and inspect whether estimates are physically plausible; use uncertainty-aware imputation where downstream inference depends on the missing values.</p>
+<section id="interpreting-the-figure-and-extending-the-experiment">
+<h2><span class="section-number">2.4.5. </span>Interpreting the figure and extending the experiment<a class="headerlink" href="#interpreting-the-figure-and-extending-the-experiment" title="Link to this heading">#</a></h2>
+<p>In <a class="reference internal" href="#fig-c02-knn-imputation-test"><span class="std std-numref">Fig. 2.4</span></a>, circles show the held-out observations and crosses show the selected method’s estimates. Their vertical separation is an error at an individual test location. The line shows the available observations, with both masks removed; it should not be read as a continuous record of known values across an outage. Inspecting the plot alongside the table can reveal clustered errors or unrealistic levels that a single average hides.</p>
+<p>This experiment uses later months to reconstruct earlier gaps. Backward fill, interpolation across a gap, and a KNN model fitted on the full record are therefore not ready-made real-time forecasting procedures. At a forecasting origin, the scaler, donor pool, and any model selection must use only information then available; predictions cannot rely on observations that arrive afterward.</p>
+<p>Results should be checked across several independently generated masks, seasons, and plausible outage lengths. Also inspect whether estimates obey physical constraints and whether downstream conclusions are sensitive to the imputation. A single completed table treats estimates as if they were observed and does not by itself quantify uncertainty.</p>
 </section>
 <section id="practice-exercises">
 <h2><span class="section-number">2.4.6. </span>Practice exercises<a class="headerlink" href="#practice-exercises" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p>Repeat the experiment with a 12-month precipitation test gap. How do the methods and per-variable errors change?</p></li>
-<li><p>Compare equal variable weights with an objective that gives precipitation twice the weight. Select using validation only, then evaluate the new selection on a fresh test mask.</p></li>
-<li><p>Suppose a forecast is issued at the end of 2020. Which candidate methods or fitted parameters would need to change, and why?</p></li>
+<li><p>Repeat the experiment with a 12-month precipitation test gap and a separate validation block of comparable length. How do the selected method and test errors change?</p></li>
+<li><p>Give precipitation twice the weight of each other variable in the normalized objective. Select using validation only, then evaluate the new selection on a fresh test mask.</p></li>
+<li><p>Suppose a forecast is issued at the end of 2020. Which candidates and fitted parameters must change to avoid using observations from 2021 onward?</p></li>
 </ol>
 </section>
 </section>
@@ -651,7 +665,7 @@ wind_speed       0.984    1.079      6
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title"><span class="section-number">2.5. </span>Model-Based Imputation: Random Forest &amp; Iterative Methods</p>
+        <p class="prev-next-title"><span class="section-number">2.5. </span>Model-Based Imputation: Iterative Methods and Random Forests</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -673,14 +687,14 @@ wind_speed       0.984    1.079      6
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-knn-works">2.4.1. How KNN works</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#worked-example">2.4.1.1. Worked example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#similarity-scaling-and-donors">2.4.1. Similarity, scaling, and donors</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#a-small-calculation">2.4.1.1. A small calculation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#create-independent-masks">2.4.2. Create independent masks</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-candidates-on-validation">2.4.3. Compare candidates on validation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluate-once-on-the-held-out-mask">2.4.4. Evaluate once on the held-out mask</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-and-limitations">2.4.5. Interpretation and limitations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#designing-the-masking-experiment">2.4.2. Designing the masking experiment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparing-candidate-methods">2.4.3. Comparing candidate methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluating-the-selected-method">2.4.4. Evaluating the selected method</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-the-figure-and-extending-the-experiment">2.4.5. Interpreting the figure and extending the experiment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#practice-exercises">2.4.6. Practice exercises</a></li>
 </ul>
   </nav></div>

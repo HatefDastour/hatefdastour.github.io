@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -331,15 +331,13 @@
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holt-winters-seasonal-method-triple-exponential-smoothing">4.1.3.1. Holt-Winters Seasonal Method (Triple Exponential Smoothing)</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-holt-winters">4.1.3.1.1. When to Use Holt-Winters</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-critical-choice-additive-or-multiplicative">4.1.3.1.2. The Critical Choice: Additive or Multiplicative?</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mathematical-formulation">4.1.3.1.3. Mathematical Formulation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-additive-and-multiplicative-seasonality">4.1.3.1.4. Choosing Between Additive and Multiplicative Seasonality</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-monthly-airline-passengers">4.1.3.1.5. Example: Monthly Airline Passengers</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-trend-and-seasonality">4.1.3.1.6. Visualizing Trend and Seasonality</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#model-estimation-and-comparison">4.1.3.1.7. Model Estimation and Comparison</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#final-test-accuracy">4.1.3.1.8. Final Test Accuracy</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-multiplicative-components">4.1.3.1.9. Inspecting Multiplicative Components</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mathematical-formulation">4.1.3.1.1. Mathematical Formulation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-additive-and-multiplicative-seasonality">4.1.3.1.2. Choosing Between Additive and Multiplicative Seasonality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-monthly-airline-passengers">4.1.3.1.3. Example: Monthly Airline Passengers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-trend-and-seasonality">4.1.3.1.4. Visualizing Trend and Seasonality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#model-estimation-and-comparison">4.1.3.1.5. Model Estimation and Comparison</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#final-test-accuracy">4.1.3.1.6. Final Test Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-multiplicative-components">4.1.3.1.7. Inspecting Multiplicative Components</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ets-models-and-prediction-intervals">4.1.3.2. ETS Models and Prediction Intervals</a><ul class="nav section-nav flex-column">
@@ -370,44 +368,26 @@
 <p>To handle realistic data, we must extend our toolkit to capture the third dimension: Seasonality. We will build this understanding in three logical steps: first, by adding a seasonal component (<span class="math notranslate nohighlight">\(S_t\)</span>) using the Holt-Winters Method; second, by learning the critical Additive vs. Multiplicative diagnostic to prevent common forecasting errors; and finally, by reformulating these into the ETS Framework to generate rigorous prediction intervals and automate model selection.</p>
 <section id="holt-winters-seasonal-method-triple-exponential-smoothing">
 <h2><span class="section-number">4.1.3.1. </span>Holt-Winters Seasonal Method (Triple Exponential Smoothing)<a class="headerlink" href="#holt-winters-seasonal-method-triple-exponential-smoothing" title="Link to this heading">#</a></h2>
-<p>The <strong>Holt-Winters method</strong>, also known as Triple Exponential Smoothing, is designed for time series that exhibit both <strong>trend</strong> and <strong>seasonality</strong>—the two patterns that classical SES and Holt’s methods cannot capture simultaneously. It is considered the most comprehensive of the classical smoothing techniques because it models three components: level (<span class="math notranslate nohighlight">\(L_t\)</span>), trend (<span class="math notranslate nohighlight">\(T_t\)</span>), and seasonal pattern (<span class="math notranslate nohighlight">\(S_t\)</span>).</p>
-<section id="when-to-use-holt-winters">
-<h3><span class="section-number">4.1.3.1.1. </span>When to Use Holt-Winters<a class="headerlink" href="#when-to-use-holt-winters" title="Link to this heading">#</a></h3>
-<p>Use this method when your data satisfies <strong>all three</strong> conditions:</p>
-<ol class="arabic simple">
-<li><p><strong>Presence of Trend</strong>: The series shows consistent upward or downward movement over time (not stationary)</p></li>
-<li><p><strong>Presence of Seasonality</strong>: Repeating patterns occur at fixed intervals (e.g., monthly peaks every summer, weekly spikes every Friday)</p></li>
-<li><p><strong>Adequate Data</strong>: At least 2 complete seasonal cycles are available (e.g., 24 months of monthly data)</p></li>
-</ol>
-<p>Common applications include retail sales with holiday effects, airline passenger traffic, energy demand with daily or annual cycles, and tourism patterns with recurring peak seasons.</p>
-</section>
-<section id="the-critical-choice-additive-or-multiplicative">
-<h3><span class="section-number">4.1.3.1.2. </span>The Critical Choice: Additive or Multiplicative?<a class="headerlink" href="#the-critical-choice-additive-or-multiplicative" title="Link to this heading">#</a></h3>
-<p>Before applying Holt-Winters, you must diagnose the <strong>nature of the seasonality</strong>. The method offers two variations:</p>
-<ol class="arabic simple">
-<li><p><strong>Additive Method</strong>: Use when seasonal fluctuations remain <strong>constant in absolute size</strong>, regardless of the trend level (e.g., temperature always varies by ±10°C around the trend)</p></li>
-<li><p><strong>Multiplicative Method</strong>: Use when seasonal fluctuations <strong>grow proportionally</strong> with the trend level (e.g., a retailer’s December spike is 20% above average whether baseline sales are <span class="math notranslate nohighlight">\(100k or \)</span>500k)</p></li>
-</ol>
-<p>This choice is critical—selecting the wrong specification can increase forecast error by 20–40%, as we will demonstrate with the airline passenger dataset.</p>
-</section>
+<p>Holt-Winters models combine a level, a seasonal component, and optionally a trend. The equations below use an additive trend. If the series is seasonal but has no trend, a seasonal exponential-smoothing model without a trend may be more appropriate.</p>
+<p>Additive seasonality describes roughly constant absolute seasonal swings; multiplicative seasonality describes swings that vary proportionally with the level and requires positive data and components. Adequate history is needed to initialize and assess the seasonal pattern; at least two complete cycles are commonly required by the implementation. Compare plausible specifications using appropriate validation rather than assuming a fixed gain in accuracy.</p>
 <section id="mathematical-formulation">
-<h3><span class="section-number">4.1.3.1.3. </span>Mathematical Formulation<a class="headerlink" href="#mathematical-formulation" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.1. </span>Mathematical Formulation<a class="headerlink" href="#mathematical-formulation" title="Link to this heading">#</a></h3>
 <p>Both variants use three recursive updating equations—one for each component—plus a forecast equation. The key structural difference lies in how seasonality interacts with the level: <strong>Additive</strong> uses subtraction/addition (constant effect), while <strong>Multiplicative</strong> uses division/multiplication (proportional effect).</p>
 <p><strong>Additive Model:</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-977873ff-39c7-4b5f-a7ff-8260da1365c3">
-<span class="eqno">(4.9)<a class="headerlink" href="#equation-977873ff-39c7-4b5f-a7ff-8260da1365c3" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-5d2e0343-aca1-4f4c-a76b-4d8620b0aa60">
+<span class="eqno">(4.11)<a class="headerlink" href="#equation-5d2e0343-aca1-4f4c-a76b-4d8620b0aa60" title="Permalink to this equation">#</a></span>\[\begin{align}
 &amp;\text{Level:}    &amp; L_t &amp;= \alpha(Y_t - S_{t-m}) + (1-\alpha)(L_{t-1} + T_{t-1}) \\
 &amp;\text{Trend:}    &amp; T_t &amp;= \beta(L_t - L_{t-1}) + (1-\beta)T_{t-1} \\
 &amp;\text{Seasonal:} &amp; S_t &amp;= \gamma(Y_t - L_t) + (1-\gamma)S_{t-m} \\
-&amp;\text{Forecast:} &amp; \hat{Y}_{t+h} &amp;= L_t + hT_t + S_{t+h-m}
+&amp;\text{Forecast:} &amp; \hat{Y}_{t+h} &amp;= L_t + hT_t + S_{t+h-m(k+1)}
 \end{align}\]</div>
 <p><strong>Multiplicative Model:</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-d2d09d9f-b589-4ff5-8fc3-ee7698c97144">
-<span class="eqno">(4.10)<a class="headerlink" href="#equation-d2d09d9f-b589-4ff5-8fc3-ee7698c97144" title="Permalink to this equation">#</a></span>\[\begin{align}
+<div class="amsmath math notranslate nohighlight" id="equation-871ec294-34b7-4a43-a653-d5a46d24a4c3">
+<span class="eqno">(4.12)<a class="headerlink" href="#equation-871ec294-34b7-4a43-a653-d5a46d24a4c3" title="Permalink to this equation">#</a></span>\[\begin{align}
 &amp;\text{Level:}    &amp; L_t &amp;= \alpha(Y_t / S_{t-m}) + (1-\alpha)(L_{t-1} + T_{t-1}) \\
 &amp;\text{Trend:}    &amp; T_t &amp;= \beta(L_t - L_{t-1}) + (1-\beta)T_{t-1} \\
 &amp;\text{Seasonal:} &amp; S_t &amp;= \gamma(Y_t / L_t) + (1-\gamma)S_{t-m} \\
-&amp;\text{Forecast:} &amp; \hat{Y}_{t+h} &amp;= (L_t + hT_t) \times S_{t+h-m}
+&amp;\text{Forecast:} &amp; \hat{Y}_{t+h} &amp;= (L_t + hT_t) \times S_{t+h-m(k+1)}
 \end{align}\]</div>
 <p>where:</p>
 <ul class="simple">
@@ -416,7 +396,7 @@
 <li><p><span class="math notranslate nohighlight">\(S_t\)</span> denotes the seasonal component.</p></li>
 <li><p><span class="math notranslate nohighlight">\(m\)</span> represents the seasonal period (e.g., 12 for monthly data with annual cycles).</p></li>
 <li><p><span class="math notranslate nohighlight">\(\alpha, \beta, \gamma\)</span> are the smoothing parameters (<span class="math notranslate nohighlight">\(0 &lt; \alpha, \beta, \gamma &lt; 1\)</span>) controlling the responsiveness of the level, trend, and seasonal components respectively.</p></li>
-<li><p><span class="math notranslate nohighlight">\(h\)</span> represents the forecast horizon (number of periods ahead).</p></li>
+<li><p><span class="math notranslate nohighlight">\(h\)</span> represents the forecast horizon (number of periods ahead), and <span class="math notranslate nohighlight">\(k=\lfloor(h-1)/m\rfloor\)</span> wraps the seasonal index back into the most recently estimated cycle. Thus the last <span class="math notranslate nohighlight">\(m\)</span> seasonal values repeat even when <span class="math notranslate nohighlight">\(h&gt;m\)</span>.</p></li>
 <li><p><span class="math notranslate nohighlight">\(Y_t\)</span> is the actual observation at time <span class="math notranslate nohighlight">\(t\)</span>.</p></li>
 </ul>
 <p><strong>How the equations work:</strong></p>
@@ -428,8 +408,8 @@
 </ol>
 </section>
 <section id="choosing-between-additive-and-multiplicative-seasonality">
-<h3><span class="section-number">4.1.3.1.4. </span>Choosing Between Additive and Multiplicative Seasonality<a class="headerlink" href="#choosing-between-additive-and-multiplicative-seasonality" title="Link to this heading">#</a></h3>
-<p>The choice between additive and multiplicative seasonality directly impacts forecast accuracy. A simple visual diagnostic prevents costly errors: <strong>Does the seasonal swing stay the same size, or does it grow with the trend?</strong></p>
+<h3><span class="section-number">4.1.3.1.2. </span>Choosing Between Additive and Multiplicative Seasonality<a class="headerlink" href="#choosing-between-additive-and-multiplicative-seasonality" title="Link to this heading">#</a></h3>
+<p>The choice between additive and multiplicative seasonality directly impacts forecast accuracy. A useful visual diagnostic is: <strong>Does the seasonal swing stay the same size, or does it grow with the trend?</strong></p>
 <figure class="align-center" id="additive-vs-multiplicative-comparison">
 <a class="reference internal image-reference" href="../_images/additive_vs_multiplicative_comparison.png"><img alt="../_images/additive_vs_multiplicative_comparison.png" src="../_images/additive_vs_multiplicative_comparison.png" style="width: 900px;" />
 </a>
@@ -445,11 +425,11 @@
 <p>In <a class="reference internal" href="#additive-vs-multiplicative-comparison"><span class="std std-numref">Fig. 4.6</span></a>, the key indicator is the width of the shaded band. For additive data, the band width is fixed (10 units throughout). For multiplicative data, the band “fans out”—starting narrow when the trend is low and widening as the trend climbs. Most business and economic data with growth trends exhibit multiplicative seasonality (e.g., retail sales where a 15% December peak represents larger absolute dollars as the business grows).</p>
 <div class="warning admonition">
 <p class="admonition-title">Note</p>
-<p>When in doubt, fit both models and compare AIC or out-of-sample forecast error. The correct specification typically reduces RMSE by 15–30% compared to the misspecified alternative.</p>
+<p>When in doubt, fit both models and compare AIC or out-of-sample forecast error. Use chronological validation to compare alternatives; the size and direction of any accuracy difference depend on the data.</p>
 </div>
 </section>
 <section id="example-monthly-airline-passengers">
-<h3><span class="section-number">4.1.3.1.5. </span>Example: Monthly Airline Passengers<a class="headerlink" href="#example-monthly-airline-passengers" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.3. </span>Example: Monthly Airline Passengers<a class="headerlink" href="#example-monthly-airline-passengers" title="Link to this heading">#</a></h3>
 <p>We use monthly airline passengers from 1949–1960. Before inspecting results, reserve 1949–1958 for training, 1959 for validation, and 1960 for a final test. Model selection uses only the first two periods. At the final forecast origin, the chosen model is refitted through December 1959 and forecasts all 12 months of 1960.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
@@ -479,7 +459,7 @@
 </div>
 </section>
 <section id="visualizing-trend-and-seasonality">
-<h3><span class="section-number">4.1.3.1.6. </span>Visualizing Trend and Seasonality<a class="headerlink" href="#visualizing-trend-and-seasonality" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.4. </span>Visualizing Trend and Seasonality<a class="headerlink" href="#visualizing-trend-and-seasonality" title="Link to this heading">#</a></h3>
 <p>Inspect the training period only. An increasing seasonal amplitude suggests multiplicative seasonality as a candidate, but it does not establish that it will forecast best.</p>
 <figure class="align-center" id="airline-passengers-seasonality">
 <a class="reference internal image-reference" href="../_images/airline_passengers_seasonality.png"><img alt="../_images/airline_passengers_seasonality.png" src="../_images/airline_passengers_seasonality.png" style="width: 900px;" />
@@ -491,7 +471,7 @@
 <p>Seasonal variation appears to increase with the level. Compare additive and multiplicative candidates using the later validation period rather than deciding from the plot alone.</p>
 </section>
 <section id="model-estimation-and-comparison">
-<h3><span class="section-number">4.1.3.1.7. </span>Model Estimation and Comparison<a class="headerlink" href="#model-estimation-and-comparison" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.5. </span>Model Estimation and Comparison<a class="headerlink" href="#model-estimation-and-comparison" title="Link to this heading">#</a></h3>
 <p>Fit additive, multiplicative, and damped multiplicative Holt-Winters models on training data. Select the smallest 12-month validation MAE, then refit that specification through 1959. A seasonal-naive forecast repeats the most recent annual cycle and provides a simple benchmark.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
@@ -557,7 +537,7 @@ Selected Holt-Winters specification: Multiplicative
 </figure>
 </section>
 <section id="final-test-accuracy">
-<h3><span class="section-number">4.1.3.1.8. </span>Final Test Accuracy<a class="headerlink" href="#final-test-accuracy" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.6. </span>Final Test Accuracy<a class="headerlink" href="#final-test-accuracy" title="Link to this heading">#</a></h3>
 <p>The two forecasts below use the same origin and dates. The test results are descriptive: do not use them to retune the model or pick a new winner without another untouched test period.</p>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
@@ -638,7 +618,7 @@ Use Cases</label><div class="sd-tab-content docutils">
 - **Model Comparison**: Multiplicative seasonality frequently reduces error on scaling data (e.g., ~35% reduction in airline data)
 ```` --></section>
 <section id="inspecting-multiplicative-components">
-<h3><span class="section-number">4.1.3.1.9. </span>Inspecting Multiplicative Components<a class="headerlink" href="#inspecting-multiplicative-components" title="Link to this heading">#</a></h3>
+<h3><span class="section-number">4.1.3.1.7. </span>Inspecting Multiplicative Components<a class="headerlink" href="#inspecting-multiplicative-components" title="Link to this heading">#</a></h3>
 <p>As an illustration, inspect the multiplicative candidate fitted to <strong>training data</strong>, whether or not validation selects it. Its one-step forecast combines a trend-adjusted level and a seasonal factor. Component plots are diagnostics and do not prove that the assumed structure is correct.</p>
 <figure class="align-center" id="holt-winters-decompose">
 <a class="reference internal image-reference" href="../_images/holt_winters_decompose.png"><img alt="../_images/holt_winters_decompose.png" src="../_images/holt_winters_decompose.png" style="width: 900px;" />
@@ -862,15 +842,13 @@ Seasonal naive                47.83  50.71
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holt-winters-seasonal-method-triple-exponential-smoothing">4.1.3.1. Holt-Winters Seasonal Method (Triple Exponential Smoothing)</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-holt-winters">4.1.3.1.1. When to Use Holt-Winters</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-critical-choice-additive-or-multiplicative">4.1.3.1.2. The Critical Choice: Additive or Multiplicative?</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mathematical-formulation">4.1.3.1.3. Mathematical Formulation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-additive-and-multiplicative-seasonality">4.1.3.1.4. Choosing Between Additive and Multiplicative Seasonality</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-monthly-airline-passengers">4.1.3.1.5. Example: Monthly Airline Passengers</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-trend-and-seasonality">4.1.3.1.6. Visualizing Trend and Seasonality</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#model-estimation-and-comparison">4.1.3.1.7. Model Estimation and Comparison</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#final-test-accuracy">4.1.3.1.8. Final Test Accuracy</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-multiplicative-components">4.1.3.1.9. Inspecting Multiplicative Components</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mathematical-formulation">4.1.3.1.1. Mathematical Formulation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-additive-and-multiplicative-seasonality">4.1.3.1.2. Choosing Between Additive and Multiplicative Seasonality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-monthly-airline-passengers">4.1.3.1.3. Example: Monthly Airline Passengers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#visualizing-trend-and-seasonality">4.1.3.1.4. Visualizing Trend and Seasonality</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#model-estimation-and-comparison">4.1.3.1.5. Model Estimation and Comparison</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#final-test-accuracy">4.1.3.1.6. Final Test Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-multiplicative-components">4.1.3.1.7. Inspecting Multiplicative Components</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ets-models-and-prediction-intervals">4.1.3.2. ETS Models and Prediction Intervals</a><ul class="nav section-nav flex-column">

@@ -180,8 +180,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S02.html">2.2. Identifying Patterns of Missingness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S03.html">2.3. Handling Missing Values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S04.html">2.4. Imputation with K-Nearest Neighbors (KNN)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Random Forest &amp; Iterative Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Advanced Time Series Imputation: Decomposition &amp; Deep Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S05.html">2.5. Model-Based Imputation: Iterative Methods and Random Forests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/Intro2TS_C02S06.html">2.6. Reconstructing Historical Gaps with Seasonal Decomposition</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/Intro2TS_C03.html">3. Seasonality and Stationarity</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -355,12 +355,12 @@
 <h2><span class="section-number">5.1.5.1. </span>Z-Score Method<a class="headerlink" href="#z-score-method" title="Link to this heading">#</a></h2>
 <p>The Z-score method provides a standardized measure of how far an observation deviates from the dataset mean, expressed in units of standard deviation. This transformation creates a scale-free metric that allows comparison across different measurement units and facilitates threshold-based outlier detection <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id245" title="Christophe Leys, Christophe Ley, Olivier Klein, Philippe Bernard, and Laurent Licata. Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. Journal of Experimental Social Psychology, 49(4):764–766, July 2013. doi:10.1016/j.jesp.2013.03.013.">Leys <em>et al.</em>, 2013</a>]</span>.</p>
 <p><strong>Formula:</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-7e32315a-48af-4381-85e1-fd2fb48ee99c">
-<span class="eqno">(5.8)<a class="headerlink" href="#equation-7e32315a-48af-4381-85e1-fd2fb48ee99c" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-7ce8c68b-4977-469c-aa3b-0dc26acde79f">
+<span class="eqno">(5.8)<a class="headerlink" href="#equation-7ce8c68b-4977-469c-aa3b-0dc26acde79f" title="Permalink to this equation">#</a></span>\[\begin{equation}
 Z = \dfrac{x - \mu}{\sigma}
 \end{equation}\]</div>
 <p>where <span class="math notranslate nohighlight">\(x\)</span> represents the observation, <span class="math notranslate nohighlight">\(\mu\)</span> is the sample mean, and <span class="math notranslate nohighlight">\(\sigma\)</span> is the sample standard deviation.</p>
-<p><strong>Decision Rule:</strong> Flag observations where <span class="math notranslate nohighlight">\(|Z| &gt; 3\)</span> as potential outliers. This threshold corresponds to values more than three standard deviations from the mean, which under a normal distribution would occur with probability less than 0.3%.</p>
+<p><strong>Decision Rule:</strong> Flag observations where <span class="math notranslate nohighlight">\(|Z| &gt; 3\)</span> as potential outliers. This threshold corresponds to values more than three standard deviations from the mean, which has a two-sided probability of about 0.27% for a normal variable standardized using known population parameters. Estimating the mean and standard deviation from the same data, dependence, and repeated testing change the interpretation.</p>
 <div class="proof example admonition" id="example_zscore_temperature">
 <p class="admonition-title"><span class="caption-number">Example 5.4 </span></p>
 <section class="example-content" id="proof-content">
@@ -384,6 +384,8 @@ Z = \dfrac{x - \mu}{\sigma}
 <span class="c1"># Calculate Z-scores</span>
 <span class="n">mu</span> <span class="o">=</span> <span class="n">temps</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
 <span class="n">sigma</span> <span class="o">=</span> <span class="n">temps</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">sigma</span><span class="p">)</span> <span class="ow">or</span> <span class="n">sigma</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Z-scores require a finite, nonzero standard deviation.'</span><span class="p">)</span>
 <span class="n">z_scores</span> <span class="o">=</span> <span class="p">(</span><span class="n">temps</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>
 <span class="n">is_outlier</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">z_scores</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span>
 </pre></div>
@@ -644,11 +646,10 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/zscore_method_illustration.png"><img alt="../_images/zscore_method_illustration.png" src="../_images/zscore_method_illustration.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 5.24 </span><span class="caption-text">Z-score method applied to daily temperature data. The top panel shows raw temperatures with mean (72.5°F) and ±3σ control bounds (approximately 46°F and 99°F). The bottom panel displays standardized z-scores with threshold lines at ±3, revealing one observation exceeding the upper limit.</span><a class="headerlink" href="#zscore-method-illustration" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 5.24 </span><span class="caption-text">Daily simulated temperatures and their sample z-scores. The dashed bounds are descriptive ±3 sample standard deviations, not calibrated control limits.</span><a class="headerlink" href="#zscore-method-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#zscore-method-illustration"><span class="std std-numref">Fig. 5.24</span></a> demonstrates the Z-score method applied to temperature measurements collected from April through September 2024. The top panel displays the original temperature series with the mean indicated by the green dashed line at 72.5°F. Red dotted lines mark the ±3σ bounds at approximately 46°F and 99°F. One observation in late May reaches approximately 104°F, appearing as a clear spike above the upper control limit and marked with a red circle.</p>
-<p>The bottom panel transforms these same observations into z-scores, creating a standardized view where the mean becomes zero and the scale represents standard deviations. Most observations fluctuate between -2 and +2, indicating typical variation within two standard deviations of the mean. The same late May observation now appears at approximately z = 3.6, clearly exceeding the red threshold line at z = +3. This transformation makes the outlier’s statistical extremity immediately apparent—it is not merely “hot” but specifically 3.6 times more extreme than the typical variation pattern.</p>
+<p>The sample mean is approximately 72.5°F and the standard deviation is 8.75°F. The May 21 value is about 103.2°F, with <span class="math notranslate nohighlight">\(z \approx 3.51\)</span>, and is flagged. These statistics are computed using the full series, including the injected values; for real-time use, estimate thresholds on earlier data and evaluate future observations separately.</p>
 <div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
@@ -663,16 +664,16 @@ Practical Limitations</div>
 <h2><span class="section-number">5.1.5.2. </span>Modified Z-Score Method<a class="headerlink" href="#modified-z-score-method" title="Link to this heading">#</a></h2>
 <p>The Modified Z-Score method addresses the primary weakness of the standard Z-score: sensitivity to the outliers it is trying to detect. By replacing the mean with the median and the standard deviation with the Median Absolute Deviation (MAD), the method achieves robustness—extreme values have minimal influence on the location and scale estimates used for detection <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id197" title="Peter J. Huber and Elvezio M. Ronchetti. Robust statistics. Wiley series in probability and statistics. Wiley, Hoboken (N.J.), 2nd ed edition, 2009. ISBN 978-0-470-12990-6.">Huber and Ronchetti, 2009</a>]</span>.</p>
 <p><strong>Formula:</strong></p>
-<div class="amsmath math notranslate nohighlight" id="equation-76f52028-18ba-4e62-b31e-69be1bf5b5cf">
-<span class="eqno">(5.9)<a class="headerlink" href="#equation-76f52028-18ba-4e62-b31e-69be1bf5b5cf" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-ca8c8636-ed18-4cef-adbd-6cd38a4cce40">
+<span class="eqno">(5.9)<a class="headerlink" href="#equation-ca8c8636-ed18-4cef-adbd-6cd38a4cce40" title="Permalink to this equation">#</a></span>\[\begin{equation}
 M_i = \dfrac{0.6745(x_i - \tilde{x})}{MAD}
 \end{equation}\]</div>
-<p>where <span class="math notranslate nohighlight">\(\tilde{x}\)</span> is the sample median, <span class="math notranslate nohighlight">\(MAD = \text{median}(|x_i - \tilde{x}|)\)</span>, and the constant 0.6745 converts MAD to an estimate of the standard deviation under normality.</p>
-<p><strong>Decision Rule:</strong> Flag observations where <span class="math notranslate nohighlight">\(|M| &gt; 3.5\)</span> as potential outliers. The slightly higher threshold compared to the standard Z-score (3.5 versus 3.0) accounts for the different statistical properties of MAD-based estimates.</p>
+<p>where <span class="math notranslate nohighlight">\(\tilde{x}\)</span> is the sample median, <span class="math notranslate nohighlight">\(MAD = \text{median}(|x_i - \tilde{x}|)\)</span>, and <span class="math notranslate nohighlight">\(MAD/0.6745\)</span> estimates the standard deviation under normality, so multiplying the numerator by 0.6745 standardizes by that estimate.</p>
+<p><strong>Decision Rule:</strong> Flag observations where <span class="math notranslate nohighlight">\(|M| &gt; 3.5\)</span> as potential outliers. The 3.5 cutoff is a conventional screening heuristic, not a universal false-alarm guarantee. If MAD is zero, the score is undefined and an alternative scale or explicit domain rule is needed.</p>
 <div class="proof example admonition" id="example_modified_zscore_sales">
 <p class="admonition-title"><span class="caption-number">Example 5.5 </span></p>
 <section class="example-content" id="proof-content">
-<p>Consider monthly sales data with median <span class="math notranslate nohighlight">\(\tilde{x} = \$108,900\)</span> and <span class="math notranslate nohighlight">\(MAD = \$32,400\)</span>:</p>
+<p>For a separate hypothetical calculation, consider monthly sales data with median <span class="math notranslate nohighlight">\(\tilde{x} = \$108,900\)</span> and <span class="math notranslate nohighlight">\(MAD = \$32,400\)</span>:</p>
 <ul class="simple">
 <li><p>Sales of $155,000: <span class="math notranslate nohighlight">\(M = \dfrac{0.6745(155000-108900)}{32400} = 0.96\)</span> → <strong>Normal variation</strong></p></li>
 <li><p>Sales of $240,000: <span class="math notranslate nohighlight">\(M = \dfrac{0.6745(240000-108900)}{32400} = 2.73\)</span> → <strong>Elevated but acceptable</strong></p></li>
@@ -690,7 +691,8 @@ M_i = \dfrac{0.6745(x_i - \tilde{x})}{MAD}
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Modified Z-score</span>
 <span class="n">median</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">sales</span><span class="p">)</span>
 <span class="n">mad</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">sales</span> <span class="o">-</span> <span class="n">median</span><span class="p">))</span>
-<span class="n">mad</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">mad</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">mad</span><span class="p">)</span> <span class="ow">or</span> <span class="n">mad</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Modified z-scores require a finite, nonzero MAD.'</span><span class="p">)</span>
 <span class="n">modified_z</span> <span class="o">=</span> <span class="mf">0.6745</span> <span class="o">*</span> <span class="p">(</span><span class="n">sales</span> <span class="o">-</span> <span class="n">median</span><span class="p">)</span> <span class="o">/</span> <span class="n">mad</span>
 <span class="n">is_outlier</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">modified_z</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">3.5</span>
 </pre></div>
@@ -951,29 +953,17 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/modified_zscore_illustration.png"><img alt="../_images/modified_zscore_illustration.png" src="../_images/modified_zscore_illustration.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 5.25 </span><span class="caption-text">Modified Z-Score method applied to monthly sales data spanning 2020-2025. The robust method uses median ($108.9K) and MAD, successfully identifying an extreme sales spike in mid-2024 that reaches approximately $495K with a modified z-score exceeding 6.</span><a class="headerlink" href="#modified-zscore-illustration" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 5.25 </span><span class="caption-text">Modified z-scores for simulated monthly sales from January 2020 through December 2024. The dashed line marks the full-sample median.</span><a class="headerlink" href="#modified-zscore-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#modified-zscore-illustration"><span class="std std-numref">Fig. 5.25</span></a> demonstrates the Modified Z-Score method applied to monthly sales data collected from January 2020 through late 2025. The top panel displays the original sales time series showing an overall upward trend from approximately $40,000 in early 2020 to fluctuations around $150,000-$250,000 by 2024-2025. The green dashed line marks the median at $108,900, representing the central tendency across the entire period. Most observations cluster between $50,000 and $250,000, reflecting typical monthly variation and the long-term growth trend.</p>
-<p>A dramatic spike appears in mid-2024, reaching approximately $495,000—marked with a red circle as a detected outlier. This value stands approximately 4.5 times higher than the median, representing an extraordinary deviation from typical performance. Unlike the standard Z-score method where such an extreme value would inflate the mean and standard deviation (potentially masking itself), the Modified Z-Score’s use of median and MAD ensures robust detection regardless of the outlier’s magnitude.</p>
-<p>The bottom panel transforms the same sales data into Modified Z-scores, creating a scale where the median becomes zero and deviations are measured in robust scale units. Most observations fluctuate between -1 and +2, indicating typical variation within expected bounds. The mid-2024 outlier now appears at approximately <span class="math notranslate nohighlight">\(M = 6.3\)</span>, dramatically exceeding the red threshold line at <span class="math notranslate nohighlight">\(M = 3.5\)</span>. This makes the statistical extremity immediately apparent—the observation is not merely “high sales” but specifically more than 6 robust standard deviations above the median.</p>
-<p>The upward trend visible in the sales data (higher values in 2024-2025 compared to 2020-2021) does not substantially affect the Modified Z-score calculations because the median captures the central tendency across all periods. However, for data with strong temporal trends, detrending before applying the Modified Z-Score method may improve detection accuracy by focusing on deviations from expected trajectory rather than deviations from overall median.</p>
-<div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Advantages Over Standard Z-Score</div>
-<p class="sd-card-text"><strong>Robustness to Contamination:</strong> The median has a breakdown point of 50%, meaning up to half the data can be outliers before the estimate becomes unreliable. MAD similarly resists contamination. In contrast, the mean and standard deviation have breakdown points near 0%, making them extremely sensitive to even a single outlier. This robustness is critical when outliers may be present but undetected in initial screening.</p>
-<p class="sd-card-text"><strong>Performance with Skewed Distributions:</strong> For asymmetric distributions, the median provides a better measure of central tendency than the mean, which is pulled toward the longer tail. MAD similarly provides a more appropriate scale measure than standard deviation for non-normal data. The Modified Z-Score therefore performs better on the heavy-tailed and skewed distributions common in financial, environmental, and operational data.</p>
-<p class="sd-card-text"><strong>Interpretability:</strong> Despite using robust statistics, Modified Z-scores maintain similar interpretation to standard Z-scores—they measure standardized distance from center. The 3.5 threshold corresponds roughly to the same tail probability as the 3.0 threshold for standard Z-scores under normality, maintaining consistent decision rules across methods.</p>
-</div>
-</div>
+<p>The median is approximately $108,870 and the MAD is approximately $40,196. The injected December 2023 spike is about $494,867 and has a modified score near 6.48, so it exceeds 3.5. The injected April 2021 decrease has a score near −1.25 and is not flagged by this global rule.</p>
+<p>The full-series calculation is retrospective. Trend and seasonality affect a global median and MAD; detrending or conditioning on season may reveal different departures. Robustness reduces sensitivity to contamination but does not guarantee detection.</p>
 <div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Practical Considerations</div>
-<p class="sd-card-text"><strong>Threshold Selection:</strong> While 3.5 is the standard threshold, applications requiring higher sensitivity to outliers may use 3.0, while those prioritizing specificity may use 4.0 or higher. The choice should reflect the relative costs of false positives (investigating normal variation) versus false negatives (missing genuine anomalies).</p>
-<p class="sd-card-text"><strong>Computational Efficiency:</strong> Computing medians and MAD requires sorting operations, making the Modified Z-Score computationally slower than the standard Z-score for very large datasets. However, for typical time series with thousands to millions of observations, modern computing makes this difference negligible.</p>
-<p class="sd-card-text"><strong>Temporal Patterns:</strong> Like the standard Z-score, the Modified Z-Score operates globally across all time periods. For data with strong trends, seasonality, or regime changes, consider applying the method within homogeneous segments (seasons, operational modes) rather than to the entire series at once.</p>
+<p class="sd-card-text">Median and MAD are more resistant to isolated extremes than the mean and standard deviation, but their behavior still depends on the amount and pattern of contamination. Skewness, trend, seasonality, and small groups affect the score distribution; the 3.5 threshold is a screening rule, not a distribution-free probability guarantee.</p>
+<p class="sd-card-text">If MAD is zero, the modified score is undefined. Investigate the repeated values and use a defensible alternative scale or a domain-specific rule instead of silently dividing by an arbitrary small constant. For monitoring, estimate the center, scale, and threshold from data available before each alert.</p>
 </div>
 </div>
 </section>
@@ -982,24 +972,24 @@ Practical Considerations</div>
 <p>The Interquartile Range method provides a distribution-free approach to outlier detection that relies on quartiles rather than moments. This makes it substantially more robust than Z-score methods when data contain contamination or depart from normality. The IQR method forms the statistical foundation for box plot outlier detection, one of the most widely used visual tools in exploratory data analysis <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id107" title="Robert Dawson. How Significant is a Boxplot Outlier? Journal of Statistics Education, 19(2):2, July 2011. doi:10.1080/10691898.2011.11889610.">Dawson, 2011</a>, <a class="reference internal" href="../References.html#id369" title="Neil C Schwertman, Margaret Ann Owens, and Robiah Adnan. A simple more general boxplot method for identifying outliers. Computational Statistics &amp; Data Analysis, 47(1):165–174, August 2004. doi:10.1016/j.csda.2003.10.012.">Schwertman <em>et al.</em>, 2004</a>]</span>.</p>
 <p><strong>Method:</strong>
 Calculate the first quartile <span class="math notranslate nohighlight">\(Q1\)</span> (25th percentile) and third quartile <span class="math notranslate nohighlight">\(Q3\)</span> (75th percentile), then define:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-8cfdeae9-cb3c-4aae-9726-d6f8496c3002">
-<span class="eqno">(5.10)<a class="headerlink" href="#equation-8cfdeae9-cb3c-4aae-9726-d6f8496c3002" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-522e2ac9-f14e-4731-9d23-8f0aee384201">
+<span class="eqno">(5.10)<a class="headerlink" href="#equation-522e2ac9-f14e-4731-9d23-8f0aee384201" title="Permalink to this equation">#</a></span>\[\begin{equation}
 IQR = Q3 - Q1
 \end{equation}\]</div>
 <p>The outlier detection boundaries are:</p>
-<div class="amsmath math notranslate nohighlight" id="equation-3fe605e1-dd47-41ea-9602-7cdd376cdea2">
-<span class="eqno">(5.11)<a class="headerlink" href="#equation-3fe605e1-dd47-41ea-9602-7cdd376cdea2" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-c7b1899b-2f62-4c5b-ba93-d147e26b4121">
+<span class="eqno">(5.11)<a class="headerlink" href="#equation-c7b1899b-2f62-4c5b-ba93-d147e26b4121" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \text{Lower bound} = Q1 - 1.5 \times IQR
 \end{equation}\]</div>
-<div class="amsmath math notranslate nohighlight" id="equation-c3ae96d4-fa1c-48b4-bc79-606573796e75">
-<span class="eqno">(5.12)<a class="headerlink" href="#equation-c3ae96d4-fa1c-48b4-bc79-606573796e75" title="Permalink to this equation">#</a></span>\[\begin{equation}
+<div class="amsmath math notranslate nohighlight" id="equation-4e15782b-0631-4cf5-915d-62c35949d514">
+<span class="eqno">(5.12)<a class="headerlink" href="#equation-4e15782b-0631-4cf5-915d-62c35949d514" title="Permalink to this equation">#</a></span>\[\begin{equation}
 \text{Upper bound} = Q3 + 1.5 \times IQR
 \end{equation}\]</div>
 <p><strong>Decision Rule:</strong> Flag any observation falling below the lower bound or above the upper bound as a potential outlier.</p>
 <div class="proof example admonition" id="example_iqr_website_traffic">
 <p class="admonition-title"><span class="caption-number">Example 5.6 </span></p>
 <section class="example-content" id="proof-content">
-<p>Consider hourly website traffic with <span class="math notranslate nohighlight">\(Q1 = 1,076\)</span> visitors, <span class="math notranslate nohighlight">\(Q3 = 1,858\)</span> visitors:</p>
+<p>For a separate hypothetical calculation, consider hourly website traffic with <span class="math notranslate nohighlight">\(Q1 = 1,076\)</span> visitors, <span class="math notranslate nohighlight">\(Q3 = 1,858\)</span> visitors:</p>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(IQR = 1,858 - 1,076 = 782\)</span> visitors</p></li>
 <li><p>Lower bound: <span class="math notranslate nohighlight">\(1,076 - 1.5(782) = -97\)</span> visitors (effectively 0, since traffic cannot be negative)</p></li>
@@ -1279,26 +1269,25 @@ width="64" viewBox="0 0 500 400" style="font-family: 'Droid Sans', sans-serif;">
 <a class="reference internal image-reference" href="../_images/iqr_method_illustration.png"><img alt="../_images/iqr_method_illustration.png" src="../_images/iqr_method_illustration.png" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 5.26 </span><span class="caption-text">IQR method applied to hourly website traffic over a three-week period. Global IQR bounds (top panel) identify extreme spikes, while hour-specific analysis (bottom panel) reveals contextual outliers that deviate from typical patterns for specific times of day.</span><a class="headerlink" href="#iqr-method-illustration" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 5.26 </span><span class="caption-text">Global IQR fences for 30 days of simulated hourly traffic (top), and separate hourly box plots (bottom).</span><a class="headerlink" href="#iqr-method-illustration" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#iqr-method-illustration"><span class="std std-numref">Fig. 5.26</span></a> demonstrate the IQR method applied to hourly website traffic data collected continuously over approximately three weeks in May 2024. The top panel displays the time series with horizontal reference lines marking the IQR-based detection boundaries. Traffic typically ranges between 700 and 2,300 visitors per hour, with <span class="math notranslate nohighlight">\(Q1 = 1,076\)</span> and <span class="math notranslate nohighlight">\(Q3 = 1,858\)</span> calculated across all observations. The upper bound at 3,031 visitors (shown as a red dashed line) represents the threshold beyond which observations are flagged as outliers. One prominent spike on May 9 at 8:00 AM reaches approximately 2,849 visitors—just below the threshold—while any traffic exceeding 3,031 would be marked as a clear outlier.</p>
-<p>The bottom panel would group traffic by hour of day, creating 24 separate box plots that reveal diurnal patterns. This contextual view exposes important structure: late-night hours (2:00-6:00 AM) typically see 900-1,400 visitors with correspondingly lower IQR-based thresholds, while evening peak hours (7:00-10:00 PM) regularly reach 1,800-2,200 visitors with higher thresholds. An observation of 2,000 visitors at 3:00 AM would appear as a severe outlier (far exceeding typical late-night traffic), even though the same 2,000 visitors at 9:00 PM falls well within normal variation. This hour-specific analysis demonstrates a critical principle: outlier detection should respect temporal context rather than applying global thresholds blindly.</p>
+<p>For these data <span class="math notranslate nohighlight">\(Q_1\)</span> is approximately 1,190 and <span class="math notranslate nohighlight">\(Q_3\)</span> is approximately 1,850, yielding fences near 200 and 2,840. The May 9 spike of approximately 2,849 exceeds the upper fence and is flagged. The injected May 15 low value of about 331 remains above the global lower fence, but is unusual relative to the observations at its hour. Group-specific thresholds address a different question and are still subject to sampling variation.</p>
 <div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Advantages of the IQR Method</div>
 <p class="sd-card-text"><strong>Robustness to Contamination:</strong> Quartiles have a breakdown point of 25%, meaning up to one-quarter of the data can be outliers without substantially affecting <span class="math notranslate nohighlight">\(Q1\)</span> and <span class="math notranslate nohighlight">\(Q3\)</span> estimates. This provides much greater resistance to contamination than mean-based methods, which can be severely distorted by even a single extreme value.</p>
-<p class="sd-card-text"><strong>Distribution-Free Application:</strong> The IQR method requires no assumptions about the underlying distribution. It performs reliably on skewed, heavy-tailed, or multimodal data where parametric methods fail. For symmetric distributions like the normal, approximately 0.7% of observations fall beyond the 1.5 × IQR fences, but the method adapts automatically to asymmetric distributions without requiring transformation.</p>
+<p class="sd-card-text"><strong>Distribution-Free Application:</strong> The IQR method requires no assumptions about the underlying distribution. Its fences can still flag many legitimate tail observations or miss anomalies in skewed, heavy-tailed, or multimodal data. For symmetric distributions like the normal, approximately 0.7% of observations fall beyond the 1.5 × IQR fences, but the flagged fraction depends on the distribution and the data.</p>
 <p class="sd-card-text"><strong>Intuitive Interpretation:</strong> The method’s logic is transparent—outliers are observations that fall far from the central 50% of the data, where “far” is defined relative to the width of that central region. This makes results easy to explain to non-statistical audiences compared to methods requiring understanding of standard deviations or probability distributions.</p>
-<p class="sd-card-text"><strong>Visual Integration:</strong> The IQR method directly corresponds to box plot construction, where whiskers extend to the outlier boundaries and individual points beyond whiskers are automatically flagged. This tight connection between numerical detection and visual inspection facilitates exploratory analysis and communication of findings.</p>
+<p class="sd-card-text"><strong>Visual Integration:</strong> The IQR method directly corresponds to box plot construction, where whiskers end at the most extreme observations within the fences and individual points beyond whiskers are automatically flagged. This tight connection between numerical detection and visual inspection facilitates exploratory analysis and communication of findings.</p>
 </div>
 </div>
 <div class="sd-card sd-sphinx-override sd-mb-3 sd-shadow-sm docutils">
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Practical Considerations</div>
-<p class="sd-card-text"><strong>Threshold Variations:</strong> While 1.5 × IQR represents the standard “inner fence” proposed by Tukey, some applications use 3.0 × IQR as an “outer fence” for identifying only extreme outliers. The choice depends on the relative costs of false positives (investigating normal variation) versus false negatives (missing genuine anomalies). Conservative analyses might use 2.0 × IQR for higher sensitivity, while exploratory analyses might use 3.0 × IQR to focus on only the most extreme cases.</p>
+<p class="sd-card-text"><strong>Threshold Variations:</strong> While 1.5 × IQR represents the standard “inner fence” proposed by Tukey, some applications use 3.0 × IQR as an “outer fence” for identifying only extreme outliers. The choice depends on the relative costs of false positives (investigating normal variation) versus false negatives (missing genuine anomalies). Increasing the multiplier widens the fences and generally reduces sensitivity; decreasing it narrows the fences and usually flags more observations.</p>
 <p class="sd-card-text"><strong>Small Sample Behavior:</strong> With small samples (<span class="math notranslate nohighlight">\(n &lt; 20\)</span>), quartile estimates become unstable and the IQR method loses reliability. Different software packages use slightly different algorithms for computing quartiles (particularly when sample size produces non-integer positions), leading to minor variations in outlier identification. For very small samples, the method may identify no outliers even when extreme values are present, or conversely, may flag a substantial fraction of observations as outliers.</p>
 <p class="sd-card-text"><strong>Temporal and Contextual Application:</strong> For time series data with strong temporal patterns (hourly cycles, day-of-week effects, seasonality), computing global IQR across all observations often proves inadequate. Instead, calculate separate IQR boundaries within each context—by hour of day, day of week, month, or other relevant grouping. This context-specific approach identifies observations that deviate from expected patterns given the temporal context, rather than merely detecting globally extreme values.</p>
 <p class="sd-card-text"><strong>Multimodal Data Challenges:</strong> When data contain multiple distinct modes or subpopulations, global IQR analysis may fail to identify within-mode outliers or may incorrectly flag legitimate observations from minor modes. In such cases, consider clustering or stratification before applying the IQR method within each identified group.</p>
