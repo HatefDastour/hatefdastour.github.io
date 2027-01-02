@@ -1,0 +1,1044 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.5. PM2.5 Time Series and Spatial Comparisons &#8212; Introduction to Geospatial Data Analytics</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=3ec82ff3" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/GeoData_C07S05';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.6. Sentinel-5P and Tropospheric NO₂ Columns" href="GeoData_C07S06.html" />
+    <link rel="prev" title="7.4. Temporal Aggregation and Observation Coverage" href="GeoData_C07S04.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Geospatial Data Analytics - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Geospatial Data Analytics - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/GeoData_C01.html">1. Foundations: Questions, Data Models, and Reference Systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S01.html">1.1. What is Geospatial Data Engineering?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S02.html">1.2. Geospatial Data Models — Vector and Raster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S03.html">1.3. Vector Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S04.html">1.4. Raster Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S05.html">1.5. Sources of Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S06.html">1.6. Creating New Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S07.html">1.7. Spatial Data Quality and Metadata</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/GeoData_C02.html">2. Foundations of Spatial Representation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S01.html">2.1. Basic Definitions and Concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S02.html">2.2. Understanding Coordinate Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S03.html">2.3. Map Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S04.html">2.4. Cylindrical Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S05.html">2.5. Conic Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S06.html">2.6. Azimuthal Projections</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/GeoData_C03.html">3. Files, Conversion, and Spatial Databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S01.html">3.1. Geospatial File Formats: Foundations and GeoJSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S02.html">3.2. The ESRI Shapefile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S03.html">3.3. GeoPackage and File Geodatabases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S04.html">3.4. KML and GML</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S05.html">3.5. OpenStreetMap Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S06.html">3.6. Choosing and Converting Between Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S07.html">3.7. Spatial Database Systems: PostGIS and SpatiaLite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S08.html">3.8. Geospatial ETL, Open Data, and Licensing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/GeoData_C04.html">4. Vector Data Operations and Spatial Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S01.html">4.1. Vector Data Types and Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S02.html">4.2. Geometric Operations and Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S03.html">4.3. Attribute and Spatial Joins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S04.html">4.4. Vector Overlay Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S05.html">4.5. Applied Spatial Analysis Workflows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S06.html">4.6. Geometry Validation and Quality Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S07.html">4.7. Vector–Raster Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S08.html">4.8. Reproducible Spatial Workflows</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/GeoData_C05.html">5. Network Analysis and Spatial Networks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S01.html">5.1. Network Fundamentals and Data Acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S02.html">5.2. Query Scope and Network Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S03.html">5.3. Network Metrics and Centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S04.html">5.4. Routing and Shortest Paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S05.html">5.5. Accessibility and Service Areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S06.html">5.6. Urban Comparison and Network Outputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/GeoData_C06.html">6. Introduction to Remote Sensing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S01.html">6.1. What is Remote Sensing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S02.html">6.2. Radiometric Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S03.html">6.3. Spatial Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S04.html">6.4. Spectral Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S05.html">6.5. Temporal Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S06.html">6.6. Understanding Remote Sensing Images</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="GeoData_C07.html">7. Remote Sensing and Air Quality Analysis</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S01.html">7.1. Atmospheric Measurements and Air Quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S02.html">7.2. Atmospheric Datasets and the Python Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S03.html">7.3. Units, Scale Factors, and PM2.5 Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S04.html">7.4. Temporal Aggregation and Observation Coverage</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.5. PM2.5 Time Series and Spatial Comparisons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S06.html">7.6. Sentinel-5P and Tropospheric NO₂ Columns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S07.html">7.7. NO₂ Time Series, Maps, and Multi-Location Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S08.html">7.8. Seasonal Means and the Weighting of Observations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S09.html">7.9. Cross-Year Seasons, Climatologies, and Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S10.html">7.10. Validation, Uncertainty, and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_08/GeoData_C08.html">8. Spectral Indices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S01.html">8.1. Spectral Signatures and Band Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S02.html">8.2. Preparing Imagery for Index Calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S03.html">8.3. Designing and Interpreting Spectral Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S04.html">8.4. Vegetation Indices I: NDVI and GNDVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S05.html">8.5. Vegetation Indices II: SAVI and EVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S06.html">8.6. Moisture Indices: NDMI and LSWI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S07.html">8.7. Open-Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S08.html">8.8. Extended Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S09.html">8.9. Snow and Ice Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S10.html">8.10. Thresholds, Classification, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S11.html">8.11. Applied Workflow: Seasonal Indices near Calgary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S12.html">8.12. From Index Maps to Meaningful Change</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_09/GeoData_C09.html">9. Climate, Surface Temperature, and Drought</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S01.html">9.1. Climate Variables and Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S02.html">9.2. Air Temperature and Climate Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S03.html">9.3. Precipitation: Totals and Temporal Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S04.html">9.4. Wind Components and Wind Speed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S05.html">9.5. Satellite Land Surface Temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S06.html">9.6. Urban Heat Islands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S07.html">9.7. Vegetation, Surface Temperature, and Agricultural Stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S08.html">9.8. Drought Indices and Time Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S09.html">9.9. Applied Drought Monitoring with gridMET</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S10.html">9.10. Integrated Monitoring and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_10/GeoData_C10.html">10. Wildfire Monitoring and Burned-Area Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S01.html">10.1. Wildfire Observations and Study Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S02.html">10.2. NBR, dNBR, and Relative Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S03.html">10.3. Preparing Landsat and Sentinel-2 Imagery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S04.html">10.4. Applied Landsat Burn-Change Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S05.html">10.5. Sentinel-2 Burn-Change Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S06.html">10.6. Vegetation Change and Recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S07.html">10.7. Moisture and Water in Fire Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S08.html">10.8. Specialized Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S09.html">10.9. Multi-Index Fire Assessment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S10.html">10.10. Optical Time Series and Apparent Fire Progression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S11.html">10.11. Active-Fire Detections and Persistence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S12.html">10.12. Validation, Uncertainty, and Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_11/GeoData_C11.html">11. Elevation and Terrain Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S01.html">11.1. Elevation Models and Vertical Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S02.html">11.2. Elevation Sources and Grid Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S03.html">11.3. Slope and Aspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S04.html">11.4. Hillshade and Terrain Illumination</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S05.html">11.5. Applied Terrain Derivatives with Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S06.html">11.6. Terrain Roughness and Local Relief</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S07.html">11.7. Drainage Direction and Contributing Area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S08.html">11.8. Topographic Wetness Index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S09.html">11.9. Topographic Position at Multiple Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S10.html">11.10. Landform Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S11.html">11.11. Applying Terrain Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S12.html">11.12. Validation and Terrain-Analysis Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_12/GeoData_C12.html">12. Machine Learning for Land-Cover Classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S01.html">12.1. Classification Questions and Class Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S02.html">12.2. Imagery and Predictor Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S03.html">12.3. Reference Labels and Spatial Separation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S04.html">12.4. Random Forest Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S05.html">12.5. Applied Random Forest Land-Cover Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S06.html">12.6. Confusion Matrices and Accuracy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S07.html">12.7. Comparing Random Forest, CART, and SVM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S08.html">12.8. Clustering and Unsupervised Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S09.html">12.9. Clustering in Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S10.html">12.10. Model Interpretation, Area, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S11.html">12.11. Comparing Classified Maps Through Time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S12.html">12.12. Validation and Classification Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../Study_Guide.html">13. Study Guide and Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">14. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>PM2.5 Time Series and Spatial Comparisons</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.5.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#daily-variability-and-monthly-structure">7.5.2. Daily Variability and Monthly Structure</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-count-complete-days-above-an-illustrative-threshold">7.5.2.1. Example: Count Complete Days Above an Illustrative Threshold</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparing-three-missouri-sampling-points">7.5.3. Comparing Three Missouri Sampling Points</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-ghap-without-hiding-the-unit-decision">7.5.4. Adding GHAP without Hiding the Unit Decision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-product-disagreement">7.5.5. Reading Product Disagreement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-midnight-defines-a-day">7.5.6. Which Midnight Defines a Day?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-limits">7.5.7. Interpretation Limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.5.8. Key Ideas</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="pm2-5-time-series-and-spatial-comparisons">
+<span id="ch07-pm25"></span><h1><span class="section-number">7.5. </span>PM2.5 Time Series and Spatial Comparisons<a class="headerlink" href="#pm2-5-time-series-and-spatial-comparisons" title="Link to this heading">#</a></h1>
+<p>A time-series analysis should connect a physical quantity with a clearly defined location and interval. This section uses MERRA-2 to demonstrate component-based PM2.5 analysis, then explains how a finer-grid product can be compared without assuming that finer spacing guarantees greater local accuracy.</p>
+<section id="learning-objectives">
+<h2><span class="section-number">7.5.1. </span>Learning Objectives<a class="headerlink" href="#learning-objectives" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Generate daily and monthly PM2.5 summaries in Python.</p></li>
+<li><p>Compare sampling locations using consistent definitions.</p></li>
+<li><p>Separate episode-scale variability from seasonal structure.</p></li>
+<li><p>Design a matched comparison between products.</p></li>
+</ol>
+</section>
+<section id="daily-variability-and-monthly-structure">
+<h2><span class="section-number">7.5.2. </span>Daily Variability and Monthly Structure<a class="headerlink" href="#daily-variability-and-monthly-structure" title="Link to this heading">#</a></h2>
+<p>Daily summaries emphasize episodes and short fluctuations. Monthly summaries suppress some of that variability and make recurring changes easier to inspect. Neither is inherently better; they answer different questions.</p>
+<p>The following example uses one month to keep the daily request small. The source fields are hourly means, and the daily windows are UTC days <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id247" title="Global Modeling and Assimilation Office and Steven Pawson. MERRA-2 tavg1_2d_aer_nx: 2d,1-Hourly,Time-averaged,Single-Level,Assimilation,Aerosol Diagnostics V5.12.4. 2015. doi:10.5067/KLICLTZ8EM9D.">Global Modeling and Assimilation Office and Pawson, 2015</a>]</span>.</p>
+<p>The helper functions in the blocks of this section (<code class="docutils literal notranslate"><span class="pre">daily_windows</span></code>, <code class="docutils literal notranslate"><span class="pre">month_windows</span></code>, <code class="docutils literal notranslate"><span class="pre">point_table</span></code>, <code class="docutils literal notranslate"><span class="pre">to_frame</span></code>, <code class="docutils literal notranslate"><span class="pre">SITES</span></code>, and <code class="docutils literal notranslate"><span class="pre">GHAP_ID</span></code>) come from the chapter’s companion module <code class="docutils literal notranslate"><span class="pre">aq_utils</span></code>. The tables and figures below show the results for the same sites and time windows. The coverage panel uses the counts defined in <a class="reference internal" href="GeoData_C07S04.html"><span class="doc std std-doc">7.4</span></a>.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">initialize</span><span class="p">,</span> <span class="n">load_merra</span><span class="p">,</span> <span class="n">reconstruct_pm25</span><span class="p">,</span> <span class="n">ensure_nonempty</span><span class="p">,</span>
+    <span class="n">daily_windows</span><span class="p">,</span> <span class="n">point_table</span><span class="p">,</span> <span class="n">to_frame</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">initialize</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="n">my_project_id</span><span class="p">)</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">load_merra</span><span class="p">(</span><span class="s1">'2020-07-01'</span><span class="p">,</span> <span class="s1">'2020-08-01'</span><span class="p">))</span>
+<span class="n">pm</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">reconstruct_pm25</span><span class="p">)</span>
+<span class="n">scale</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'DUSMASS25'</span><span class="p">)</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">()</span>
+<span class="n">windows</span> <span class="o">=</span> <span class="n">daily_windows</span><span class="p">(</span><span class="s1">'2020-07-01'</span><span class="p">,</span> <span class="s1">'2020-08-01'</span><span class="p">)</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span><span class="n">pm</span><span class="p">,</span> <span class="s1">'PM25'</span><span class="p">,</span> <span class="n">windows</span><span class="p">,</span> <span class="p">{</span><span class="s1">'Columbia'</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">92.33</span><span class="p">,</span> <span class="mf">38.95</span><span class="p">)},</span> <span class="n">scale</span><span class="p">))</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'start'</span><span class="p">)</span>
+<span class="n">frame</span><span class="p">[</span><span class="s1">'coverage_fraction'</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s1">'n_valid'</span><span class="p">]</span> <span class="o">/</span> <span class="mi">24</span>
+<span class="n">Path</span><span class="p">(</span><span class="s1">'results'</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">frame</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'results/columbia_daily_pm25.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s1">'period'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">,</span> <span class="s1">'n_valid'</span><span class="p">]]</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>period</th>
+      <th>value</th>
+      <th>n_valid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2020-07-01</td>
+      <td>33.941115</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2020-07-02</td>
+      <td>27.571163</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>2020-07-21</td>
+      <td>21.818779</td>
+      <td>24</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<figure class="align-center" id="ch07-fig-columbia-daily-pm25">
+<a class="reference internal image-reference" href="../_images/columbia_daily_pm25.png"><img alt="Daily Columbia PM2.5 peaks on July 1 and all days have 24 hourly fields." src="../_images/columbia_daily_pm25.png" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.7 </span><span class="caption-text">Daily modeled PM2.5 and valid hourly fields at the Columbia point in July 2020. Each day begins at midnight UTC.</span><a class="headerlink" href="#ch07-fig-columbia-daily-pm25" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The largest daily mean was <strong>33.94 µg/m³ on July 1</strong>, followed by 27.57 µg/m³ on July 2. Both days have 24 valid hourly fields. The coverage panel helps rule out a mean based on only a few hours.</p>
+<p>An apparent episode should lead to component inspection and external checks. A high total does not establish wildfire influence; dust, transport, local conditions, and model behavior are alternative explanations. An episode analysis is stronger when it uses a component breakdown, spatial maps, wind or trajectory evidence, and monitors rather than a single curve.</p>
+<section id="example-count-complete-days-above-an-illustrative-threshold">
+<h3><span class="section-number">7.5.2.1. </span>Example: Count Complete Days Above an Illustrative Threshold<a class="headerlink" href="#example-count-complete-days-above-an-illustrative-threshold" title="Link to this heading">#</a></h3>
+<p>The calculation groups the same MERRA-2 fields by UTC day. A day counts only if all 24 hourly fields are valid at the point and the daily mean exceeds 15 µg/m³. A mean of exactly 15 µg/m³ falls outside that count. This is a teaching threshold for a modeled approximation, not a health assessment or regulatory compliance calculation. A count of 24 does not by itself prove that the hourly timestamps are unique.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">composites</span>
+
+<span class="n">threshold</span> <span class="o">=</span> <span class="mf">15.0</span>
+<span class="n">daily_images</span> <span class="o">=</span> <span class="n">composites</span><span class="p">(</span><span class="n">pm</span><span class="p">,</span> <span class="s1">'PM25'</span><span class="p">,</span> <span class="n">windows</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">threshold_flag</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'PM25'</span><span class="p">)</span><span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'n_valid'</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">24</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'above'</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="n">flags</span> <span class="o">=</span> <span class="n">daily_images</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">threshold_flag</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">flags</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'days_above'</span><span class="p">)</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span>
+    <span class="n">flags</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'complete_days'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'DUSMASS25'</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">first</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Point</span><span class="p">([</span><span class="o">-</span><span class="mf">92.33</span><span class="p">,</span> <span class="mf">38.95</span><span class="p">]),</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span> <span class="n">maxPixels</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'complete_days'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'complete_days'</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'No days have 24 valid hourly fields at the point'</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'days_above'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'The threshold count is missing'</span><span class="p">)</span>
+<span class="n">eligible</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s1">'n_valid'</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+<span class="k">if</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">eligible</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">!=</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'complete_days'</span><span class="p">]</span> <span class="ow">or</span>
+        <span class="nb">int</span><span class="p">((</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">eligible</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">!=</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'days_above'</span><span class="p">]):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Earth Engine and table counts disagree'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Complete days and days above threshold:'</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Complete days and days above threshold: {'complete_days': 31, 'days_above': 8}
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="ch07-fig-columbia-live">
+<a class="reference internal image-reference" href="../_images/merra_complete_day_threshold.png"><img alt="Eight complete days exceed the threshold, seven in the first week." src="../_images/merra_complete_day_threshold.png" style="width: 680px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.8 </span><span class="caption-text">Reconstructed MERRA-2 PM2.5 at the Columbia point in July 2020. The lower panel counts the hourly fields used in each UTC day.</span><a class="headerlink" href="#ch07-fig-columbia-live" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>In <a class="reference internal" href="#ch07-fig-columbia-live"><span class="std std-numref">Fig. 7.8</span></a>, all 31 UTC days have 24 valid hourly fields. The Earth Engine and pandas calculations agree that 8 days exceed 15 µg/m³. Seven occur in the first week, so the count alone hides how closely the high days cluster.</p>
+<p>To see how the rule works when hours are missing, consider a synthetic month in which days 8, 18, and 26 each lack six hourly fields.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">day</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">example</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">+</span> <span class="mi">5</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">((</span><span class="n">day</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">-</span><span class="mi">8</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">hours</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">12</span><span class="p">)</span>
+<span class="n">example</span><span class="p">[[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">25</span><span class="p">],</span> <span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">example</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">complete</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">24</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">((</span><span class="n">complete</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s1">'days above 15 among'</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">n</span> <span class="o">==</span> <span class="mi">24</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s1">'complete days'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>8 days above 15 among 28 complete days
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="ch07-merra-complete-threshold">
+<a class="reference internal image-reference" href="../_images/ch07_coverage.png"><img alt="Three days with missing hours are gaps in the daily mean series." src="../_images/ch07_coverage.png" style="width: 650px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.9 </span><span class="caption-text">Synthetic daily PM2.5 means and valid hourly counts. Orange bars identify incomplete UTC days excluded from the upper panel.</span><a class="headerlink" href="#ch07-merra-complete-threshold" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>In <a class="reference internal" href="#ch07-merra-complete-threshold"><span class="std std-numref">Fig. 7.9</span></a>, 8 of 28 complete days exceed 15 µg/m³. Day 8 lies between two high days, but its own status remains unknown. Counting it as a low day would change the denominator to 31 without adding evidence.</p>
+</section>
+</section>
+<section id="comparing-three-missouri-sampling-points">
+<h2><span class="section-number">7.5.3. </span>Comparing Three Missouri Sampling Points<a class="headerlink" href="#comparing-three-missouri-sampling-points" title="Link to this heading">#</a></h2>
+<p>A fair comparison uses the same reconstruction, interval, temporal estimator, and spatial sampling method for all sites. The following table contains 72 requested rows: 24 months for each of three points.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">month_windows</span><span class="p">,</span> <span class="n">SITES</span>
+
+<span class="n">source_multi</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">load_merra</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2022-01-01'</span><span class="p">))</span>
+<span class="n">pm_multi</span> <span class="o">=</span> <span class="n">source_multi</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">reconstruct_pm25</span><span class="p">)</span>
+<span class="n">scale_multi</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">source_multi</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'DUSMASS25'</span><span class="p">)</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">()</span>
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span>
+    <span class="n">pm_multi</span><span class="p">,</span> <span class="s1">'PM25'</span><span class="p">,</span> <span class="n">month_windows</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2022-01-01'</span><span class="p">),</span> <span class="n">SITES</span><span class="p">,</span> <span class="n">scale_multi</span><span class="p">,</span>
+<span class="p">))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)</span> <span class="o">==</span> <span class="mi">72</span>
+<span class="n">monthly</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'results/missouri_monthly_pm25.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">wide</span> <span class="o">=</span> <span class="n">monthly</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s1">'start'</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s1">'site'</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s1">'value'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Equal-month means (µg/m³)'</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">year</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Equal-month means (µg/m³)
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>site</th>
+      <th>Columbia</th>
+      <th>Kansas_City</th>
+      <th>St_Louis</th>
+    </tr>
+    <tr>
+      <th>start</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2020</th>
+      <td>9.34</td>
+      <td>10.05</td>
+      <td>10.08</td>
+    </tr>
+    <tr>
+      <th>2021</th>
+      <td>9.89</td>
+      <td>9.93</td>
+      <td>10.49</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<figure class="align-center" id="ch07-fig-missouri-monthly-pm25">
+<a class="reference internal image-reference" href="../_images/missouri_monthly_pm25.png"><img alt="The three Missouri points share several summer peaks but differ in monthly magnitude." src="../_images/missouri_monthly_pm25.png" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.10 </span><span class="caption-text">Monthly MERRA-2 PM2.5 estimates at three Missouri sampling points in 2020 and 2021.</span><a class="headerlink" href="#ch07-fig-missouri-monthly-pm25" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Giving each month equal weight, the Columbia estimate rose from 9.34 µg/m³ in 2020 to 9.89 µg/m³ in 2021. At Kansas City it fell from 10.05 to 9.93 µg/m³. A single statewide average could obscure those different directions.</p>
+<p>These points are labeled with city names for readability. They are not city-wide averages. At MERRA-2’s coarse grid, a point may represent regional conditions and may not resolve traffic corridors or neighborhood differences. The catalog reports a grid of approximately 0.5° latitude by 0.625° longitude, with non-square nominal dimensions <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id258" title="Ronald Gelaro, Will McCarty, Max J. Suárez, Ricardo Todling, Andrea Molod, Lawrence Takacs, Cynthia A. Randles, Anton Darmenov, Michael G. Bosilovich, Rolf Reichle, Krzysztof Wargan, Lawrence Coy, Richard Cullather, Clara Draper, Santha Akella, Virginie Buchard, Austin Conaty, Arlindo M. da Silva, Wei Gu, Gi-Kong Kim, Randal Koster, Robert Lucchesi, Dagmar Merkova, Jon Eric Nielsen, Gary Partyka, Steven Pawson, William Putman, Michele Rienecker, Siegfried D. Schubert, Meta Sienkiewicz, and Bin Zhao. The Modern-Era Retrospective Analysis for Research and Applications, Version 2 (MERRA-2). Journal of Climate, 30(14):5419–5454, 2017. URL: https://doi.org/10.1175/JCLI-D-16-0758.1, doi:10.1175/jcli-d-16-0758.1.">Gelaro <em>et al.</em>, 2017</a>, <a class="reference internal" href="../References.html#id247" title="Global Modeling and Assimilation Office and Steven Pawson. MERRA-2 tavg1_2d_aer_nx: 2d,1-Hourly,Time-averaged,Single-Level,Assimilation,Aerosol Diagnostics V5.12.4. 2015. doi:10.5067/KLICLTZ8EM9D.">Global Modeling and Assimilation Office and Pawson, 2015</a>]</span>.</p>
+<p>Avoid interpreting a city ranking as a population or traffic effect without additional evidence. A point can lie near a particular source, and regional meteorology and model support can dominate the comparison.</p>
+</section>
+<section id="adding-ghap-without-hiding-the-unit-decision">
+<h2><span class="section-number">7.5.4. </span>Adding GHAP without Hiding the Unit Decision<a class="headerlink" href="#adding-ghap-without-hiding-the-unit-decision" title="Link to this heading">#</a></h2>
+<p>GHAP provides a documented 1 km daily derived PM2.5 product for 2017–2022 <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id248" title="Jing Wei, Zhanqing Li, Alexei Lyapustin, Jun Wang, Oleg Dubovik, Joel Schwartz, Lin Sun, Chi Li, Song Liu, and Tong Zhu. First close insight into global daily gapless 1 km PM2.5 pollution, variability, and health impact. Nature Communications, 14(1):8349, December 2023. doi:10.1038/s41467-023-43862-3.">Wei <em>et al.</em>, 2023</a>, <a class="reference internal" href="../References.html#id269" title="Open Earth Engine Community Catalog. Global High Air Pollutants (GHAP) PM2.5 Concentrations (2017–2022). URL: https://gee-community-catalog.org/projects/ghap.">Open Earth Engine Community Catalog, n.d.</a>]</span>. Before comparing it with MERRA-2, resolve its ingestion-scale interpretation as discussed in <a class="reference internal" href="GeoData_C07S03.html#ch07-units"><span class="std std-ref">Units, Scale Factors, and PM2.5 Reconstruction</span></a>.</p>
+<p>Leave <code class="docutils literal notranslate"><span class="pre">GHAP_FACTOR</span></code> unset while the scale is unresolved. The January 2020 check covers one Version 1 image. Before extending a verified factor through 2021, check the release and encoding for both years.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">GHAP_ID</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+
+<span class="n">factor_text</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'GHAP_FACTOR'</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">factor_text</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'GHAP comparison skipped: complete the scale audit, then set GHAP_FACTOR.'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">factor_text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">factor</span><span class="p">)</span> <span class="ow">or</span> <span class="n">factor</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'GHAP_FACTOR must be finite and positive.'</span><span class="p">)</span>
+    <span class="n">ghap_raw</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span>
+        <span class="n">ee</span><span class="o">.</span><span class="n">ImageCollection</span><span class="p">(</span><span class="n">GHAP_ID</span><span class="p">)</span><span class="o">.</span><span class="n">filterDate</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2022-01-01'</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">ghap</span> <span class="o">=</span> <span class="n">ghap_raw</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">image</span><span class="p">:</span> <span class="p">(</span>
+        <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'b1'</span><span class="p">)</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">factor</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'PM25'</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">copyProperties</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">[</span><span class="s1">'system:time_start'</span><span class="p">])</span>
+    <span class="p">))</span>
+    <span class="n">ghap_scale</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">ghap_raw</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'b1'</span><span class="p">)</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">()</span>
+    <span class="n">ghap_frame</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span>
+        <span class="n">ghap</span><span class="p">,</span> <span class="s1">'PM25'</span><span class="p">,</span> <span class="n">month_windows</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2022-01-01'</span><span class="p">),</span> <span class="n">SITES</span><span class="p">,</span> <span class="n">ghap_scale</span><span class="p">,</span>
+    <span class="p">))</span>
+    <span class="n">ghap_frame</span><span class="p">[</span><span class="s1">'asset'</span><span class="p">]</span> <span class="o">=</span> <span class="n">GHAP_ID</span>
+    <span class="n">ghap_frame</span><span class="p">[</span><span class="s1">'source_band'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'b1'</span>
+    <span class="n">ghap_frame</span><span class="p">[</span><span class="s1">'applied_factor'</span><span class="p">]</span> <span class="o">=</span> <span class="n">factor</span>
+    <span class="n">ghap_frame</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'results/ghap_monthly_pm25.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>GHAP comparison skipped: complete the scale audit, then set GHAP_FACTOR.
+</pre></div>
+</div>
+</div>
+</div>
+<p>Supplying a factor does not itself validate it. Keep a separate provenance record explaining why it was chosen.</p>
+</section>
+<section id="reading-product-disagreement">
+<h2><span class="section-number">7.5.5. </span>Reading Product Disagreement<a class="headerlink" href="#reading-product-disagreement" title="Link to this heading">#</a></h2>
+<p>Differences can concern magnitude, timing, or extremes:</p>
+<ul class="simple">
+<li><p>A constant scale factor changes magnitude but cannot shift the month of a peak.</p></li>
+<li><p>A different chemical reconstruction can alter seasonality when an omitted component varies seasonally.</p></li>
+<li><p>Different spatial support can smooth or emphasize local gradients.</p></li>
+<li><p>Different time sampling can change the representation of short episodes.</p></li>
+</ul>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+
+<span class="c1"># Three synthetic monthly PM2.5 series for two years</span>
+<span class="n">months</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2020-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">product_a</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>       <span class="c1"># peaks in July</span>
+<span class="n">product_b</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">product_a</span>                                 <span class="c1"># same timing, twice the magnitude</span>
+<span class="n">product_c</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="mi">9</span><span class="p">)</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>      <span class="c1"># peaks in January</span>
+
+<span class="c1"># One constant multiplier per product, chosen to match the mean of product A</span>
+<span class="n">b_scaled</span> <span class="o">=</span> <span class="n">product_b</span> <span class="o">*</span> <span class="n">product_a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">product_b</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">c_scaled</span> <span class="o">=</span> <span class="n">product_c</span> <span class="o">*</span> <span class="n">product_a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">product_c</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<figure class="align-center" id="ch07-fig-scale-phase">
+<a class="reference internal image-reference" href="../_images/pm25_scale_vs_phase.png"><img alt="Rescaling aligns one product with the reference while another retains a shifted peak." src="../_images/pm25_scale_vs_phase.png" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.11 </span><span class="caption-text">Three synthetic monthly PM2.5 series as supplied (a) and after one constant multiplier each, chosen to match the mean of product A (b).</span><a class="headerlink" href="#ch07-fig-scale-phase" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p><a class="reference internal" href="#ch07-fig-scale-phase"><span class="std std-numref">Fig. 7.11</span></a> uses synthetic series, not real data. Product B differs from product A only by a constant factor of 2, so one multiplier makes them identical in panel (b). Product C has a similar mean after rescaling but peaks in January instead of July, and no constant multiplier can move a peak. A disagreement in timing therefore points to a different cause, such as a different reconstruction, spatial support, or time sampling, and not to a unit or scale problem.</p>
+<p>For a quantitative comparison, first match the interval and requested quantity. A finer-grid point estimate and a coarse-cell estimate are still not identical spatial supports. If the objective is a coarse-area comparison, aggregate the finer product to the same support rather than treating a nearest-cell extraction as fully equivalent <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../References.html#id266" title="Carol A Gotway and Linda J Young. Combining Incompatible Spatial Data. Journal of the American Statistical Association, 97(458):632–648, 2002. URL: https://doi.org/10.1198/016214502760047140, doi:10.1198/016214502760047140.">Gotway and Young, 2002</a>]</span>.</p>
+</section>
+<section id="which-midnight-defines-a-day">
+<h2><span class="section-number">7.5.6. </span>Which Midnight Defines a Day?<a class="headerlink" href="#which-midnight-defines-a-day" title="Link to this heading">#</a></h2>
+<p>A field team in Columbia records a July 7 observation in local time. The MERRA-2 table uses UTC. In July 2020, midnight in Columbia occurred at 05:00 UTC. The two July 7 windows share 19 hours, with five hours unique to each.</p>
+<p>Keep the same sampling point, reconstruction and illustrative threshold of 15 µg/m³. Change only the day boundary. Predict whether the number of flagged days and the list of flagged dates must change together.</p>
+<p>The <a class="reference download internal" download="" href="../_downloads/463b7ddb20f3e7d9c921c0d2a0e84e8d/columbia_pm25_day_windows.csv"><code class="xref download docutils literal notranslate"><span class="pre">daily</span> <span class="pre">extract</span></code></a> contains <strong>62 rows for 31 calendar labels</strong>. Each label has a UTC day and an America/Chicago day, with both intervals recorded in UTC. All 31 pairs have 24 valid hourly fields on each side. The pairs compare different windows of the same data. The local calculation includes the first five UTC hours of August 1 to complete July 31 in Missouri. The code below keeps dates with 24 valid hourly fields under both definitions.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">daily</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/columbia_pm25_day_windows.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">"period"</span><span class="p">])</span>
+<span class="n">daily</span><span class="p">[</span><span class="s2">"complete"</span><span class="p">]</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"ug_m3"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">"n_valid"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">24</span><span class="p">))</span>
+<span class="n">paired</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"period"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"day_zone"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"complete"</span><span class="p">)</span>
+<span class="n">paired</span> <span class="o">=</span> <span class="n">paired</span><span class="p">[[</span><span class="s2">"UTC"</span><span class="p">,</span> <span class="s2">"America/Chicago"</span><span class="p">]]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2020-07-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">31</span><span class="p">))</span>
+<span class="n">flags</span> <span class="o">=</span> <span class="n">paired</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">switched</span> <span class="o">=</span> <span class="n">flags</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">flags</span><span class="p">[</span><span class="s2">"UTC"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">flags</span><span class="p">[</span><span class="s2">"America/Chicago"</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Paired days:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">flags</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flags</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">display</span><span class="p">(</span><span class="n">paired</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">switched</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Paired days: 31
+day_zone
+UTC                8
+America/Chicago    8
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>day_zone</th>
+      <th>UTC</th>
+      <th>America/Chicago</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2020-07-07</th>
+      <td>15.66</td>
+      <td>14.85</td>
+    </tr>
+    <tr>
+      <th>2020-07-20</th>
+      <td>13.48</td>
+      <td>16.61</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<figure class="align-center" id="ch07-day-clock">
+<a class="reference internal image-reference" href="../_images/columbia_day_boundary.png"><img alt="July 7 and July 20 switch threshold status when midnight moves from UTC to local time." src="../_images/columbia_day_boundary.png" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.12 </span><span class="caption-text">Daily reconstructed MERRA-2 PM2.5 at the Columbia point. The shaded dates change classification when the day boundary moves. Each series has 31 complete days, defined by UTC or Chicago midnight.</span><a class="headerlink" href="#ch07-day-clock" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Both series in <a class="reference internal" href="#ch07-day-clock"><span class="std std-numref">Fig. 7.12</span></a> have <strong>eight days above 15 µg/m³</strong>. On July 7 the UTC mean is 15.66 and the local mean is 14.85 µg/m³. On July 20 the UTC mean is 13.48 and the local mean is 16.61 µg/m³.</p>
+<p>If a study links these flags to a local event log, matching the monthly total would miss two date mismatches. Define the day before joining records. For other months use time-zone rules, since a local day can have 23 or 25 hours when clocks change.</p>
+</section>
+<section id="interpretation-limits">
+<h2><span class="section-number">7.5.7. </span>Interpretation Limits<a class="headerlink" href="#interpretation-limits" title="Link to this heading">#</a></h2>
+<p>A two-year mean is a descriptive summary of the selected estimate. It is not automatically a long-term trend (climate practice uses 30-year periods for normals <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id275" title="World Meteorological Organization. WMO Guidelines on the Calculation of Climate Normals, WMO-No. 1203. 2017. URL: https://library.wmo.int/idurl/4/55797.">World Meteorological Organization, 2017</a>]</span>), a health-risk estimate, or a regulatory compliance measure. In the United States, compliance is judged from regulatory monitors using design values, which are three-year averages <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../References.html#id277" title="U.S. Environmental Protection Agency. 40 CFR Part 50, Appendix N. Interpretation of the National Ambient Air Quality Standards for PM2.5. URL: https://www.law.cornell.edu/cfr/text/40/appendix-N_to_part_50.">U.S. Environmental Protection Agency, n.d.</a>, <a class="reference internal" href="../References.html#id276" title="U.S. Environmental Protection Agency. Air Quality Design Values. URL: https://www.epa.gov/air-trends/air-quality-design-values.">U.S. Environmental Protection Agency, n.d.</a>]</span>. This chapter does not use satellite-derived or reanalysis values to certify compliance. Such conclusions require the appropriate monitoring data, temporal definitions, and governing methods. Section <a class="reference internal" href="GeoData_C07S10.html"><span class="doc std std-doc">7.10</span></a> covers validation against monitors.</p>
+</section>
+<section id="key-ideas">
+<h2><span class="section-number">7.5.8. </span>Key Ideas<a class="headerlink" href="#key-ideas" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Present concentration and coverage together.</p></li>
+<li><p>Use consistent definitions for multi-site comparisons.</p></li>
+<li><p>A constant multiplier cannot explain a phase difference in seasonality.</p></li>
+<li><p>Distinguish point samples, regional estimates, and city-wide statistics in every figure caption.</p></li>
+<li><p>A compliance statement needs regulatory monitors and design values, not a reanalysis value.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="GeoData_C07S04.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.4. </span>Temporal Aggregation and Observation Coverage</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="GeoData_C07S06.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.6. </span>Sentinel-5P and Tropospheric NO₂ Columns</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.5.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#daily-variability-and-monthly-structure">7.5.2. Daily Variability and Monthly Structure</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-count-complete-days-above-an-illustrative-threshold">7.5.2.1. Example: Count Complete Days Above an Illustrative Threshold</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparing-three-missouri-sampling-points">7.5.3. Comparing Three Missouri Sampling Points</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-ghap-without-hiding-the-unit-decision">7.5.4. Adding GHAP without Hiding the Unit Decision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-product-disagreement">7.5.5. Reading Product Disagreement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-midnight-defines-a-day">7.5.6. Which Midnight Defines a Day?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-limits">7.5.7. Interpretation Limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.5.8. Key Ideas</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

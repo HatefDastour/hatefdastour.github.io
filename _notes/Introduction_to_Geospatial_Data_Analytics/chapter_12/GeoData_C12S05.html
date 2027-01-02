@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>12.5. Applied Random Forest Land-Cover Mapping &#8212; Introduction to Geospatial Data Analytics</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=3ec82ff3" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_12/GeoData_C12S05';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="12.6. Confusion Matrices and Accuracy" href="GeoData_C12S06.html" />
+    <link rel="prev" title="12.4. Random Forest Classification" href="GeoData_C12S04.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Geospatial Data Analytics - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Geospatial Data Analytics - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/GeoData_C01.html">1. Foundations: Questions, Data Models, and Reference Systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S01.html">1.1. What is Geospatial Data Engineering?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S02.html">1.2. Geospatial Data Models — Vector and Raster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S03.html">1.3. Vector Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S04.html">1.4. Raster Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S05.html">1.5. Sources of Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S06.html">1.6. Creating New Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S07.html">1.7. Spatial Data Quality and Metadata</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/GeoData_C02.html">2. Foundations of Spatial Representation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S01.html">2.1. Basic Definitions and Concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S02.html">2.2. Understanding Coordinate Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S03.html">2.3. Map Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S04.html">2.4. Cylindrical Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S05.html">2.5. Conic Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S06.html">2.6. Azimuthal Projections</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/GeoData_C03.html">3. Files, Conversion, and Spatial Databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S01.html">3.1. Geospatial File Formats: Foundations and GeoJSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S02.html">3.2. The ESRI Shapefile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S03.html">3.3. GeoPackage and File Geodatabases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S04.html">3.4. KML and GML</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S05.html">3.5. OpenStreetMap Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S06.html">3.6. Choosing and Converting Between Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S07.html">3.7. Spatial Database Systems: PostGIS and SpatiaLite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S08.html">3.8. Geospatial ETL, Open Data, and Licensing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/GeoData_C04.html">4. Vector Data Operations and Spatial Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S01.html">4.1. Vector Data Types and Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S02.html">4.2. Geometric Operations and Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S03.html">4.3. Attribute and Spatial Joins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S04.html">4.4. Vector Overlay Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S05.html">4.5. Applied Spatial Analysis Workflows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S06.html">4.6. Geometry Validation and Quality Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S07.html">4.7. Vector–Raster Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S08.html">4.8. Reproducible Spatial Workflows</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/GeoData_C05.html">5. Network Analysis and Spatial Networks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S01.html">5.1. Network Fundamentals and Data Acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S02.html">5.2. Query Scope and Network Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S03.html">5.3. Network Metrics and Centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S04.html">5.4. Routing and Shortest Paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S05.html">5.5. Accessibility and Service Areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S06.html">5.6. Urban Comparison and Network Outputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/GeoData_C06.html">6. Introduction to Remote Sensing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S01.html">6.1. What is Remote Sensing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S02.html">6.2. Radiometric Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S03.html">6.3. Spatial Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S04.html">6.4. Spectral Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S05.html">6.5. Temporal Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S06.html">6.6. Understanding Remote Sensing Images</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_07/GeoData_C07.html">7. Remote Sensing and Air Quality Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S01.html">7.1. Atmospheric Measurements and Air Quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S02.html">7.2. Atmospheric Datasets and the Python Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S03.html">7.3. Units, Scale Factors, and PM2.5 Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S04.html">7.4. Temporal Aggregation and Observation Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S05.html">7.5. PM2.5 Time Series and Spatial Comparisons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S06.html">7.6. Sentinel-5P and Tropospheric NO₂ Columns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S07.html">7.7. NO₂ Time Series, Maps, and Multi-Location Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S08.html">7.8. Seasonal Means and the Weighting of Observations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S09.html">7.9. Cross-Year Seasons, Climatologies, and Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S10.html">7.10. Validation, Uncertainty, and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_08/GeoData_C08.html">8. Spectral Indices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S01.html">8.1. Spectral Signatures and Band Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S02.html">8.2. Preparing Imagery for Index Calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S03.html">8.3. Designing and Interpreting Spectral Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S04.html">8.4. Vegetation Indices I: NDVI and GNDVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S05.html">8.5. Vegetation Indices II: SAVI and EVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S06.html">8.6. Moisture Indices: NDMI and LSWI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S07.html">8.7. Open-Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S08.html">8.8. Extended Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S09.html">8.9. Snow and Ice Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S10.html">8.10. Thresholds, Classification, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S11.html">8.11. Applied Workflow: Seasonal Indices near Calgary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S12.html">8.12. From Index Maps to Meaningful Change</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_09/GeoData_C09.html">9. Climate, Surface Temperature, and Drought</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S01.html">9.1. Climate Variables and Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S02.html">9.2. Air Temperature and Climate Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S03.html">9.3. Precipitation: Totals and Temporal Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S04.html">9.4. Wind Components and Wind Speed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S05.html">9.5. Satellite Land Surface Temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S06.html">9.6. Urban Heat Islands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S07.html">9.7. Vegetation, Surface Temperature, and Agricultural Stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S08.html">9.8. Drought Indices and Time Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S09.html">9.9. Applied Drought Monitoring with gridMET</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S10.html">9.10. Integrated Monitoring and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_10/GeoData_C10.html">10. Wildfire Monitoring and Burned-Area Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S01.html">10.1. Wildfire Observations and Study Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S02.html">10.2. NBR, dNBR, and Relative Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S03.html">10.3. Preparing Landsat and Sentinel-2 Imagery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S04.html">10.4. Applied Landsat Burn-Change Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S05.html">10.5. Sentinel-2 Burn-Change Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S06.html">10.6. Vegetation Change and Recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S07.html">10.7. Moisture and Water in Fire Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S08.html">10.8. Specialized Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S09.html">10.9. Multi-Index Fire Assessment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S10.html">10.10. Optical Time Series and Apparent Fire Progression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S11.html">10.11. Active-Fire Detections and Persistence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S12.html">10.12. Validation, Uncertainty, and Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_11/GeoData_C11.html">11. Elevation and Terrain Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S01.html">11.1. Elevation Models and Vertical Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S02.html">11.2. Elevation Sources and Grid Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S03.html">11.3. Slope and Aspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S04.html">11.4. Hillshade and Terrain Illumination</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S05.html">11.5. Applied Terrain Derivatives with Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S06.html">11.6. Terrain Roughness and Local Relief</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S07.html">11.7. Drainage Direction and Contributing Area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S08.html">11.8. Topographic Wetness Index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S09.html">11.9. Topographic Position at Multiple Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S10.html">11.10. Landform Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S11.html">11.11. Applying Terrain Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S12.html">11.12. Validation and Terrain-Analysis Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="GeoData_C12.html">12. Machine Learning for Land-Cover Classification</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S01.html">12.1. Classification Questions and Class Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S02.html">12.2. Imagery and Predictor Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S03.html">12.3. Reference Labels and Spatial Separation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S04.html">12.4. Random Forest Classification</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">12.5. Applied Random Forest Land-Cover Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S06.html">12.6. Confusion Matrices and Accuracy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S07.html">12.7. Comparing Random Forest, CART, and SVM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S08.html">12.8. Clustering and Unsupervised Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S09.html">12.9. Clustering in Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S10.html">12.10. Model Interpretation, Area, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S11.html">12.11. Comparing Classified Maps Through Time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C12S12.html">12.12. Validation and Classification Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../Study_Guide.html">13. Study Guide and Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">14. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Applied Random Forest Land-Cover Mapping</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">12.5.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-random-forest-with-public-proxy-labels">12.5.2. Example: Random Forest with Public Proxy Labels</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-plot-the-classification">12.5.2.1. Example: Plot the Classification</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-independent-reference-sites">12.5.3. Optional: Independent Reference Sites</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#train-and-map">12.5.4. Train and Map</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="applied-random-forest-land-cover-mapping">
+<span id="ch12-rf-workflow"></span><h1><span class="section-number">12.5. </span>Applied Random Forest Land-Cover Mapping<a class="headerlink" href="#applied-random-forest-land-cover-mapping" title="Link to this heading">#</a></h1>
+<section id="learning-objectives">
+<h2><span class="section-number">12.5.1. </span>Learning Objectives<a class="headerlink" href="#learning-objectives" title="Link to this heading">#</a></h2>
+<p>After studying this section, you should be able to:</p>
+<ol class="arabic simple">
+<li><p>Sample predictors from separately assigned training and test sites.</p></li>
+<li><p>Train and apply an Earth Engine random forest using a consistent feature schema.</p></li>
+<li><p>Check missing classes and preserve separate sites for final assessment.</p></li>
+</ol>
+</section>
+<section id="example-random-forest-with-public-proxy-labels">
+<h2><span class="section-number">12.5.2. </span>Example: Random Forest with Public Proxy Labels<a class="headerlink" href="#example-random-forest-with-public-proxy-labels" title="Link to this heading">#</a></h2>
+<p>The shared module supplies the setup from <a class="reference internal" href="GeoData_C12S02.html"><span class="doc std std-doc">Section 12.2</span></a>. This example adapts the WorldCover-label workflow from the accompanying lab without requiring a private asset. It builds 2021 predictors to match WorldCover v200, remaps the classes described in <a class="reference internal" href="GeoData_C12S03.html"><span class="doc std std-doc">Section 12.3</span></a>, and assigns 2 km blocks to partitions <strong>before</strong> drawing stratified pixels. The deterministic block pattern is illustrative; adjacent blocks are not buffered, and the split does not establish spatial independence.</p>
+<p>WorldCover is itself a classification derived partly from Sentinel imagery. Training and evaluating against it measures agreement with that product, not independent land-cover accuracy. Snow and bare/sparse pixels are excluded from the proxy sample, but the trained model still assigns every valid predictor pixel to one of the three teaching classes.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="geo-c12-worldcover-codes">
+<caption><span class="caption-number">Table 12.6 </span><span class="caption-text">Converting the 2021 WorldCover v200 Map band to teaching classes</span><a class="headerlink" href="#geo-c12-worldcover-codes" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Original codes</p></th>
+<th class="head"><p>WorldCover labels</p></th>
+<th class="head"><p>Training label</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>80</p></td>
+<td><p>Permanent water bodies</p></td>
+<td><p>0 — Water</p></td>
+</tr>
+<tr class="row-odd"><td><p>10, 20, 30, 40</p></td>
+<td><p>Tree cover, shrubland, grassland, cropland</p></td>
+<td><p>1 — Vegetation</p></td>
+</tr>
+<tr class="row-even"><td><p>90, 95, 100</p></td>
+<td><p>Herbaceous wetland, mangroves, moss and lichen</p></td>
+<td><p>1 — Vegetation</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p>Built-up</p></td>
+<td><p>2 — Built-up</p></td>
+</tr>
+<tr class="row-even"><td><p>60, 70</p></td>
+<td><p>Bare or sparse vegetation, snow and ice</p></td>
+<td><p>Masked</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The source codes come from ESA WorldCover <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id230" title="Google Earth Engine Data Catalog. ESA WorldCover 10 m v200. URL: https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200 (visited on 2027-01-01).">Google Earth Engine Data Catalog, n.d.</a>]</span>. The grouping is a teaching choice. With no default value, <code class="docutils literal notranslate"><span class="pre">remap</span></code> masks unmatched codes. A bare gravel lot therefore contributes no label to training or evaluation. At prediction time the classifier sees only the predictor bands, so it still assigns the lot to one of the three classes if those bands are valid. Check excluded surfaces separately before interpreting class areas.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+
+<span class="n">ee</span><span class="o">.</span><span class="n">Initialize</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="n">my_project_id</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_12.pyfiles.classification_setup</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">roi</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">projection</span><span class="p">,</span> <span class="n">feature_names</span><span class="p">,</span> <span class="n">make_predictors</span><span class="p">,</span> <span class="n">proxy_example</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">demo_predictors</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">make_predictors</span><span class="p">(</span><span class="s2">"2021-06-01"</span><span class="p">,</span> <span class="s2">"2021-09-01"</span><span class="p">)</span>
+<span class="n">worldcover</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">ImageCollection</span><span class="p">(</span><span class="s2">"ESA/WorldCover/v200"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"Map"</span><span class="p">)</span>
+<span class="n">demo_labels</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">worldcover</span><span class="o">.</span><span class="n">remap</span><span class="p">(</span>
+        <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"class_id"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">toByte</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="n">block_projection</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Projection</span><span class="p">(</span><span class="s2">"EPSG:32612"</span><span class="p">,</span> <span class="p">[</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">block_xy</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="o">.</span><span class="n">pixelCoordinates</span><span class="p">(</span><span class="n">block_projection</span><span class="p">)</span>
+<span class="n">fold</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">block_xy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">block_xy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mi">23</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mod</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">demo_stack</span> <span class="o">=</span> <span class="n">demo_predictors</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">demo_labels</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_proxy_blocks</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">points_per_class</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="n">demo_stack</span><span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">stratifiedSample</span><span class="p">(</span>
+        <span class="n">numPoints</span><span class="o">=</span><span class="n">points_per_class</span><span class="p">,</span>
+        <span class="n">classBand</span><span class="o">=</span><span class="s2">"class_id"</span><span class="p">,</span>
+        <span class="n">region</span><span class="o">=</span><span class="n">roi</span><span class="p">,</span>
+        <span class="n">projection</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+        <span class="n">tileScale</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+        <span class="n">geometries</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">aggregate_histogram</span><span class="p">(</span><span class="s2">"class_id"</span><span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">counts</span> <span class="ow">or</span> <span class="p">{</span><span class="nb">float</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">}</span> <span class="o">!=</span> <span class="p">{</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">}:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> proxy sample must contain all three classes: </span><span class="si">{</span><span class="n">counts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> proxy sample counts:"</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">samples</span>
+
+<span class="n">demo_training</span> <span class="o">=</span> <span class="n">sample_proxy_blocks</span><span class="p">(</span><span class="n">fold</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="s2">"Training"</span><span class="p">)</span>
+<span class="n">demo_validation</span> <span class="o">=</span> <span class="n">sample_proxy_blocks</span><span class="p">(</span>
+    <span class="n">fold</span><span class="o">.</span><span class="n">gte</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">And</span><span class="p">(</span><span class="n">fold</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="s2">"Validation"</span>
+<span class="p">)</span>
+<span class="n">demo_testing</span> <span class="o">=</span> <span class="n">sample_proxy_blocks</span><span class="p">(</span><span class="n">fold</span><span class="o">.</span><span class="n">gte</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">44</span><span class="p">,</span> <span class="s2">"Test"</span><span class="p">)</span>
+
+<span class="n">demo_classifier</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Classifier</span><span class="o">.</span><span class="n">smileRandomForest</span><span class="p">(</span>
+    <span class="n">numberOfTrees</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">(</span>
+    <span class="n">features</span><span class="o">=</span><span class="n">demo_training</span><span class="p">,</span>
+    <span class="n">classProperty</span><span class="o">=</span><span class="s2">"class_id"</span><span class="p">,</span>
+    <span class="n">inputProperties</span><span class="o">=</span><span class="n">feature_names</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">demo_classified</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">demo_predictors</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">demo_classifier</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"class_id"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">demo_class_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Water"</span><span class="p">,</span> <span class="s2">"Vegetation"</span><span class="p">,</span> <span class="s2">"Built-up"</span><span class="p">]</span>
+<span class="n">demo_colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#2878b5"</span><span class="p">,</span> <span class="s2">"#4daf4a"</span><span class="p">,</span> <span class="s2">"#e34a33"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Training proxy sample counts: {'0': 600, '1': 600, '2': 600}
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Validation proxy sample counts: {'0': 300, '1': 300, '2': 300}
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Test proxy sample counts: {'0': 300, '1': 300, '2': 300}
+</pre></div>
+</div>
+</div>
+</div>
+<p>The sample contains <strong>1,800 training pixels, 900 validation pixels, and 900 test pixels</strong>. Each class contributes one third of each partition. That balance follows from the sampling design and tells us little about the area occupied by each class. Compare these proportions with the mapped areas in <a class="reference internal" href="GeoData_C12S10.html"><span class="doc std std-doc">Section 12.10</span></a>.</p>
+<p>Each partition requests up to the stated number of pixels <strong>per class</strong>; fewer can be returned. Inspect the printed counts, spatial coverage, and labels. The sample is deliberately class-stratified, so its unweighted agreement is not a map-wide accuracy estimate. The validation partition is used for comparison; keep the test partition untouched until the model is selected.</p>
+<section id="example-plot-the-classification">
+<h3><span class="section-number">12.5.2.1. </span>Example: Plot the Classification<a class="headerlink" href="#example-plot-the-classification" title="Link to this heading">#</a></h3>
+<p>The following figure compares natural color and the 2021 random-forest prediction. The display is sampled at approximately 90 m; sampling and subsequent area calculations use the 10 m analysis grid.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_08.pyfiles.spectral_figures</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_bands</span>
+
+<span class="n">display</span> <span class="o">=</span> <span class="n">demo_predictors</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="s2">"red"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">,</span> <span class="s2">"blue"</span><span class="p">])</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">demo_classified</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">fetch_bands</span><span class="p">(</span><span class="n">display</span><span class="p">,</span> <span class="p">[</span><span class="s2">"red"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">,</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="s2">"class_id"</span><span class="p">],</span> <span class="n">roi</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
+<span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dstack</span><span class="p">([</span><span class="n">data</span><span class="p">[</span><span class="s2">"red"</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"green"</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"blue"</span><span class="p">]])</span> <span class="o">/</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">rgba</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">rgb</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rgb</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)])</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="full-width docutils">
+<figure class="align-center" id="fig-ch12-random-forest-map">
+<a class="reference internal image-reference" href="../_images/GeoData_C12S05_random_forest.png"><img alt="A three-class prediction partitions the valid Calgary image into water, vegetation and built-up areas." src="../_images/GeoData_C12S05_random_forest.png" style="width: 850px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 12.2 </span><span class="caption-text">Summer 2021 Sentinel-2 imagery and a three-class random-forest prediction trained with WorldCover proxy labels near Calgary. Colors describe predicted classes, not independently verified land cover.</span><a class="headerlink" href="#fig-ch12-random-forest-map" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</div>
+<p>The three training classes each contribute 600 pixels. Does that mean water covers one third of the map? Compare the river with the surrounding neighborhoods, then check the mapped areas in <a class="reference internal" href="GeoData_C12S10.html"><span class="doc std std-doc">Section 12.10</span></a>. Equal sample counts reflect our sampling choices.</p>
+</section>
+</section>
+<section id="optional-independent-reference-sites">
+<h2><span class="section-number">12.5.3. </span>Optional: Independent Reference Sites<a class="headerlink" href="#optional-independent-reference-sites" title="Link to this heading">#</a></h2>
+<p>For an assessment against independent observations, use the 2023 <code class="docutils literal notranslate"><span class="pre">predictors</span></code> from <a class="reference internal" href="GeoData_C12S02.html"><span class="doc std std-doc">Section 12.2</span></a> and prepare an Earth Engine table asset containing nonoverlapping reference sites for the same area and season. Each feature must have:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">class_id</span></code>: integer 0 = water, 1 = vegetation, or 2 = built-up;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">site_id</span></code>: a non-null identifier for the field, polygon, or site;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">partition</span></code>: <code class="docutils literal notranslate"><span class="pre">train</span></code> or <code class="docutils literal notranslate"><span class="pre">test</span></code>, assigned to entire spatially separated sites or blocks before pixel sampling. An additional <code class="docutils literal notranslate"><span class="pre">validation</span></code> partition is needed for the model comparison in <a class="reference internal" href="GeoData_C12S07.html"><span class="doc std std-doc">Section 12.7</span></a>.</p></li>
+</ul>
+<p>Replace the asset path below. The example uses a fixed model, so the test sites must not have been used to choose its settings. Site-ID checks do not prove that different sites are geographically independent; inspect their geometry, separation, dates, and labels separately.</p>
+<p><strong>Optional template for independent reference sites</strong></p>
+<p>The public example uses WorldCover labels. The optional template illustrates a separate assessment with independent sites.</p>
+<p><strong>How the three partitions are used</strong></p>
+<ol class="arabic simple">
+<li><p>Training sites determine the fitted model. The split keeps each site in one partition. Geographic separation also matters when nearby observations resemble one another <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id202" title="David R. Roberts, Volker Bahn, Simone Ciuti, Mark S. Boyce, Jane Elith, Gurutzeta Guillera-Arroita, Severin Hauenstein, José J. Lahoz-Monfort, Boris Schröder, Wilfried Thuiller, David I. Warton, Brendan A. Wintle, Florian Hartig, and Carsten F. Dormann. Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8):913–929, 2017. doi:10.1111/ecog.02881.">Roberts <em>et al.</em>, 2017</a>]</span>.</p></li>
+<li><p>Validation sites guide model selection. <a class="reference internal" href="GeoData_C12S06.html"><span class="doc std std-doc">Section 12.6</span></a> explains how to read a confusion matrix, and <a class="reference internal" href="GeoData_C12S07.html"><span class="doc std std-doc">Section 12.7</span></a> compares candidates.</p></li>
+<li><p>Test sites provide a final assessment after the model and settings are fixed. If the test result guides another choice, those sites have become part of validation.</p></li>
+</ol>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reference_asset</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Replace None with your reference asset ID.</span>
+<span class="k">if</span> <span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reference_asset"</span><span class="p">):</span>
+    <span class="n">predictors</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">make_predictors</span><span class="p">(</span><span class="s2">"2023-06-01"</span><span class="p">,</span> <span class="s2">"2023-09-01"</span><span class="p">)</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span>
+        <span class="n">reference_asset</span>
+    <span class="p">)</span>
+    <span class="n">train_sites</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">ee</span><span class="o">.</span><span class="n">Filter</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"partition"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">))</span><span class="o">.</span><span class="n">filterBounds</span><span class="p">(</span><span class="n">roi</span><span class="p">)</span>
+    <span class="n">test_sites</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">ee</span><span class="o">.</span><span class="n">Filter</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"partition"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">))</span><span class="o">.</span><span class="n">filterBounds</span><span class="p">(</span><span class="n">roi</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sites</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">train_sites</span><span class="p">),</span> <span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">test_sites</span><span class="p">)]:</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">sites</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+        <span class="n">complete</span> <span class="o">=</span> <span class="n">sites</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">ee</span><span class="o">.</span><span class="n">Filter</span><span class="o">.</span><span class="n">notNull</span><span class="p">([</span><span class="s2">"site_id"</span><span class="p">,</span> <span class="s2">"class_id"</span><span class="p">]))</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">complete</span> <span class="o">!=</span> <span class="n">total</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sites are empty or lack required properties"</span><span class="p">)</span>
+
+    <span class="n">train_ids</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">train_sites</span><span class="o">.</span><span class="n">aggregate_array</span><span class="p">(</span><span class="s2">"site_id"</span><span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+    <span class="n">test_ids</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">test_sites</span><span class="o">.</span><span class="n">aggregate_array</span><span class="p">(</span><span class="s2">"site_id"</span><span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">train_ids</span> <span class="o">&amp;</span> <span class="n">test_ids</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A site_id appears in both training and test partitions"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">sample_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">samples</span> <span class="o">=</span> <span class="n">predictors</span><span class="o">.</span><span class="n">sampleRegions</span><span class="p">(</span>
+            <span class="n">collection</span><span class="o">=</span><span class="n">sites</span><span class="p">,</span>
+            <span class="n">properties</span><span class="o">=</span><span class="p">[</span><span class="s2">"site_id"</span><span class="p">,</span> <span class="s2">"class_id"</span><span class="p">],</span>
+            <span class="n">projection</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span>
+            <span class="n">tileScale</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+            <span class="n">geometries</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">histogram</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">aggregate_histogram</span><span class="p">(</span><span class="s2">"class_id"</span><span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">histogram</span> <span class="ow">or</span> <span class="p">{</span><span class="nb">float</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">histogram</span><span class="p">}</span> <span class="o">!=</span> <span class="p">{</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> samples must contain exactly class IDs 0, 1, and 2"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sample counts:"</span><span class="p">,</span> <span class="n">histogram</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">samples</span>
+
+    <span class="n">training</span> <span class="o">=</span> <span class="n">sample_sites</span><span class="p">(</span><span class="n">train_sites</span><span class="p">,</span> <span class="s2">"training"</span><span class="p">)</span>
+    <span class="c1"># Sample the reserved test sites only after model selection in Section 12.7.</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sampleRegions</span></code> omits pixels with masked predictor bands. Large polygons can contribute many correlated pixels, and overlapping polygons can duplicate them. Inspect site-level representation, class balance, spatial separation, and excluded coverage rather than relying only on pixel counts.</p>
+</section>
+<section id="train-and-map">
+<h2><span class="section-number">12.5.4. </span>Train and Map<a class="headerlink" href="#train-and-map" title="Link to this heading">#</a></h2>
+<p><strong>Optional template for independent reference sites</strong></p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reference_asset"</span><span class="p">):</span>
+    <span class="n">classifier</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Classifier</span><span class="o">.</span><span class="n">smileRandomForest</span><span class="p">(</span>
+        <span class="n">numberOfTrees</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">(</span>
+        <span class="n">features</span><span class="o">=</span><span class="n">training</span><span class="p">,</span>
+        <span class="n">classProperty</span><span class="o">=</span><span class="s2">"class_id"</span><span class="p">,</span>
+        <span class="n">inputProperties</span><span class="o">=</span><span class="n">feature_names</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">classified</span> <span class="o">=</span> <span class="n">predictors</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">classifier</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"class_id"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<p>The model assigns every valid predictor pixel to one of the three classes, including surfaces absent from the legend. Inspect bare ground, snow, shadow, and mixed pixels before interpreting the map. If comparing models, use separate validation sites as in <a class="reference internal" href="GeoData_C12S07.html"><span class="doc std std-doc">Section 12.7</span></a> before evaluating the selected model on the held-out test sites in <a class="reference internal" href="GeoData_C12S06.html"><span class="doc std std-doc">Section 12.6</span></a>. Without a suitable probability design and weights, a held-out site comparison does not automatically estimate accuracy or area for the entire landscape.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_12"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="GeoData_C12S04.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">12.4. </span>Random Forest Classification</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="GeoData_C12S06.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">12.6. </span>Confusion Matrices and Accuracy</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">12.5.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-random-forest-with-public-proxy-labels">12.5.2. Example: Random Forest with Public Proxy Labels</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-plot-the-classification">12.5.2.1. Example: Plot the Classification</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-independent-reference-sites">12.5.3. Optional: Independent Reference Sites</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#train-and-map">12.5.4. Train and Map</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

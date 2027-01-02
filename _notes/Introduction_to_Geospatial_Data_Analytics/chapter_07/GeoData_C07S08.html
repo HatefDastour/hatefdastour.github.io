@@ -1,0 +1,924 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.8. Seasonal Means and the Weighting of Observations &#8212; Introduction to Geospatial Data Analytics</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=3ec82ff3" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/GeoData_C07S08';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.9. Cross-Year Seasons, Climatologies, and Anomalies" href="GeoData_C07S09.html" />
+    <link rel="prev" title="7.7. NO₂ Time Series, Maps, and Multi-Location Analysis" href="GeoData_C07S07.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Geospatial Data Analytics - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Geospatial Data Analytics - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/GeoData_C01.html">1. Foundations: Questions, Data Models, and Reference Systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S01.html">1.1. What is Geospatial Data Engineering?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S02.html">1.2. Geospatial Data Models — Vector and Raster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S03.html">1.3. Vector Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S04.html">1.4. Raster Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S05.html">1.5. Sources of Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S06.html">1.6. Creating New Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S07.html">1.7. Spatial Data Quality and Metadata</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/GeoData_C02.html">2. Foundations of Spatial Representation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S01.html">2.1. Basic Definitions and Concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S02.html">2.2. Understanding Coordinate Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S03.html">2.3. Map Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S04.html">2.4. Cylindrical Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S05.html">2.5. Conic Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S06.html">2.6. Azimuthal Projections</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/GeoData_C03.html">3. Files, Conversion, and Spatial Databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S01.html">3.1. Geospatial File Formats: Foundations and GeoJSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S02.html">3.2. The ESRI Shapefile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S03.html">3.3. GeoPackage and File Geodatabases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S04.html">3.4. KML and GML</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S05.html">3.5. OpenStreetMap Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S06.html">3.6. Choosing and Converting Between Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S07.html">3.7. Spatial Database Systems: PostGIS and SpatiaLite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S08.html">3.8. Geospatial ETL, Open Data, and Licensing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/GeoData_C04.html">4. Vector Data Operations and Spatial Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S01.html">4.1. Vector Data Types and Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S02.html">4.2. Geometric Operations and Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S03.html">4.3. Attribute and Spatial Joins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S04.html">4.4. Vector Overlay Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S05.html">4.5. Applied Spatial Analysis Workflows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S06.html">4.6. Geometry Validation and Quality Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S07.html">4.7. Vector–Raster Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S08.html">4.8. Reproducible Spatial Workflows</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/GeoData_C05.html">5. Network Analysis and Spatial Networks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S01.html">5.1. Network Fundamentals and Data Acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S02.html">5.2. Query Scope and Network Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S03.html">5.3. Network Metrics and Centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S04.html">5.4. Routing and Shortest Paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S05.html">5.5. Accessibility and Service Areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S06.html">5.6. Urban Comparison and Network Outputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/GeoData_C06.html">6. Introduction to Remote Sensing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S01.html">6.1. What is Remote Sensing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S02.html">6.2. Radiometric Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S03.html">6.3. Spatial Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S04.html">6.4. Spectral Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S05.html">6.5. Temporal Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S06.html">6.6. Understanding Remote Sensing Images</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="GeoData_C07.html">7. Remote Sensing and Air Quality Analysis</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S01.html">7.1. Atmospheric Measurements and Air Quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S02.html">7.2. Atmospheric Datasets and the Python Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S03.html">7.3. Units, Scale Factors, and PM2.5 Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S04.html">7.4. Temporal Aggregation and Observation Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S05.html">7.5. PM2.5 Time Series and Spatial Comparisons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S06.html">7.6. Sentinel-5P and Tropospheric NO₂ Columns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S07.html">7.7. NO₂ Time Series, Maps, and Multi-Location Analysis</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.8. Seasonal Means and the Weighting of Observations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S09.html">7.9. Cross-Year Seasons, Climatologies, and Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S10.html">7.10. Validation, Uncertainty, and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_08/GeoData_C08.html">8. Spectral Indices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S01.html">8.1. Spectral Signatures and Band Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S02.html">8.2. Preparing Imagery for Index Calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S03.html">8.3. Designing and Interpreting Spectral Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S04.html">8.4. Vegetation Indices I: NDVI and GNDVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S05.html">8.5. Vegetation Indices II: SAVI and EVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S06.html">8.6. Moisture Indices: NDMI and LSWI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S07.html">8.7. Open-Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S08.html">8.8. Extended Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S09.html">8.9. Snow and Ice Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S10.html">8.10. Thresholds, Classification, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S11.html">8.11. Applied Workflow: Seasonal Indices near Calgary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S12.html">8.12. From Index Maps to Meaningful Change</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_09/GeoData_C09.html">9. Climate, Surface Temperature, and Drought</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S01.html">9.1. Climate Variables and Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S02.html">9.2. Air Temperature and Climate Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S03.html">9.3. Precipitation: Totals and Temporal Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S04.html">9.4. Wind Components and Wind Speed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S05.html">9.5. Satellite Land Surface Temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S06.html">9.6. Urban Heat Islands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S07.html">9.7. Vegetation, Surface Temperature, and Agricultural Stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S08.html">9.8. Drought Indices and Time Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S09.html">9.9. Applied Drought Monitoring with gridMET</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S10.html">9.10. Integrated Monitoring and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_10/GeoData_C10.html">10. Wildfire Monitoring and Burned-Area Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S01.html">10.1. Wildfire Observations and Study Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S02.html">10.2. NBR, dNBR, and Relative Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S03.html">10.3. Preparing Landsat and Sentinel-2 Imagery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S04.html">10.4. Applied Landsat Burn-Change Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S05.html">10.5. Sentinel-2 Burn-Change Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S06.html">10.6. Vegetation Change and Recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S07.html">10.7. Moisture and Water in Fire Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S08.html">10.8. Specialized Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S09.html">10.9. Multi-Index Fire Assessment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S10.html">10.10. Optical Time Series and Apparent Fire Progression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S11.html">10.11. Active-Fire Detections and Persistence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S12.html">10.12. Validation, Uncertainty, and Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_11/GeoData_C11.html">11. Elevation and Terrain Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S01.html">11.1. Elevation Models and Vertical Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S02.html">11.2. Elevation Sources and Grid Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S03.html">11.3. Slope and Aspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S04.html">11.4. Hillshade and Terrain Illumination</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S05.html">11.5. Applied Terrain Derivatives with Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S06.html">11.6. Terrain Roughness and Local Relief</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S07.html">11.7. Drainage Direction and Contributing Area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S08.html">11.8. Topographic Wetness Index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S09.html">11.9. Topographic Position at Multiple Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S10.html">11.10. Landform Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S11.html">11.11. Applying Terrain Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S12.html">11.12. Validation and Terrain-Analysis Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_12/GeoData_C12.html">12. Machine Learning for Land-Cover Classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S01.html">12.1. Classification Questions and Class Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S02.html">12.2. Imagery and Predictor Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S03.html">12.3. Reference Labels and Spatial Separation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S04.html">12.4. Random Forest Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S05.html">12.5. Applied Random Forest Land-Cover Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S06.html">12.6. Confusion Matrices and Accuracy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S07.html">12.7. Comparing Random Forest, CART, and SVM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S08.html">12.8. Clustering and Unsupervised Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S09.html">12.9. Clustering in Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S10.html">12.10. Model Interpretation, Area, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S11.html">12.11. Comparing Classified Maps Through Time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S12.html">12.12. Validation and Classification Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../Study_Guide.html">13. Study Guide and Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">14. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Seasonal Means and the Weighting of Observations</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.8.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-pooled-mean">7.8.2. The Pooled Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-equal-month-mean">7.8.3. The Equal-Month Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-synthetic-illustration">7.8.4. A Synthetic Illustration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calendar-day-weighting">7.8.5. Calendar-Day Weighting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verifying-the-identity-with-no2">7.8.6. Verifying the Identity with NO₂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-regional-means-need-pixel-wise-counts">7.8.7. Why Regional Means Need Pixel-Wise Counts</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-reconstruct-the-pooled-mean-at-each-pixel">7.8.7.1. Example: Reconstruct the Pooled Mean at Each Pixel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-identity-with-the-july-extract">7.8.8. Check the Identity with the July Extract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.8.9. Key Ideas</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="seasonal-means-and-the-weighting-of-observations">
+<span id="ch07-weighting"></span><h1><span class="section-number">7.8. </span>Seasonal Means and the Weighting of Observations<a class="headerlink" href="#seasonal-means-and-the-weighting-of-observations" title="Link to this heading">#</a></h1>
+<p>Two correct programs can report different seasonal means because they estimate different quantities. The distinction becomes clear when the role of weighting is written explicitly.</p>
+<section id="learning-objectives">
+<h2><span class="section-number">7.8.1. </span>Learning Objectives<a class="headerlink" href="#learning-objectives" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Derive the relationship between pooled and staged means.</p></li>
+<li><p>Distinguish observation, month, and calendar-day weights.</p></li>
+<li><p>Verify the pooled-mean identity numerically.</p></li>
+<li><p>Explain why a single regional count cannot generally reproduce a pixel-wise temporal mean.</p></li>
+</ol>
+</section>
+<section id="the-pooled-mean">
+<h2><span class="section-number">7.8.2. </span>The Pooled Mean<a class="headerlink" href="#the-pooled-mean" title="Link to this heading">#</a></h2>
+<p>Let month <span class="math notranslate nohighlight">\(m\)</span> contain <span class="math notranslate nohighlight">\(n_m\)</span> valid observations with monthly mean <span class="math notranslate nohighlight">\(\bar{x}_m\)</span>. Pooling all valid observations gives</p>
+<div class="amsmath math notranslate nohighlight" id="equation-ab53b934-431f-4d52-ac98-be143025b546">
+<span class="eqno">(7.8)<a class="headerlink" href="#equation-ab53b934-431f-4d52-ac98-be143025b546" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\bar{x}_{\mathrm{pooled}}
+=\frac{\sum_m n_m\bar{x}_m}{\sum_m n_m}.
+\end{equation}\]</div>
+<p>This follows directly because the sum within month <span class="math notranslate nohighlight">\(m\)</span> is <span class="math notranslate nohighlight">\(n_m\bar{x}_m\)</span>. It is an identity when the same observations, masks, and spatial sampling are used.</p>
+</section>
+<section id="the-equal-month-mean">
+<h2><span class="section-number">7.8.3. </span>The Equal-Month Mean<a class="headerlink" href="#the-equal-month-mean" title="Link to this heading">#</a></h2>
+<p>A staged calculation first computes each monthly mean, then averages those means:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-ed0a77d8-c802-45ff-815d-50eeddec4ec0">
+<span class="eqno">(7.9)<a class="headerlink" href="#equation-ed0a77d8-c802-45ff-815d-50eeddec4ec0" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\bar{x}_{\mathrm{month}}=\frac{1}{M}\sum_{m=1}^{M}\bar{x}_m.
+\end{equation}\]</div>
+<p>Each month receives equal weight, regardless of how many observations support it. The difference is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-acf6856f-cc6a-427d-a471-00e6c7f21c0a">
+<span class="eqno">(7.10)<a class="headerlink" href="#equation-acf6856f-cc6a-427d-a471-00e6c7f21c0a" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\bar{x}_{\mathrm{pooled}}-\bar{x}_{\mathrm{month}}
+=\sum_m\left(\frac{n_m}{\sum_k n_k}-\frac{1}{M}\right)\bar{x}_m.
+\end{equation}\]</div>
+<p>Equal counts are sufficient for equality, but they are not necessary. Equal monthly means also give equality, and unequal weights can occasionally cancel. Therefore “the two means agree only when the counts are equal” is too strong.</p>
+</section>
+<section id="a-synthetic-illustration">
+<h2><span class="section-number">7.8.4. </span>A Synthetic Illustration<a class="headerlink" href="#a-synthetic-illustration" title="Link to this heading">#</a></h2>
+<p>Consider monthly means of 10, 20, and 30, based on 5, 10, and 30 observations. The equal-month mean is 20, while the pooled mean is approximately 25.56. The most frequently observed month dominates the pooled estimate.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">means</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">])</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="n">days</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">31</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">29</span><span class="p">])</span>
+<span class="n">pooled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">means</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">counts</span><span class="p">)</span>
+<span class="n">equal_month</span> <span class="o">=</span> <span class="n">means</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">day_weighted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">means</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">means</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">pooled</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'estimator'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'Equal month'</span><span class="p">,</span> <span class="s1">'Pooled observations'</span><span class="p">,</span> <span class="s1">'Calendar-day weighted'</span><span class="p">],</span>
+    <span class="s1">'synthetic_value'</span><span class="p">:</span> <span class="p">[</span><span class="n">equal_month</span><span class="p">,</span> <span class="n">pooled</span><span class="p">,</span> <span class="n">day_weighted</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="n">Path</span><span class="p">(</span><span class="s1">'results'</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">summary</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'results/synthetic_weighting.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimator</th>
+      <th>synthetic_value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Equal month</td>
+      <td>20.000000</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Pooled observations</td>
+      <td>25.555556</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Calendar-day weighted</td>
+      <td>19.780220</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The repeated values create a deliberately simple synthetic dataset. They demonstrate the algebra, not real atmospheric variability or a distributional assumption.</p>
+<figure class="align-center" id="ch07-synthetic-8">
+<a class="reference internal image-reference" href="../_images/synthetic_weighting.png"><img alt="The pooled mean exceeds the equal-month mean when high values have more observations." src="../_images/synthetic_weighting.png" style="width: 650px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.22 </span><span class="caption-text">Synthetic comparison of equal-month, observation-weighted, and calendar-day-weighted summaries. All values are illustrative.</span><a class="headerlink" href="#ch07-synthetic-8" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>In <a class="reference internal" href="#ch07-synthetic-8"><span class="std std-numref">Fig. 7.22</span></a>, the pooled estimate (25.56) lies 5.56 above the equal-month estimate (20.0). The difference formula reproduces this: the weights <span class="math notranslate nohighlight">\(n_m/\sum_k n_k - 1/M\)</span> are about −0.222, −0.111, and +0.333, and <span class="math notranslate nohighlight">\(-0.222\times10-0.111\times20+0.333\times30\approx5.56\)</span>. The calendar-day estimate (19.78) is slightly below the equal-month one because the month with the highest value, 29 days against 31, has the fewest days.</p>
+</section>
+<section id="calendar-day-weighting">
+<h2><span class="section-number">7.8.5. </span>Calendar-Day Weighting<a class="headerlink" href="#calendar-day-weighting" title="Link to this heading">#</a></h2>
+<p>A day-weighted monthly summary uses</p>
+<div class="amsmath math notranslate nohighlight" id="equation-e23dbb86-c7d1-4bc3-bb8a-17f12cde06a1">
+<span class="eqno">(7.11)<a class="headerlink" href="#equation-e23dbb86-c7d1-4bc3-bb8a-17f12cde06a1" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\bar{x}_{\mathrm{day}}=\frac{\sum_m d_m\bar{x}_m}{\sum_m d_m},
+\end{equation}\]</div>
+<p>where <span class="math notranslate nohighlight">\(d_m\)</span> is the number of calendar days. This estimates an average day only if each monthly mean adequately estimates that month’s daily average. Weighting a clear-sky satellite monthly mean by the number of calendar days does not reconstruct unobserved cloudy days or the unobserved diurnal cycle; how many valid observations a location has can itself vary strongly with the season <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id260" title="Philipp Schneider, Paul D. Hamer, Arve Kylling, Shobitha Shetty, and Kerstin Stebel. Spatiotemporal Patterns in Data Availability of the Sentinel-5P NO2 Product over Urban Areas in Norway. Remote Sensing, 13(11):2095, 2021. URL: https://doi.org/10.3390/rs13112095, doi:10.3390/rs13112095.">Schneider <em>et al.</em>, 2021</a>]</span>.</p>
+<div class="full-width docutils">
+<div class="pst-scrollable-table-container"><table class="table" id="ch07-tbl-estimators">
+<caption><span class="caption-number">Table 7.13 </span><span class="caption-text">How the choice of estimator changes the weight given to each observation</span><a class="headerlink" href="#ch07-tbl-estimators" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Estimator</p></th>
+<th class="head"><p>Unit receiving equal weight</p></th>
+<th class="head"><p>Interpretation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pooled orbit mean</p></td>
+<td><p>Valid orbit retrieval</p></td>
+<td><p>Average of available retrieval estimates</p></td>
+</tr>
+<tr class="row-odd"><td><p>Equal-day mean</p></td>
+<td><p>Observed daily mean</p></td>
+<td><p>Average across days with usable satellite data</p></td>
+</tr>
+<tr class="row-even"><td><p>Equal-month mean</p></td>
+<td><p>Monthly mean</p></td>
+<td><p>Typical month among the included months</p></td>
+</tr>
+<tr class="row-odd"><td><p>Calendar-day weighted monthly mean</p></td>
+<td><p>Calendar day, through monthly estimates</p></td>
+<td><p>Approximation requiring representative monthly means</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>No weighting choice automatically turns a satellite column into surface exposure or a regulatory statistic. <a class="reference internal" href="GeoData_C07S04.html#ch07-tbl-weighting"><span class="std std-numref">Table 7.9</span></a> in Section <a class="reference internal" href="GeoData_C07S04.html"><span class="doc std std-doc">7.4</span></a> gives a second worked example, and Section <a class="reference internal" href="GeoData_C07S09.html"><span class="doc std std-doc">7.9</span></a> applies these weights to seasons that cross a year boundary.</p>
+</section>
+<section id="verifying-the-identity-with-no2">
+<h2><span class="section-number">7.8.6. </span>Verifying the Identity with NO₂<a class="headerlink" href="#verifying-the-identity-with-no2" title="Link to this heading">#</a></h2>
+<p>The following example compares a contiguous winter with its three component months at one Cape Girardeau point. The same source projection and scale are used for every extraction.</p>
+<p>The block below continues the session of the synthetic example above (it reuses <code class="docutils literal notranslate"><span class="pre">np</span></code>), and its helper functions come from the chapter’s companion module <code class="docutils literal notranslate"><span class="pre">aq_utils</span></code>.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">initialize</span><span class="p">,</span> <span class="n">ensure_nonempty</span><span class="p">,</span> <span class="n">load_no2</span><span class="p">,</span> <span class="n">NO2_BAND</span><span class="p">,</span>
+    <span class="n">month_windows</span><span class="p">,</span> <span class="n">point_table</span><span class="p">,</span> <span class="n">to_frame</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">initialize</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="n">my_project_id</span><span class="p">)</span>
+<span class="n">site</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'Cape_Girardeau'</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">89.52</span><span class="p">,</span> <span class="mf">37.31</span><span class="p">)}</span>
+<span class="n">roi</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Point</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="s1">'Cape_Girardeau'</span><span class="p">]))</span>
+<span class="n">no2</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">load_no2</span><span class="p">(</span><span class="s1">'2023-12-01'</span><span class="p">,</span> <span class="s1">'2024-03-01'</span><span class="p">,</span> <span class="n">roi</span><span class="p">))</span>
+<span class="n">scale</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">no2</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">()</span>
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span>
+    <span class="n">no2</span><span class="p">,</span> <span class="n">NO2_BAND</span><span class="p">,</span> <span class="n">month_windows</span><span class="p">(</span><span class="s1">'2023-12-01'</span><span class="p">,</span> <span class="s1">'2024-03-01'</span><span class="p">),</span> <span class="n">site</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span>
+<span class="p">))</span>
+<span class="n">direct</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span>
+    <span class="n">no2</span><span class="p">,</span> <span class="n">NO2_BAND</span><span class="p">,</span> <span class="p">[(</span><span class="s1">'Winter 2023–24'</span><span class="p">,</span> <span class="s1">'2023-12-01'</span><span class="p">,</span> <span class="s1">'2024-03-01'</span><span class="p">)],</span> <span class="n">site</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span>
+<span class="p">))</span>
+<span class="n">valid</span> <span class="o">=</span> <span class="n">monthly</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">monthly</span><span class="p">[</span><span class="s1">'n_valid'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">monthly</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'A month lacks a valid mean; do not silently call this a complete winter.'</span><span class="p">)</span>
+<span class="n">weighted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">valid</span><span class="p">[</span><span class="s1">'value'</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="n">valid</span><span class="p">[</span><span class="s1">'n_valid'</span><span class="p">])</span>
+<span class="n">pooled_live</span> <span class="o">=</span> <span class="n">direct</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'value'</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">weighted</span><span class="p">,</span> <span class="n">pooled_live</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span>
+    <span class="s1">'equal_month'</span><span class="p">:</span> <span class="n">valid</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+    <span class="s1">'pooled'</span><span class="p">:</span> <span class="n">pooled_live</span><span class="p">,</span>
+    <span class="s1">'observation_weighted'</span><span class="p">:</span> <span class="n">weighted</span><span class="p">,</span>
+    <span class="s1">'day_weighted'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">valid</span><span class="p">[</span><span class="s1">'value'</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="n">valid</span><span class="p">[</span><span class="s1">'calendar_days'</span><span class="p">]),</span>
+    <span class="s1">'pooled_minus_weighted'</span><span class="p">:</span> <span class="n">pooled_live</span> <span class="o">-</span> <span class="n">weighted</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="n">monthly</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'results/winter_monthly_no2_weighting.csv'</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'equal_month': np.float64(4.832477792684836e-05), 'pooled': np.float64(4.8323893511426887e-05), 'observation_weighted': np.float64(4.832389351142691e-05), 'day_weighted': np.float64(4.825210287790797e-05), 'pooled_minus_weighted': np.float64(-2.0328790734103208e-20)}
+</pre></div>
+</div>
+</div>
+</div>
+<p>At Cape Girardeau the equal-month and pooled estimates are close, at 4.83248 and 4.83239 × 10⁻⁵ mol/m², respectively. The count-weighted calculation reproduces the pooled estimate to numerical precision.</p>
+<p>A failed identity check suggests mismatched windows, counts, masks, or spatial sampling. It should prompt a diagnostic rather than be dismissed as an ordinary scientific disagreement.</p>
+</section>
+<section id="why-regional-means-need-pixel-wise-counts">
+<h2><span class="section-number">7.8.7. </span>Why Regional Means Need Pixel-Wise Counts<a class="headerlink" href="#why-regional-means-need-pixel-wise-counts" title="Link to this heading">#</a></h2>
+<p>At pixel <span class="math notranslate nohighlight">\(p\)</span>, the exact relationship is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-d3810188-52bc-4f47-8d52-ce7f033c9fd3">
+<span class="eqno">(7.12)<a class="headerlink" href="#equation-d3810188-52bc-4f47-8d52-ce7f033c9fd3" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\bar{x}_{\mathrm{pooled}}(p)
+=\frac{\sum_m n_m(p)\bar{x}_m(p)}{\sum_m n_m(p)}.
+\end{equation}\]</div>
+<p>The weights vary spatially because cloud and quality masks vary spatially. Averaging monthly images over a region and weighting those regional means by one regional count generally loses that information, an instance of the change-of-support problem <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id266" title="Carol A Gotway and Linda J Young. Combining Incompatible Spatial Data. Journal of the American Statistical Association, 97(458):632–648, 2002. URL: https://doi.org/10.1198/016214502760047140, doi:10.1198/016214502760047140.">Gotway and Young, 2002</a>]</span>. If the desired estimator is an area mean of pixel-wise pooled means, first reconstruct the pooled mean at each pixel, then apply the area statistic.</p>
+<p>A different target—the mean of all pixel-observation pairs—also weights pixels according to observation availability. It is not the same as an equal-area average of pixel-wise temporal means. Name the desired estimator before choosing the reduction order.</p>
+<section id="example-reconstruct-the-pooled-mean-at-each-pixel">
+<h3><span class="section-number">7.8.7.1. </span>Example: Reconstruct the Pooled Mean at Each Pixel<a class="headerlink" href="#example-reconstruct-the-pooled-mean-at-each-pixel" title="Link to this heading">#</a></h3>
+<p>Continue after the point example above. This version loads the same winter for a rectangle around Cape Girardeau, reconstructs the pooled mean from pixel-specific monthly counts, and checks it against the directly pooled image. The regional comparison below uses an area-weighted mean on the common footprint where all three monthly means exist.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">composites</span>
+
+<span class="n">region</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">([</span><span class="o">-</span><span class="mf">90.3</span><span class="p">,</span> <span class="mf">36.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">88.8</span><span class="p">,</span> <span class="mf">37.9</span><span class="p">])</span>
+<span class="n">winter</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">load_no2</span><span class="p">(</span><span class="s1">'2023-12-01'</span><span class="p">,</span> <span class="s1">'2024-03-01'</span><span class="p">,</span> <span class="n">region</span><span class="p">))</span>
+<span class="n">projection</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">winter</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>
+<span class="n">monthly_images</span> <span class="o">=</span> <span class="n">composites</span><span class="p">(</span>
+    <span class="n">winter</span><span class="p">,</span> <span class="n">NO2_BAND</span><span class="p">,</span> <span class="n">month_windows</span><span class="p">(</span><span class="s1">'2023-12-01'</span><span class="p">,</span> <span class="s1">'2024-03-01'</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">monthly_contribution</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">NO2_BAND</span><span class="p">)</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'n_valid'</span><span class="p">)</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">mean</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">count</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'contribution'</span><span class="p">)</span>
+
+<span class="n">counts</span> <span class="o">=</span> <span class="n">monthly_images</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'n_valid'</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">image</span><span class="p">:</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image</span><span class="p">)</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">weighted</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">monthly_images</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">monthly_contribution</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'weighted'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">pooled</span> <span class="o">=</span> <span class="n">winter</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'pooled'</span><span class="p">)</span>
+<span class="n">direct_counts</span> <span class="o">=</span> <span class="n">winter</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="n">pooled</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">weighted</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'mean_difference'</span><span class="p">)</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span>
+    <span class="n">direct_counts</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'count_difference'</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">region</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span>
+    <span class="n">scale</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span> <span class="n">maxPixels</span><span class="o">=</span><span class="mi">100000000</span><span class="p">,</span> <span class="n">tileScale</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">checks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'mean_difference'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">checks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'count_difference'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'No valid winter pixels are available for the identity check'</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">checks</span><span class="p">[</span><span class="s1">'mean_difference'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">1e-10</span> <span class="ow">or</span> <span class="n">checks</span><span class="p">[</span><span class="s1">'count_difference'</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Pixel-wise pooled-mean identity failed: </span><span class="si">{</span><span class="n">checks</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="n">monthly_means</span> <span class="o">=</span> <span class="n">monthly_images</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">NO2_BAND</span><span class="p">)</span>
+<span class="n">equal_month</span> <span class="o">=</span> <span class="n">monthly_means</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">monthly_means</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">area</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="o">.</span><span class="n">pixelArea</span><span class="p">()</span><span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">equal_month</span><span class="o">.</span><span class="n">mask</span><span class="p">())</span><span class="o">.</span><span class="n">updateMask</span><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">mask</span><span class="p">())</span>
+<span class="n">area_sums</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">area</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'area_m2'</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">equal_month</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'equal_sum'</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">pooled</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'pooled_sum'</span><span class="p">))</span>
+<span class="p">)</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">region</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span>
+    <span class="n">scale</span><span class="o">=</span><span class="n">projection</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span> <span class="n">maxPixels</span><span class="o">=</span><span class="mi">100000000</span><span class="p">,</span> <span class="n">tileScale</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">area_sums</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'area_m2'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'area_m2'</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span>
+        <span class="nb">any</span><span class="p">(</span><span class="n">area_sums</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'equal_sum'</span><span class="p">,</span> <span class="s1">'pooled_sum'</span><span class="p">])):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'No common area with three valid monthly means'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Maximum pixel-wise differences:'</span><span class="p">,</span> <span class="n">checks</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Common area (km²):'</span><span class="p">,</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'area_m2'</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Area-weighted equal-month mean (mol/m²):'</span><span class="p">,</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'equal_sum'</span><span class="p">]</span> <span class="o">/</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'area_m2'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Area-weighted pooled mean (mol/m²):'</span><span class="p">,</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'pooled_sum'</span><span class="p">]</span> <span class="o">/</span> <span class="n">area_sums</span><span class="p">[</span><span class="s1">'area_m2'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Maximum pixel-wise differences: {'count_difference': 0, 'mean_difference': 3.3881317890172014e-20}
+Common area (km²): 16224.900478125
+Area-weighted equal-month mean (mol/m²): 3.637424839168366e-05
+Area-weighted pooled mean (mol/m²): 3.6778498437078164e-05
+</pre></div>
+</div>
+</div>
+</div>
+<p>Across the common area of about 16,225 km², the maximum count difference is zero. The largest discrepancy between the pooled and reconstructed pixel means is about 3.4 × 10⁻²⁰ mol/m², consistent with floating-point rounding.</p>
+<p>Filling missing monthly means with zero is safe here only inside the numerator after multiplying by zero valid observations; pixels with no observations are masked again. The two regional summaries use the same common area but different temporal weights. Neither corrects clear-sky selection or converts the column to surface exposure.</p>
+</section>
+</section>
+<section id="check-the-identity-with-the-july-extract">
+<h2><span class="section-number">7.8.8. </span>Check the Identity with the July Extract<a class="headerlink" href="#check-the-identity-with-the-july-extract" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="GeoData_C07S07.html"><span class="doc std std-doc">Section 7.7</span></a> gave one vote to each usable day. Now give one vote to each valid orbit image. Keep each point’s original dates so the only change is weighting. Can you reproduce the direct monthly Earth Engine means from the daily CSV?</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">july</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/missouri_no2_july2024.csv"</span><span class="p">)</span>
+<span class="n">valid_days</span> <span class="o">=</span> <span class="n">july</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">july</span><span class="p">[</span><span class="s2">"n_valid"</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">valid_days</span><span class="p">[</span><span class="s2">"mol_m2"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">site</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">valid_days</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"site"</span><span class="p">):</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"mol_m2"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1e6</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"n_valid"</span><span class="p">]</span>
+    <span class="n">pooled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span><span class="si">}</span><span class="s2"> days, </span><span class="si">{</span><span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> images, "</span>
+          <span class="sa">f</span><span class="s2">"daily mean </span><span class="si">{</span><span class="n">columns</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, pooled </span><span class="si">{</span><span class="n">pooled</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> µmol/m²"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Columbia: 17 days, 23 images, daily mean 20.20, pooled 20.89 µmol/m²
+Kansas_City: 22 days, 28 images, daily mean 41.26, pooled 41.31 µmol/m²
+St_Louis: 14 days, 17 images, daily mean 38.16, pooled 37.23 µmol/m²
+</pre></div>
+</div>
+</div>
+</div>
+<p>At Columbia, six of 17 usable days contribute two images each. The pooled mean of 23 retrievals is <strong>20.89 µmol/m²</strong>, compared with 20.20 µmol/m² when each day has equal weight. At St. Louis the pooled mean is lower than the equal-day mean. The direction depends on which days have more observations.</p>
+<p>The <a class="reference download internal" download="" href="../_downloads/53335971343686249b89c09bed08bd0f/sampling_examples.py"><code class="xref download docutils literal notranslate"><span class="pre">extraction</span> <span class="pre">script</span></code></a> checks each pooled result against an independent reduction of the same month in Earth Engine. This is an arithmetic consistency check. It cannot establish whether the retrievals are accurate.</p>
+</section>
+<section id="key-ideas">
+<h2><span class="section-number">7.8.9. </span>Key Ideas<a class="headerlink" href="#key-ideas" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Averages of averages require explicit weights.</p></li>
+<li><p>Image collection size is not the correct local weight when pixels are masked.</p></li>
+<li><p>Equal-month and pooled means can agree even with unequal counts.</p></li>
+<li><p>Calendar weighting does not correct missing-data bias.</p></li>
+<li><p>Regional aggregation introduces an additional weighting dimension.</p></li>
+<li><p>Check the pooled-mean identity numerically; a failure points to mismatched windows, masks, or sampling.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="GeoData_C07S07.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.7. </span>NO₂ Time Series, Maps, and Multi-Location Analysis</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="GeoData_C07S09.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.9. </span>Cross-Year Seasons, Climatologies, and Anomalies</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.8.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-pooled-mean">7.8.2. The Pooled Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-equal-month-mean">7.8.3. The Equal-Month Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-synthetic-illustration">7.8.4. A Synthetic Illustration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calendar-day-weighting">7.8.5. Calendar-Day Weighting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verifying-the-identity-with-no2">7.8.6. Verifying the Identity with NO₂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-regional-means-need-pixel-wise-counts">7.8.7. Why Regional Means Need Pixel-Wise Counts</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-reconstruct-the-pooled-mean-at-each-pixel">7.8.7.1. Example: Reconstruct the Pooled Mean at Each Pixel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-identity-with-the-july-extract">7.8.8. Check the Identity with the July Extract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.8.9. Key Ideas</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

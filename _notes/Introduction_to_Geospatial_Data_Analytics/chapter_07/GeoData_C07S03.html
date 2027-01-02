@@ -1,0 +1,888 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7.3. Units, Scale Factors, and PM2.5 Reconstruction &#8212; Introduction to Geospatial Data Analytics</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=3ec82ff3" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_07/GeoData_C07S03';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.4. Temporal Aggregation and Observation Coverage" href="GeoData_C07S04.html" />
+    <link rel="prev" title="7.2. Atmospheric Datasets and the Python Workflow" href="GeoData_C07S02.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Geospatial Data Analytics - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Geospatial Data Analytics - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/GeoData_C01.html">1. Foundations: Questions, Data Models, and Reference Systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S01.html">1.1. What is Geospatial Data Engineering?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S02.html">1.2. Geospatial Data Models — Vector and Raster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S03.html">1.3. Vector Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S04.html">1.4. Raster Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S05.html">1.5. Sources of Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S06.html">1.6. Creating New Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S07.html">1.7. Spatial Data Quality and Metadata</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/GeoData_C02.html">2. Foundations of Spatial Representation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S01.html">2.1. Basic Definitions and Concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S02.html">2.2. Understanding Coordinate Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S03.html">2.3. Map Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S04.html">2.4. Cylindrical Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S05.html">2.5. Conic Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S06.html">2.6. Azimuthal Projections</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/GeoData_C03.html">3. Files, Conversion, and Spatial Databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S01.html">3.1. Geospatial File Formats: Foundations and GeoJSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S02.html">3.2. The ESRI Shapefile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S03.html">3.3. GeoPackage and File Geodatabases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S04.html">3.4. KML and GML</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S05.html">3.5. OpenStreetMap Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S06.html">3.6. Choosing and Converting Between Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S07.html">3.7. Spatial Database Systems: PostGIS and SpatiaLite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S08.html">3.8. Geospatial ETL, Open Data, and Licensing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/GeoData_C04.html">4. Vector Data Operations and Spatial Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S01.html">4.1. Vector Data Types and Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S02.html">4.2. Geometric Operations and Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S03.html">4.3. Attribute and Spatial Joins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S04.html">4.4. Vector Overlay Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S05.html">4.5. Applied Spatial Analysis Workflows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S06.html">4.6. Geometry Validation and Quality Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S07.html">4.7. Vector–Raster Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S08.html">4.8. Reproducible Spatial Workflows</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/GeoData_C05.html">5. Network Analysis and Spatial Networks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S01.html">5.1. Network Fundamentals and Data Acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S02.html">5.2. Query Scope and Network Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S03.html">5.3. Network Metrics and Centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S04.html">5.4. Routing and Shortest Paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S05.html">5.5. Accessibility and Service Areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S06.html">5.6. Urban Comparison and Network Outputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/GeoData_C06.html">6. Introduction to Remote Sensing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S01.html">6.1. What is Remote Sensing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S02.html">6.2. Radiometric Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S03.html">6.3. Spatial Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S04.html">6.4. Spectral Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S05.html">6.5. Temporal Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S06.html">6.6. Understanding Remote Sensing Images</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="GeoData_C07.html">7. Remote Sensing and Air Quality Analysis</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S01.html">7.1. Atmospheric Measurements and Air Quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S02.html">7.2. Atmospheric Datasets and the Python Workflow</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">7.3. Units, Scale Factors, and PM2.5 Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S04.html">7.4. Temporal Aggregation and Observation Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S05.html">7.5. PM2.5 Time Series and Spatial Comparisons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S06.html">7.6. Sentinel-5P and Tropospheric NO₂ Columns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S07.html">7.7. NO₂ Time Series, Maps, and Multi-Location Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S08.html">7.8. Seasonal Means and the Weighting of Observations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S09.html">7.9. Cross-Year Seasons, Climatologies, and Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C07S10.html">7.10. Validation, Uncertainty, and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_08/GeoData_C08.html">8. Spectral Indices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S01.html">8.1. Spectral Signatures and Band Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S02.html">8.2. Preparing Imagery for Index Calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S03.html">8.3. Designing and Interpreting Spectral Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S04.html">8.4. Vegetation Indices I: NDVI and GNDVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S05.html">8.5. Vegetation Indices II: SAVI and EVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S06.html">8.6. Moisture Indices: NDMI and LSWI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S07.html">8.7. Open-Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S08.html">8.8. Extended Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S09.html">8.9. Snow and Ice Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S10.html">8.10. Thresholds, Classification, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S11.html">8.11. Applied Workflow: Seasonal Indices near Calgary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_08/GeoData_C08S12.html">8.12. From Index Maps to Meaningful Change</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_09/GeoData_C09.html">9. Climate, Surface Temperature, and Drought</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S01.html">9.1. Climate Variables and Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S02.html">9.2. Air Temperature and Climate Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S03.html">9.3. Precipitation: Totals and Temporal Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S04.html">9.4. Wind Components and Wind Speed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S05.html">9.5. Satellite Land Surface Temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S06.html">9.6. Urban Heat Islands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S07.html">9.7. Vegetation, Surface Temperature, and Agricultural Stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S08.html">9.8. Drought Indices and Time Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S09.html">9.9. Applied Drought Monitoring with gridMET</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S10.html">9.10. Integrated Monitoring and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_10/GeoData_C10.html">10. Wildfire Monitoring and Burned-Area Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S01.html">10.1. Wildfire Observations and Study Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S02.html">10.2. NBR, dNBR, and Relative Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S03.html">10.3. Preparing Landsat and Sentinel-2 Imagery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S04.html">10.4. Applied Landsat Burn-Change Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S05.html">10.5. Sentinel-2 Burn-Change Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S06.html">10.6. Vegetation Change and Recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S07.html">10.7. Moisture and Water in Fire Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S08.html">10.8. Specialized Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S09.html">10.9. Multi-Index Fire Assessment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S10.html">10.10. Optical Time Series and Apparent Fire Progression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S11.html">10.11. Active-Fire Detections and Persistence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S12.html">10.12. Validation, Uncertainty, and Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_11/GeoData_C11.html">11. Elevation and Terrain Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S01.html">11.1. Elevation Models and Vertical Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S02.html">11.2. Elevation Sources and Grid Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S03.html">11.3. Slope and Aspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S04.html">11.4. Hillshade and Terrain Illumination</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S05.html">11.5. Applied Terrain Derivatives with Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S06.html">11.6. Terrain Roughness and Local Relief</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S07.html">11.7. Drainage Direction and Contributing Area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S08.html">11.8. Topographic Wetness Index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S09.html">11.9. Topographic Position at Multiple Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S10.html">11.10. Landform Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S11.html">11.11. Applying Terrain Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S12.html">11.12. Validation and Terrain-Analysis Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_12/GeoData_C12.html">12. Machine Learning for Land-Cover Classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S01.html">12.1. Classification Questions and Class Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S02.html">12.2. Imagery and Predictor Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S03.html">12.3. Reference Labels and Spatial Separation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S04.html">12.4. Random Forest Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S05.html">12.5. Applied Random Forest Land-Cover Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S06.html">12.6. Confusion Matrices and Accuracy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S07.html">12.7. Comparing Random Forest, CART, and SVM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S08.html">12.8. Clustering and Unsupervised Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S09.html">12.9. Clustering in Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S10.html">12.10. Model Interpretation, Area, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S11.html">12.11. Comparing Classified Maps Through Time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S12.html">12.12. Validation and Classification Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../Study_Guide.html">13. Study Guide and Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">14. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Units, Scale Factors, and PM2.5 Reconstruction</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.3.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-different-transformations">7.3.2. Three Different Transformations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reconstructing-an-explicit-pm2-5-approximation">7.3.3. Reconstructing an Explicit PM2.5 Approximation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#can-two-mixtures-give-the-same-total">7.3.3.1. Can Two Mixtures Give the Same Total?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#auditing-the-components">7.3.4. Auditing the Components</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-sensitivity-to-the-organic-carbon-factor">7.3.4.1. Example: Sensitivity to the Organic-Carbon Factor</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-ghap-scale-factor-question">7.3.5. The GHAP Scale-Factor Question</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-scaling-can-move-across-a-mean">7.3.6. Why Scaling Can Move Across a Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.3.7. Key Ideas</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="units-scale-factors-and-pm2-5-reconstruction">
+<span id="ch07-units"></span><h1><span class="section-number">7.3. </span>Units, Scale Factors, and PM2.5 Reconstruction<a class="headerlink" href="#units-scale-factors-and-pm2-5-reconstruction" title="Link to this heading">#</a></h1>
+<p>Unit errors can survive every computational step in an analysis. A chart may be smooth, seasonal, and internally consistent while its values are wrong by a factor of ten or a billion. Unit handling must therefore be explicit and independently checked.</p>
+<section id="learning-objectives">
+<h2><span class="section-number">7.3.1. </span>Learning Objectives<a class="headerlink" href="#learning-objectives" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Distinguish a storage scale factor from a physical unit conversion.</p></li>
+<li><p>Reconstruct a clearly specified MERRA-2 PM2.5 estimate.</p></li>
+<li><p>Investigate an uncertain scale factor without treating plausibility as proof.</p></li>
+<li><p>Explain when conversion and averaging commute.</p></li>
+</ol>
+</section>
+<section id="three-different-transformations">
+<h2><span class="section-number">7.3.2. </span>Three Different Transformations<a class="headerlink" href="#three-different-transformations" title="Link to this heading">#</a></h2>
+<p>A packed storage value may require a scale and an offset, as in the netCDF and CF conventions for packed data <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id175" title="Brian Eaton, Jonathan Gregory, Bob Drach, Karl Taylor, Steve Hankin, and others. Netcdf climate and forecast (cf) metadata conventions. 2026. Version 1.14-draft, accessed 2026-11-01. URL: https://cfconventions.org/cf-conventions/cf-conventions.html#packed-data.">Eaton <em>et al.</em>, 2026</a>]</span>:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-d689ad4c-268d-45e2-b8a8-92305cc9bf6d">
+<span class="eqno">(7.2)<a class="headerlink" href="#equation-d689ad4c-268d-45e2-b8a8-92305cc9bf6d" title="Permalink to this equation">#</a></span>\[\begin{equation}
+x_{\mathrm{physical}}=s\,x_{\mathrm{stored}}+b.
+\end{equation}\]</div>
+<p>In those conventions, missing-value flags refer to the stored values, so validity is checked before the transformation is applied <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id175" title="Brian Eaton, Jonathan Gregory, Bob Drach, Karl Taylor, Steve Hankin, and others. Netcdf climate and forecast (cf) metadata conventions. 2026. Version 1.14-draft, accessed 2026-11-01. URL: https://cfconventions.org/cf-conventions/cf-conventions.html#packed-data.">Eaton <em>et al.</em>, 2026</a>]</span>.</p>
+<p>A physical unit conversion expresses the same quantity in different units. For mass concentration,</p>
+<div class="amsmath math notranslate nohighlight" id="equation-e1e4e00d-7b62-470b-93ce-0c53bedf0d6b">
+<span class="eqno">(7.3)<a class="headerlink" href="#equation-e1e4e00d-7b62-470b-93ce-0c53bedf0d6b" title="Permalink to this equation">#</a></span>\[\begin{equation}
+1\ \mathrm{kg\,m^{-3}}=10^9\ \mathrm{\mu g\,m^{-3}}.
+\end{equation}\]</div>
+<p>A chemical reconstruction, by contrast, combines component fields under assumptions about aerosol composition. It changes the derived variable, not simply the notation used to express a stored number.</p>
+<p>These operations should be recorded separately. A variable named <code class="docutils literal notranslate"><span class="pre">factor</span></code> should not silently combine an ingestion correction, a unit conversion, and a chemical assumption.</p>
+</section>
+<section id="reconstructing-an-explicit-pm2-5-approximation">
+<h2><span class="section-number">7.3.3. </span>Reconstructing an Explicit PM2.5 Approximation<a class="headerlink" href="#reconstructing-an-explicit-pm2-5-approximation" title="Link to this heading">#</a></h2>
+<p>The MERRA-2 collection includes surface mass concentrations of dust, sea salt, organic carbon, black carbon, and sulfate, in kilograms per cubic metre <span class="bibtex-citation" id="id3">[<a class="reference internal" href="../References.html#id247" title="Global Modeling and Assimilation Office and Steven Pawson. MERRA-2 tavg1_2d_aer_nx: 2d,1-Hourly,Time-averaged,Single-Level,Assimilation,Aerosol Diagnostics V5.12.4. 2015. doi:10.5067/KLICLTZ8EM9D.">Global Modeling and Assimilation Office and Pawson, 2015</a>]</span>.</p>
+<p>The illustrative reconstruction used here is</p>
+<div class="amsmath math notranslate nohighlight" id="equation-d15ed1f5-fab5-47fa-9fe6-1a335376ecce">
+<span class="eqno">(7.4)<a class="headerlink" href="#equation-d15ed1f5-fab5-47fa-9fe6-1a335376ecce" title="Permalink to this equation">#</a></span>\[\begin{equation}
+C_{\mathrm{PM2.5}} = 10^9\left(D_{2.5}+S_{2.5}+f_{\mathrm{OC}}\,OC+BC+1.375\,SO_4\right).
+\end{equation}\]</div>
+<div class="pst-scrollable-table-container"><table class="table" id="ch07-tbl-pm25-bands">
+<caption><span class="caption-number">Table 7.6 </span><span class="caption-text">MERRA-2 surface mass concentration bands used to estimate PM2.5</span><a class="headerlink" href="#ch07-tbl-pm25-bands" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Symbol</p></th>
+<th class="head"><p>Band</p></th>
+<th class="head"><p>Interpretation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(D_{2.5}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DUSMASS25</span></code></p></td>
+<td><p>Fine dust surface mass concentration</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_{2.5}\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SSSMASS25</span></code></p></td>
+<td><p>Fine sea-salt surface mass concentration</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(OC\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OCSMASS</span></code></p></td>
+<td><p>Organic carbon surface mass concentration</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(BC\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BCSMASS</span></code></p></td>
+<td><p>Black carbon surface mass concentration</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(SO_4\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SO4SMASS</span></code></p></td>
+<td><p>Sulfate surface mass concentration</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The factor 1.375 approximates the molar-mass ratio of ammonium sulfate to sulfate, <span class="math notranslate nohighlight">\(132.14/96.06\)</span>. It represents an assumed chemical form, not a correction to the stored sulfate band’s units. The example sets <span class="math notranslate nohighlight">\(f_{\mathrm{OC}}=1\)</span>, so organic carbon is used as supplied. Other reconstruction conventions may use an organic-matter multiplier. Report the choice rather than labeling every variant as one universal formula. Published reconstructions use organic-matter multipliers of roughly 1.4 to 1.8 <span class="bibtex-citation" id="id4">[<a class="reference internal" href="../References.html#id176" title="V. Buchard, A.M. Da Silva, C.A. Randles, P. Colarco, R. Ferrare, J. Hair, C. Hostetler, J. Tackett, and D. Winker. Evaluation of the surface PM2.5 in Version 1 of the NASA MERRA Aerosol Reanalysis over the United States. Atmospheric Environment, 125:100–111, January 2016. doi:10.1016/j.atmosenv.2015.11.004.">Buchard <em>et al.</em>, 2016</a>, <a class="reference internal" href="../References.html#id177" title="Allison Collow, Virginie Buchard, Mian Chin, Peter Colarco, Anton Darmenov, and Arlindo da Silva. Supplemental documentation for geos aerosol products. Technical Report 22, NASA Goddard Space Flight Center, Global Modeling and Assimilation Office, October 2023. URL: https://gmao.gsfc.nasa.gov/pubs/docs/Collow1489.pdf.">Collow <em>et al.</em>, 2023</a>]</span>, so the organic term with a multiplier of 1.4 would be 40% larger than with the factor of 1 used here.</p>
+<p>This component sum does not explicitly include nitrate or resolve all aerosol chemistry. It is a defined approximation, not a complete reconstruction of every constituent measured by a PM2.5 monitor. Changing a coefficient changes the definition of the derived estimate.</p>
+<p>The helper functions in the blocks below come from the chapter’s companion module <code class="docutils literal notranslate"><span class="pre">aq_utils</span></code>. The blocks share one session, so later blocks reuse names defined earlier.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize</span><span class="p">,</span> <span class="n">load_merra</span><span class="p">,</span> <span class="n">reconstruct_pm25</span><span class="p">,</span> <span class="n">ensure_nonempty</span>
+
+<span class="n">initialize</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="n">my_project_id</span><span class="p">)</span>
+<span class="n">components</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">load_merra</span><span class="p">(</span><span class="s1">'2020-07-01'</span><span class="p">,</span> <span class="s1">'2020-08-01'</span><span class="p">))</span>
+<span class="n">hourly_pm</span> <span class="o">=</span> <span class="n">components</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">image</span><span class="p">:</span> <span class="n">reconstruct_pm25</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">organic_factor</span><span class="o">=</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">components</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'DUSMASS25'</span><span class="p">)</span>
+<span class="n">point</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Point</span><span class="p">([</span><span class="o">-</span><span class="mf">93.29</span><span class="p">,</span> <span class="mf">37.21</span><span class="p">])</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">hourly_pm</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">first</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">point</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span>
+    <span class="n">maxPixels</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'July modeled PM2.5 approximation, micrograms/m3:'</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>July modeled PM2.5 approximation, micrograms/m3: {'PM25': 14.107258584045503}
+</pre></div>
+</div>
+</div>
+</div>
+<p>At the Springfield point, the July 2020 mean was <strong>14.11 µg/m³</strong> with an organic-carbon factor of 1.0. Keep that value as a baseline while changing one assumption at a time.</p>
+<p>The time property is copied after arithmetic inside <code class="docutils literal notranslate"><span class="pre">reconstruct_pm25</span></code>. Without it, later date filtering or time-series plotting may fail even though the pixel values were calculated correctly. Section <a class="reference internal" href="GeoData_C07S05.html"><span class="doc std std-doc">7.5</span></a> uses the reconstructed series for time-series and spatial comparisons.</p>
+<section id="can-two-mixtures-give-the-same-total">
+<h3><span class="section-number">7.3.3.1. </span>Can Two Mixtures Give the Same Total?<a class="headerlink" href="#can-two-mixtures-give-the-same-total" title="Link to this heading">#</a></h3>
+<p>Consider two hypothetical air samples. Both contain 4 µg/m³ of sulfate, so the sulfate term contributes 1.375 × 4 = 5.5 µg/m³ to each reconstruction. With the organic-carbon factor fixed at 1, which other components can change while leaving the total unchanged?</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<span class="c1"># Rows A and B contain fine dust, sea salt, organic carbon, black carbon and sulfate.</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+<span class="n">parts</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">*=</span> <span class="mf">1.375</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">parts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mi">15</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Reconstructed totals (µg/m³):'</span><span class="p">,</span> <span class="n">parts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Reconstructed totals (µg/m³): [15. 15.]
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="ch07-fig-composition">
+<a class="reference internal image-reference" href="../_images/ch07_composition.png"><img alt="Two mixtures each total 15 micrograms per cubic metre despite different dust and carbon contributions." src="../_images/ch07_composition.png" style="width: 800px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.3 </span><span class="caption-text">Contributions to two synthetic PM2.5 reconstructions. Each segment is labeled in µg/m³ after applying the reconstruction factors.</span><a class="headerlink" href="#ch07-fig-composition" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Both bars in <a class="reference internal" href="#ch07-fig-composition"><span class="std std-numref">Fig. 7.3</span></a> end at 15 µg/m³. From A to B, fine dust falls by 5 µg/m³ while organic carbon rises by 4 and black carbon by 1. A time series of the total alone would hide that change. Keeping the components also helps explain why a different organic-carbon factor affects B more strongly.</p>
+</section>
+</section>
+<section id="auditing-the-components">
+<h2><span class="section-number">7.3.4. </span>Auditing the Components<a class="headerlink" href="#auditing-the-components" title="Link to this heading">#</a></h2>
+<p>A total conceals the source of a spike. Inspect the component means before attributing an event to smoke, dust, or another process.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">component_means</span> <span class="o">=</span> <span class="n">components</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">first</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">point</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span>
+    <span class="n">maxPixels</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Component means, micrograms/m3; sulfate not yet adjusted:'</span><span class="p">,</span> <span class="n">component_means</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Component means, micrograms/m3; sulfate not yet adjusted: {'BCSMASS': 0.2223692480152195, 'DUSMASS25': 6.439505373379006, 'OCSMASS': 2.7831690285751165, 'SO4SMASS': 2.3131381254870576, 'SSSMASS25': 1.481650135914947}
+</pre></div>
+</div>
+</div>
+</div>
+<p>Fine dust made the largest contribution at <strong>6.44 µg/m³</strong>. The reported sulfate mean of 2.31 µg/m³ is the input to the formula. Multiplying the unrounded mean by 1.375 gives a contribution of 3.18 µg/m³.</p>
+<p>These numbers still require context. A dominant dust term supports further investigation of dust influence; it does not identify an emission source or transport pathway by itself.</p>
+<section id="example-sensitivity-to-the-organic-carbon-factor">
+<h3><span class="section-number">7.3.4.1. </span>Example: Sensitivity to the Organic-Carbon Factor<a class="headerlink" href="#example-sensitivity-to-the-organic-carbon-factor" title="Link to this heading">#</a></h3>
+<p>Continue with the same July collection and Springfield point. The two reconstructions below use the same component bands, masks, and sulfate coefficient, but change the organic-carbon factor from 1.0 to 1.4.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">hourly_pm_14</span> <span class="o">=</span> <span class="n">components</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">image</span><span class="p">:</span> <span class="n">reconstruct_pm25</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">organic_factor</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">mean_10</span> <span class="o">=</span> <span class="n">hourly_pm</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'factor_1_0'</span><span class="p">)</span>
+<span class="n">mean_14</span> <span class="o">=</span> <span class="n">hourly_pm_14</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'factor_1_4'</span><span class="p">)</span>
+<span class="n">sensitivity</span> <span class="o">=</span> <span class="n">mean_10</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">mean_14</span><span class="p">)</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span>
+    <span class="n">mean_14</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">mean_10</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'difference'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">first</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">point</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">reference</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span>
+    <span class="n">maxPixels</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+<span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'factor_1_0'</span><span class="p">,</span> <span class="s1">'factor_1_4'</span><span class="p">,</span> <span class="s1">'difference'</span><span class="p">]):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'The selected point has no valid reconstructed PM2.5'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'July reconstruction sensitivity (µg/m³):'</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>July reconstruction sensitivity (µg/m³): {'difference': 1.1132676308589318, 'factor_1_0': 14.107258584045503, 'factor_1_4': 15.220526214904435}
+</pre></div>
+</div>
+</div>
+</div>
+<p>Increasing the factor from 1.0 to 1.4 raises the estimate from <strong>14.11 to 15.22 µg/m³</strong>. The extra 0.4 times the organic-carbon mean of 2.78 µg/m³ accounts for the 1.11 µg/m³ increase.</p>
+<p>The difference reflects the changed organic term for the same valid hourly inputs. It is a reconstruction sensitivity, not a validation result or evidence of a particular emission source.</p>
+</section>
+</section>
+<section id="the-ghap-scale-factor-question">
+<h2><span class="section-number">7.3.5. </span>The GHAP Scale-Factor Question<a class="headerlink" href="#the-ghap-scale-factor-question" title="Link to this heading">#</a></h2>
+<p>The community catalog documents a factor of 0.1 for GHAP PM2.5 <span class="bibtex-citation" id="id5">[<a class="reference internal" href="../References.html#id269" title="Open Earth Engine Community Catalog. Global High Air Pollutants (GHAP) PM2.5 Concentrations (2017–2022). URL: https://gee-community-catalog.org/projects/ghap.">Open Earth Engine Community Catalog, n.d.</a>]</span>. That is the documented interpretation and should be the starting point <span class="bibtex-citation" id="id6">[<a class="reference internal" href="../References.html#id248" title="Jing Wei, Zhanqing Li, Alexei Lyapustin, Jun Wang, Oleg Dubovik, Joel Schwartz, Lin Sun, Chi Li, Song Liu, and Tong Zhu. First close insight into global daily gapless 1 km PM2.5 pollution, variability, and health impact. Nature Communications, 14(1):8349, December 2023. doi:10.1038/s41467-023-43862-3.">Wei <em>et al.</em>, 2023</a>]</span>. However, a scale factor for original files does not by itself establish whether a particular hosted asset has already been decoded.</p>
+<p>Start with one daily pixel before averaging a year. The point near Springfield is at 93.29° W, 37.21° N. Filter the collection to January 1, 2020 using a UTC start and an exclusive end. Inspect the returned image ID and pixel centre. The timestamp identifies the daily image but does not establish which local hours the provider used to construct it.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">GHAP_ID</span>
+
+<span class="n">ghap</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span>
+    <span class="n">ee</span><span class="o">.</span><span class="n">ImageCollection</span><span class="p">(</span><span class="n">GHAP_ID</span><span class="p">)</span><span class="o">.</span><span class="n">filterDate</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2021-01-01'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">day</span> <span class="o">=</span> <span class="n">ghap</span><span class="o">.</span><span class="n">filterDate</span><span class="p">(</span><span class="s1">'2020-01-01'</span><span class="p">,</span> <span class="s1">'2020-01-02'</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">day</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected one daily GHAP image."</span><span class="p">)</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">first</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Asset:"</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">id</span><span class="p">()</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'b1'</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">point</span><span class="p">,</span> <span class="n">geometries</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">getInfo</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">sample</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Missing GHAP value at the audit point."</span><span class="p">)</span>
+<span class="n">value</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="s1">'properties'</span><span class="p">][</span><span class="s1">'b1'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Pixel centre:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">sample</span><span class="p">[</span><span class="s1">'geometry'</span><span class="p">][</span><span class="s1">'coordinates'</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"b1 stored: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | after multiplying by 0.1: </span><span class="si">{</span><span class="n">value</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">projection</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'b1'</span><span class="p">)</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>
+<span class="n">raw_mean</span> <span class="o">=</span> <span class="n">ghap</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s1">'b1'</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'stored'</span><span class="p">)</span>
+<span class="n">candidates</span> <span class="o">=</span> <span class="n">raw_mean</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">raw_mean</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'documented_0_1'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"2020 mean:"</span><span class="p">,</span> <span class="n">candidates</span><span class="o">.</span><span class="n">reduceRegion</span><span class="p">(</span>
+    <span class="n">reducer</span><span class="o">=</span><span class="n">ee</span><span class="o">.</span><span class="n">Reducer</span><span class="o">.</span><span class="n">first</span><span class="p">(),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">point</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span> <span class="n">maxPixels</span><span class="o">=</span><span class="mi">1000000</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">getInfo</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Asset: GHAP_PM25_D1K_20200101_V1
+Pixel centre: [-93.29, 37.21]
+b1 stored: 18.40 | after multiplying by 0.1: 1.84
+2020 mean: {'documented_0_1': 1.444082260131836, 'stored': 14.44082260131836}
+</pre></div>
+</div>
+</div>
+</div>
+<p>The Earth Engine collection <code class="docutils literal notranslate"><span class="pre">projects/sat-io/open-datasets/GHAP/GHAP_D1K_PM25</span></code> returned image <code class="docutils literal notranslate"><span class="pre">GHAP_PM25_D1K_20200101_V1</span></code>. Its floating-point band <code class="docutils literal notranslate"><span class="pre">b1</span></code> contains <strong>18.40</strong> at the requested pixel. A floating-point data type can store either encoded or decoded values.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="geo-c07-s03-ghap-audit">
+<caption><span class="caption-number">Table 7.7 </span><span class="caption-text">Two possible interpretations of the same GHAP pixel near Springfield</span><a class="headerlink" href="#geo-c07-s03-ghap-audit" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Assumption about the hosted band</p></th>
+<th class="head text-right"><p>Multiplier</p></th>
+<th class="head text-right"><p>January 1 (µg/m³)</p></th>
+<th class="head text-right"><p>2020 mean (µg/m³)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Original codes retained</p></td>
+<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>1.84</p></td>
+<td class="text-right"><p>1.44</p></td>
+</tr>
+<tr class="row-odd"><td><p>Product scale already applied</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>18.40</p></td>
+<td class="text-right"><p>14.44</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>What would settle the question?</strong> The <a class="reference external" href="https://zenodo.org/records/10800555">2020 Version 1 provider record</a> has restricted files <span class="bibtex-citation" id="id7">[<a class="reference internal" href="../References.html#id279" title="Jing Wei and Zhanqing Li. GlobalHighPM2.5 (2020), version 1. 2022. URL: https://zenodo.org/records/10800555, doi:10.5281/zenodo.10800555.">Wei and Li, 2022</a>]</span>. With access, read the same January 1 cell from that release, record its units, fill value, scale and offset, and decode it once. Check whether the reader already applies the scale. Compare that physical value with the two daily candidates, then repeat at several nonzero pixels and dates. A different release could also change the underlying estimates.</p>
+<p>Choosing the value closer to the July MERRA-2 estimate would mix an annual mean with a monthly mean and use another model as a calibration standard.</p>
+<p>This block is an audit, not a decision that one candidate is validated. In downstream GHAP examples, the conversion factor is an explicit parameter that must be supplied after the audit. Section <a class="reference internal" href="GeoData_C07S10.html"><span class="doc std std-doc">7.10</span></a> returns to the comparison with monitor data.</p>
+<div class="warning admonition">
+<p class="admonition-title">Unresolved units</p>
+<p>If ingestion-scale evidence remains unresolved, label the comparison as a sensitivity analysis. Do not publish the candidate values as verified concentrations or use them for health-threshold interpretation.</p>
+</div>
+</section>
+<section id="why-scaling-can-move-across-a-mean">
+<h2><span class="section-number">7.3.6. </span>Why Scaling Can Move Across a Mean<a class="headerlink" href="#why-scaling-can-move-across-a-mean" title="Link to this heading">#</a></h2>
+<p>For a constant multiplicative factor <span class="math notranslate nohighlight">\(a\)</span>,</p>
+<div class="amsmath math notranslate nohighlight" id="equation-7790efc3-261b-4e9a-8be9-f54260712018">
+<span class="eqno">(7.5)<a class="headerlink" href="#equation-7790efc3-261b-4e9a-8be9-f54260712018" title="Permalink to this equation">#</a></span>\[\begin{equation}
+\frac{1}{n}\sum_i a x_i = a\left(\frac{1}{n}\sum_i x_i\right).
+\end{equation}\]</div>
+<p>An affine conversion also commutes with a mean when the same observations and masks are used. This equivalence does not justify moving a fixed physical threshold unchanged across a scale transformation. To count values above a threshold expressed in micrograms per cubic metre, first establish that the values are in those units, or transform the threshold consistently.</p>
+<figure class="align-center" id="ch07-fig-threshold-count">
+<a class="reference internal image-reference" href="../_images/units_threshold_count.png"><img alt="Applying the same numeric threshold before and after unit conversion changes the count of flagged days." src="../_images/units_threshold_count.png" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7.4 </span><span class="caption-text">A year of synthetic daily PM2.5 values, stored as integers with a scale factor of 0.1, compared with a threshold of 15 µg/m³ before decoding (left) and after decoding (right).</span><a class="headerlink" href="#ch07-fig-threshold-count" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p><a class="reference internal" href="#ch07-fig-threshold-count"><span class="std std-numref">Fig. 7.4</span></a> uses a synthetic year of daily values (a log-normal sample with a fixed seed, not real data). The two histograms have the same shape, and only the axis differs. The mean of the stored values is 94.3; multiplying by 0.1 gives 9.43 µg/m³, which is also the decoded mean, so the mean commutes with the rescaling. The threshold does not: compared directly with the stored values, the 2021 WHO 24-hour guideline of 15 µg/m³ for PM2.5 <span class="bibtex-citation" id="id8">[<a class="reference internal" href="../References.html#id274" title="World Health Organization. WHO global air quality guidelines. 2021. URL: https://www.who.int/publications/i/item/9789240034228.">World Health Organization, 2021</a>]</span> is exceeded on 362 of 365 days, against 51 days after decoding.</p>
+<p>Similarly, converting moles per square metre to molecules per square centimetre is a constant rescaling; turning a column into a surface concentration is not.</p>
+</section>
+<section id="key-ideas">
+<h2><span class="section-number">7.3.7. </span>Key Ideas<a class="headerlink" href="#key-ideas" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Storage decoding, physical unit conversion, and chemical reconstruction are distinct operations.</p></li>
+<li><p>A reconstruction must state its coefficients and omissions.</p></li>
+<li><p>Plausibility checks reveal problems but cannot uniquely determine an uncertain scale factor.</p></li>
+<li><p>A silent unit error can change a threshold count even when every line of code executes successfully.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_07"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="GeoData_C07S02.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">7.2. </span>Atmospheric Datasets and the Python Workflow</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="GeoData_C07S04.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">7.4. </span>Temporal Aggregation and Observation Coverage</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">7.3.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-different-transformations">7.3.2. Three Different Transformations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reconstructing-an-explicit-pm2-5-approximation">7.3.3. Reconstructing an Explicit PM2.5 Approximation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#can-two-mixtures-give-the-same-total">7.3.3.1. Can Two Mixtures Give the Same Total?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#auditing-the-components">7.3.4. Auditing the Components</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-sensitivity-to-the-organic-carbon-factor">7.3.4.1. Example: Sensitivity to the Organic-Carbon Factor</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-ghap-scale-factor-question">7.3.5. The GHAP Scale-Factor Question</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-scaling-can-move-across-a-mean">7.3.6. Why Scaling Can Move Across a Mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#key-ideas">7.3.7. Key Ideas</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

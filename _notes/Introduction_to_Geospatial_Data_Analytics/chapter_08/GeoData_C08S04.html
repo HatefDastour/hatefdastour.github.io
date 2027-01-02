@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>8.4. Vegetation Indices I: NDVI and GNDVI &#8212; Introduction to Geospatial Data Analytics</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/myfile.css?v=3ec82ff3" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapter_08/GeoData_C08S04';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="8.5. Vegetation Indices II: SAVI and EVI" href="GeoData_C08S05.html" />
+    <link rel="prev" title="8.3. Designing and Interpreting Spectral Indices" href="GeoData_C08S03.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../Preface.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="Introduction to Geospatial Data Analytics - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Introduction to Geospatial Data Analytics - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_01/GeoData_C01.html">1. Foundations: Questions, Data Models, and Reference Systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S01.html">1.1. What is Geospatial Data Engineering?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S02.html">1.2. Geospatial Data Models — Vector and Raster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S03.html">1.3. Vector Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S04.html">1.4. Raster Data Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S05.html">1.5. Sources of Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S06.html">1.6. Creating New Geospatial Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_01/GeoData_C01S07.html">1.7. Spatial Data Quality and Metadata</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_02/GeoData_C02.html">2. Foundations of Spatial Representation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S01.html">2.1. Basic Definitions and Concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S02.html">2.2. Understanding Coordinate Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S03.html">2.3. Map Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S04.html">2.4. Cylindrical Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S05.html">2.5. Conic Projections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_02/GeoData_C02S06.html">2.6. Azimuthal Projections</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_03/GeoData_C03.html">3. Files, Conversion, and Spatial Databases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S01.html">3.1. Geospatial File Formats: Foundations and GeoJSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S02.html">3.2. The ESRI Shapefile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S03.html">3.3. GeoPackage and File Geodatabases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S04.html">3.4. KML and GML</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S05.html">3.5. OpenStreetMap Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S06.html">3.6. Choosing and Converting Between Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S07.html">3.7. Spatial Database Systems: PostGIS and SpatiaLite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_03/GeoData_C03S08.html">3.8. Geospatial ETL, Open Data, and Licensing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_04/GeoData_C04.html">4. Vector Data Operations and Spatial Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S01.html">4.1. Vector Data Types and Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S02.html">4.2. Geometric Operations and Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S03.html">4.3. Attribute and Spatial Joins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S04.html">4.4. Vector Overlay Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S05.html">4.5. Applied Spatial Analysis Workflows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S06.html">4.6. Geometry Validation and Quality Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S07.html">4.7. Vector–Raster Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_04/GeoData_C04S08.html">4.8. Reproducible Spatial Workflows</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_05/GeoData_C05.html">5. Network Analysis and Spatial Networks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S01.html">5.1. Network Fundamentals and Data Acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S02.html">5.2. Query Scope and Network Topology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S03.html">5.3. Network Metrics and Centrality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S04.html">5.4. Routing and Shortest Paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S05.html">5.5. Accessibility and Service Areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_05/GeoData_C05S06.html">5.6. Urban Comparison and Network Outputs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_06/GeoData_C06.html">6. Introduction to Remote Sensing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S01.html">6.1. What is Remote Sensing?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S02.html">6.2. Radiometric Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S03.html">6.3. Spatial Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S04.html">6.4. Spectral Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S05.html">6.5. Temporal Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_06/GeoData_C06S06.html">6.6. Understanding Remote Sensing Images</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_07/GeoData_C07.html">7. Remote Sensing and Air Quality Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S01.html">7.1. Atmospheric Measurements and Air Quality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S02.html">7.2. Atmospheric Datasets and the Python Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S03.html">7.3. Units, Scale Factors, and PM2.5 Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S04.html">7.4. Temporal Aggregation and Observation Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S05.html">7.5. PM2.5 Time Series and Spatial Comparisons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S06.html">7.6. Sentinel-5P and Tropospheric NO₂ Columns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S07.html">7.7. NO₂ Time Series, Maps, and Multi-Location Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S08.html">7.8. Seasonal Means and the Weighting of Observations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S09.html">7.9. Cross-Year Seasons, Climatologies, and Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_07/GeoData_C07S10.html">7.10. Validation, Uncertainty, and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="GeoData_C08.html">8. Spectral Indices</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S01.html">8.1. Spectral Signatures and Band Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S02.html">8.2. Preparing Imagery for Index Calculation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S03.html">8.3. Designing and Interpreting Spectral Indices</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">8.4. Vegetation Indices I: NDVI and GNDVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S05.html">8.5. Vegetation Indices II: SAVI and EVI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S06.html">8.6. Moisture Indices: NDMI and LSWI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S07.html">8.7. Open-Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S08.html">8.8. Extended Water Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S09.html">8.9. Snow and Ice Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S10.html">8.10. Thresholds, Classification, and Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S11.html">8.11. Applied Workflow: Seasonal Indices near Calgary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeoData_C08S12.html">8.12. From Index Maps to Meaningful Change</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_09/GeoData_C09.html">9. Climate, Surface Temperature, and Drought</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S01.html">9.1. Climate Variables and Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S02.html">9.2. Air Temperature and Climate Anomalies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S03.html">9.3. Precipitation: Totals and Temporal Coverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S04.html">9.4. Wind Components and Wind Speed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S05.html">9.5. Satellite Land Surface Temperature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S06.html">9.6. Urban Heat Islands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S07.html">9.7. Vegetation, Surface Temperature, and Agricultural Stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S08.html">9.8. Drought Indices and Time Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S09.html">9.9. Applied Drought Monitoring with gridMET</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_09/GeoData_C09S10.html">9.10. Integrated Monitoring and Scientific Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_10/GeoData_C10.html">10. Wildfire Monitoring and Burned-Area Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S01.html">10.1. Wildfire Observations and Study Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S02.html">10.2. NBR, dNBR, and Relative Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S03.html">10.3. Preparing Landsat and Sentinel-2 Imagery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S04.html">10.4. Applied Landsat Burn-Change Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S05.html">10.5. Sentinel-2 Burn-Change Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S06.html">10.6. Vegetation Change and Recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S07.html">10.7. Moisture and Water in Fire Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S08.html">10.8. Specialized Burn Indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S09.html">10.9. Multi-Index Fire Assessment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S10.html">10.10. Optical Time Series and Apparent Fire Progression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S11.html">10.11. Active-Fire Detections and Persistence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_10/GeoData_C10S12.html">10.12. Validation, Uncertainty, and Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_11/GeoData_C11.html">11. Elevation and Terrain Analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S01.html">11.1. Elevation Models and Vertical Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S02.html">11.2. Elevation Sources and Grid Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S03.html">11.3. Slope and Aspect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S04.html">11.4. Hillshade and Terrain Illumination</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S05.html">11.5. Applied Terrain Derivatives with Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S06.html">11.6. Terrain Roughness and Local Relief</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S07.html">11.7. Drainage Direction and Contributing Area</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S08.html">11.8. Topographic Wetness Index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S09.html">11.9. Topographic Position at Multiple Scales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S10.html">11.10. Landform Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S11.html">11.11. Applying Terrain Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_11/GeoData_C11S12.html">11.12. Validation and Terrain-Analysis Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter_12/GeoData_C12.html">12. Machine Learning for Land-Cover Classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S01.html">12.1. Classification Questions and Class Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S02.html">12.2. Imagery and Predictor Preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S03.html">12.3. Reference Labels and Spatial Separation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S04.html">12.4. Random Forest Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S05.html">12.5. Applied Random Forest Land-Cover Mapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S06.html">12.6. Confusion Matrices and Accuracy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S07.html">12.7. Comparing Random Forest, CART, and SVM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S08.html">12.8. Clustering and Unsupervised Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S09.html">12.9. Clustering in Earth Engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S10.html">12.10. Model Interpretation, Area, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S11.html">12.11. Comparing Classified Maps Through Time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_12/GeoData_C12S12.html">12.12. Validation and Classification Reporting</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../Study_Guide.html">13. Study Guide and Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../References.html">14. References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Vegetation Indices I: NDVI and GNDVI</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">8.4.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalized-difference-vegetation-index">8.4.2. Normalized Difference Vegetation Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#green-normalized-difference-vegetation-index">8.4.3. Green Normalized Difference Vegetation Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-compare-ndvi-and-gndvi">8.4.4. Example: Compare NDVI and GNDVI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-maps-and-time-series">8.4.5. Interpreting Maps and Time Series</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-ndvi-through-one-summer">8.4.5.1. Example: NDVI Through One Summer</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#do-the-two-points-have-the-same-observation-dates">8.4.6. Do the Two Points Have the Same Observation Dates?</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="vegetation-indices-i-ndvi-and-gndvi">
+<span id="ch08-vegetation-ndvi"></span><h1><span class="section-number">8.4. </span>Vegetation Indices I: NDVI and GNDVI<a class="headerlink" href="#vegetation-indices-i-ndvi-and-gndvi" title="Link to this heading">#</a></h1>
+<section id="learning-objectives">
+<h2><span class="section-number">8.4.1. </span>Learning Objectives<a class="headerlink" href="#learning-objectives" title="Link to this heading">#</a></h2>
+<p>After studying this section, you should be able to:</p>
+<ol class="arabic simple">
+<li><p>Calculate NDVI and GNDVI from reflectance bands.</p></li>
+<li><p>Explain why green vegetation often has high NIR and lower red reflectance.</p></li>
+<li><p>Describe sources of variation that prevent a universal interpretation of index values.</p></li>
+</ol>
+</section>
+<section id="normalized-difference-vegetation-index">
+<h2><span class="section-number">8.4.2. </span>Normalized Difference Vegetation Index<a class="headerlink" href="#normalized-difference-vegetation-index" title="Link to this heading">#</a></h2>
+<p>The normalized difference vegetation index (NDVI) contrasts NIR and red reflectance:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-f99ef3b6-5b71-405e-b7fd-cb9953a8208f">
+<span class="eqno">(8.5)<a class="headerlink" href="#equation-f99ef3b6-5b71-405e-b7fd-cb9953a8208f" title="Permalink to this equation">#</a></span>\[\begin{equation}
+NDVI=\frac{NIR-Red}{NIR+Red}
+\end{equation}\]</div>
+<p>Healthy green leaves absorb much of the red light and reflect strongly in NIR, so a vegetated pixel often has a positive NDVI. The index was popularized in early satellite vegetation monitoring <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../References.html#id178" title="Jr. Rouse, J. W., R. H. Haas, J. A. Schell, and D. W. Deering. Monitoring vegetation systems in the Great Plains with ERTS. In Third Earth Resources Technology Satellite-1 Symposium, Volume 1, Section A. 1974. URL: https://ntrs.nasa.gov/citations/19740022614.">Rouse <em>et al.</em>, 1974</a>]</span>. For Landsat 8/9, use <code class="docutils literal notranslate"><span class="pre">SR_B5</span></code> for NIR and <code class="docutils literal notranslate"><span class="pre">SR_B4</span></code> for red; for Sentinel-2, a common choice is B8 and B4. The band choice and reflectance product should be recorded.</p>
+<p>NDVI is a spectral contrast, not a direct measure of biomass, plant health, or species. Soil brightness, canopy cover, leaf area, phenology, atmospheric correction, topography, and mixed pixels can all affect its value. At high canopy density, NDVI can become less sensitive to additional vegetation because red reflectance is already low. The same threshold should not be assumed to transfer across dates, sensors, biomes, and preprocessing methods.</p>
+<p>For example, a pixel with <span class="math notranslate nohighlight">\(NIR=0.40\)</span> and <span class="math notranslate nohighlight">\(Red=0.10\)</span> has NDVI <span class="math notranslate nohighlight">\(0.60\)</span>. If a later, comparable observation has <span class="math notranslate nohighlight">\(NIR=0.30\)</span> and <span class="math notranslate nohighlight">\(Red=0.15\)</span>, NDVI is approximately <span class="math notranslate nohighlight">\(0.33\)</span>, a decrease of <span class="math notranslate nohighlight">\(0.27\)</span>. This is evidence of a changed spectral contrast, not proof of drought: harvest, seasonal senescence, fire, or residual cloud and shadow could also contribute.</p>
+</section>
+<section id="green-normalized-difference-vegetation-index">
+<h2><span class="section-number">8.4.3. </span>Green Normalized Difference Vegetation Index<a class="headerlink" href="#green-normalized-difference-vegetation-index" title="Link to this heading">#</a></h2>
+<p>The green normalized difference vegetation index (GNDVI) replaces red with green:</p>
+<div class="amsmath math notranslate nohighlight" id="equation-0ded2715-1d76-4973-bfbb-87f89976562e">
+<span class="eqno">(8.6)<a class="headerlink" href="#equation-0ded2715-1d76-4973-bfbb-87f89976562e" title="Permalink to this equation">#</a></span>\[\begin{equation}
+GNDVI=\frac{NIR-Green}{NIR+Green}
+\end{equation}\]</div>
+<p>GNDVI has been used to examine vegetation properties related to green reflectance and chlorophyll-sensitive contrasts <span class="bibtex-citation" id="id2">[<a class="reference internal" href="../References.html#id179" title="Anatoly A. Gitelson, Yoram J. Kaufman, and Mark N. Merzlyak. Use of a green channel in remote sensing of global vegetation from EOS-MODIS. Remote Sensing of Environment, 58(3):289–298, 1996. doi:10.1016/S0034-4257(96)00072-7.">Gitelson <em>et al.</em>, 1996</a>]</span>. It is not a direct chlorophyll measurement, and its behavior depends on canopy structure, illumination, background, and sensor bands. Compare it with NDVI using the same pixels, dates, masks, and reflectance scaling rather than assuming one index is universally better.</p>
+<p>If the first example also has green reflectance of 0.08, GNDVI is <span class="math notranslate nohighlight">\((0.40-0.08)/(0.40+0.08)\approx0.67\)</span>. Its difference from NDVI follows from using a different visible band; the two values should not be interpreted on a shared universal health scale.</p>
+</section>
+<section id="example-compare-ndvi-and-gndvi">
+<h2><span class="section-number">8.4.4. </span>Example: Compare NDVI and GNDVI<a class="headerlink" href="#example-compare-ndvi-and-gndvi" title="Link to this heading">#</a></h2>
+<p>Using the preparation method from <a class="reference internal" href="GeoData_C08S02.html"><span class="doc std std-doc">Section 8.2</span></a>, calculate both indices from the same summer composite. The display is sampled at 60 m; it does not create new spatial detail.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_08.pyfiles.spectral_setup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize</span><span class="p">,</span> <span class="n">calgary_region</span><span class="p">,</span> <span class="n">summer_sentinel</span>
+
+<span class="n">initialize</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="n">my_project_id</span><span class="p">)</span>
+<span class="n">s2_roi</span> <span class="o">=</span> <span class="n">calgary_region</span><span class="p">()</span>
+<span class="n">clear_images</span> <span class="o">=</span> <span class="n">summer_sentinel</span><span class="p">()</span>
+<span class="n">s2_summer</span> <span class="o">=</span> <span class="n">clear_images</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">s2_roi</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_08.pyfiles.spectral_figures</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_bands</span><span class="p">,</span> <span class="n">normalized_difference</span>
+
+<span class="n">reflectance</span> <span class="o">=</span> <span class="n">s2_summer</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="s2">"B3"</span><span class="p">,</span> <span class="s2">"B4"</span><span class="p">,</span> <span class="s2">"B8"</span><span class="p">])</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mf">0.0001</span><span class="p">)</span>
+<span class="n">nir</span> <span class="o">=</span> <span class="n">reflectance</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"B8"</span><span class="p">)</span>
+<span class="n">ndvi</span> <span class="o">=</span> <span class="n">normalized_difference</span><span class="p">(</span><span class="n">nir</span><span class="p">,</span> <span class="n">reflectance</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"B4"</span><span class="p">),</span> <span class="s2">"NDVI"</span><span class="p">)</span>
+<span class="n">gndvi</span> <span class="o">=</span> <span class="n">normalized_difference</span><span class="p">(</span><span class="n">nir</span><span class="p">,</span> <span class="n">reflectance</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"B3"</span><span class="p">),</span> <span class="s2">"GNDVI"</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">fetch_bands</span><span class="p">(</span><span class="n">ndvi</span><span class="o">.</span><span class="n">addBands</span><span class="p">(</span><span class="n">gndvi</span><span class="p">),</span> <span class="p">[</span><span class="s2">"NDVI"</span><span class="p">,</span> <span class="s2">"GNDVI"</span><span class="p">],</span> <span class="n">s2_roi</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+
+<span class="n">paired</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"NDVI"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"GNDVI"</span><span class="p">])</span>
+<span class="n">difference</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"NDVI"</span><span class="p">][</span><span class="n">paired</span><span class="p">]</span> <span class="o">-</span> <span class="n">data</span><span class="p">[</span><span class="s2">"GNDVI"</span><span class="p">][</span><span class="n">paired</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Median NDVI minus GNDVI: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NDVI exceeds GNDVI at </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">difference</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of paired pixels"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Median NDVI minus GNDVI: -0.006
+NDVI exceeds GNDVI at 45.7% of paired pixels
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="fig-ch08-ndvi-gndvi">
+<a class="reference internal image-reference" href="../_images/GeoData_C08S04_ndvi_gndvi.png"><img alt="NDVI and GNDVI maps show how replacing red with green changes vegetation contrast." src="../_images/GeoData_C08S04_ndvi_gndvi.png" style="width: 750px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 8.5 </span><span class="caption-text">NDVI and GNDVI from the same Sentinel-2 summer composite near Calgary. The color scale shows spectral contrast, not a universal vegetation-health score.</span><a class="headerlink" href="#fig-ch08-ndvi-gndvi" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="interpreting-maps-and-time-series">
+<h2><span class="section-number">8.4.5. </span>Interpreting Maps and Time Series<a class="headerlink" href="#interpreting-maps-and-time-series" title="Link to this heading">#</a></h2>
+<p>For the 60 m sample in <a class="reference internal" href="#fig-ch08-ndvi-gndvi"><span class="std std-numref">Fig. 8.5</span></a>, the median pixel difference (NDVI minus GNDVI) was −0.006. NDVI was higher at <strong>45.7%</strong> of pixels with both values. The small median hides differences in both directions. With positive NIR and positive denominators, which visible band must be brighter for NDVI to exceed GNDVI?</p>
+<p>Before comparing NDVI or GNDVI across time:</p>
+<ol class="arabic simple">
+<li><p>Use comparable seasons and account for phenological timing.</p></li>
+<li><p>Check that the input bands, processing level, and scale factors are consistent.</p></li>
+<li><p>Inspect masks, valid-observation counts, and unusual values.</p></li>
+<li><p>Interpret changes alongside land cover, weather, and acquisition conditions.</p></li>
+</ol>
+<section id="example-ndvi-through-one-summer">
+<h3><span class="section-number">8.4.5.1. </span>Example: NDVI Through One Summer<a class="headerlink" href="#example-ndvi-through-one-summer" title="Link to this heading">#</a></h3>
+<p>The map above hides the timing of individual observations. Using the preparation method from <a class="reference internal" href="GeoData_C08S02.html"><span class="doc std std-doc">Section 8.2</span></a>, this example calculates scene-level NDVI at one Calgary-area point, then summarizes available image records in consecutive seven-day windows. It uses the point-table and date-window patterns introduced in <a class="reference internal" href="../chapter_07/GeoData_C07.html"><span class="doc std std-doc">Chapter 7</span></a>. Empty windows remain gaps; image-record counts are not necessarily counts of distinct acquisition dates.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ee</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_07.pyfiles.aq_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_nonempty</span><span class="p">,</span> <span class="n">point_table</span><span class="p">,</span> <span class="n">to_frame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chapter_08.pyfiles.spectral_figures</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalized_difference</span>
+
+<span class="n">point</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Point</span><span class="p">([</span><span class="o">-</span><span class="mf">114.15</span><span class="p">,</span> <span class="mf">51.05</span><span class="p">])</span>
+<span class="n">point_images</span> <span class="o">=</span> <span class="n">ensure_nonempty</span><span class="p">(</span><span class="n">clear_images</span><span class="o">.</span><span class="n">filterBounds</span><span class="p">(</span><span class="n">point</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">point_scene_ndvi</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+    <span class="n">reflectance</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="s2">"B8"</span><span class="p">,</span> <span class="s2">"B4"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"nir"</span><span class="p">,</span> <span class="s2">"red"</span><span class="p">])</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mf">0.0001</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">normalized_difference</span><span class="p">(</span>
+        <span class="n">reflectance</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"nir"</span><span class="p">),</span> <span class="n">reflectance</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"red"</span><span class="p">),</span> <span class="s2">"NDVI"</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">copyProperties</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">[</span><span class="s2">"system:time_start"</span><span class="p">])</span>
+
+<span class="n">ndvi_images</span> <span class="o">=</span> <span class="n">point_images</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">point_scene_ndvi</span><span class="p">)</span>
+<span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2023-06-01"</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2023-09-01"</span><span class="p">)</span>
+<span class="n">edges</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"7D"</span><span class="p">)</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">([</span><span class="n">end</span><span class="p">]))</span>
+<span class="n">windows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">left</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">),</span> <span class="n">left</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">),</span> <span class="n">right</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">edges</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">edges</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+<span class="p">]</span>
+<span class="n">projection</span> <span class="o">=</span> <span class="n">ee</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">point_images</span><span class="o">.</span><span class="n">first</span><span class="p">())</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"B8"</span><span class="p">)</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>
+<span class="n">series</span> <span class="o">=</span> <span class="n">to_frame</span><span class="p">(</span><span class="n">point_table</span><span class="p">(</span>
+    <span class="n">ndvi_images</span><span class="p">,</span> <span class="s2">"NDVI"</span><span class="p">,</span> <span class="n">windows</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Calgary point"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">114.15</span><span class="p">,</span> <span class="mf">51.05</span><span class="p">)},</span>
+    <span class="n">projection</span><span class="o">.</span><span class="n">nominalScale</span><span class="p">(),</span> <span class="n">crs</span><span class="o">=</span><span class="n">projection</span><span class="p">,</span>
+<span class="p">))</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">)</span> <span class="ow">or</span> <span class="n">series</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No usable NDVI observations in the requested windows"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">series</span><span class="p">[[</span><span class="s2">"period"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span> <span class="s2">"n_images"</span><span class="p">,</span> <span class="s2">"n_valid"</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>period</th>
+      <th>value</th>
+      <th>n_images</th>
+      <th>n_valid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2023-06-01</td>
+      <td>0.534036</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2023-06-08</td>
+      <td>NaN</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2023-06-15</td>
+      <td>NaN</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2023-06-22</td>
+      <td>NaN</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2023-06-29</td>
+      <td>0.577982</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>2023-07-06</td>
+      <td>0.668041</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>2023-07-13</td>
+      <td>0.529798</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>2023-07-20</td>
+      <td>0.660237</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>2023-07-27</td>
+      <td>0.686108</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>2023-08-03</td>
+      <td>0.504243</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>2023-08-10</td>
+      <td>0.458462</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>2023-08-17</td>
+      <td>NaN</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>2023-08-24</td>
+      <td>0.471313</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>2023-08-31</td>
+      <td>NaN</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<figure class="align-center" id="fig-ch08-ndvi-time-series">
+<a class="reference internal image-reference" href="../_images/GeoData_C08S04_ndvi_time_series.png"><img alt="Several weekly windows have no usable NDVI and the final window spans one day." src="../_images/GeoData_C08S04_ndvi_time_series.png" style="width: 750px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 8.6 </span><span class="caption-text">Mean scene-level NDVI and valid image-record counts for consecutive seven-day windows at one Calgary-area point. Missing windows are gaps; the final window ends on September 1.</span><a class="headerlink" href="#fig-ch08-ndvi-time-series" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Two different gaps appear in the data behind <a class="reference internal" href="#fig-ch08-ndvi-time-series"><span class="std std-numref">Fig. 8.6</span></a>. The window beginning June 15 contains two image records, but neither has a valid NDVI at the point. The last window covers only August 31 and contains no image records. Both means are missing. The distinction between <code class="docutils literal notranslate"><span class="pre">n_images</span></code> and <code class="docutils literal notranslate"><span class="pre">n_valid</span></code> tells us why.</p>
+<p>These are means of available scene indices, not an all-weather or daily vegetation record. A point samples a grid cell rather than a whole field, and variations can reflect masks, observation timing, land management, or changing surface conditions.</p>
+</section>
+</section>
+<section id="do-the-two-points-have-the-same-observation-dates">
+<h2><span class="section-number">8.4.6. </span>Do the Two Points Have the Same Observation Dates?<a class="headerlink" href="#do-the-two-points-have-the-same-observation-dates" title="Link to this heading">#</a></h2>
+<p>On June 17 the eastern point has an NDVI of about 0.32. Can we subtract it from the western point’s June 5 value to measure a spatial difference? The twelve days between observations give vegetation time to change. The same sampling question arose in <a class="reference internal" href="../chapter_07/GeoData_C07.html"><span class="doc std std-doc">Chapter 7</span></a>.</p>
+<p>Use the <a class="reference download internal" download="" href="../_downloads/efa1fe822773f56fbcfdc55828f94c6d/calgary_ndvi.csv"><code class="xref download docutils literal notranslate"><span class="pre">Calgary</span> <span class="pre">point</span> <span class="pre">observations</span></code></a> to try two comparisons. The western point is the one in <a class="reference internal" href="#fig-ch08-ndvi-time-series"><span class="std std-numref">Fig. 8.6</span></a>. The eastern point lies at the same latitude, at 113.95° W. Each row represents a Sentinel-2 image covering one point. The red and near-infrared columns contain scaled reflectance after the masks in <a class="reference internal" href="GeoData_C08S02.html"><span class="doc std std-doc">Section 8.2</span></a>. Blank cells indicate missing measurements.</p>
+<p>First give each usable UTC date equal weight at each point. Then restrict both means to dates with valid NDVI at <strong>both</strong> points. Before reading the result, predict which comparison will use more observations.</p>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">chapter</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">chapter</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"chapter_08"</span><span class="p">:</span>
+    <span class="n">chapter</span> <span class="o">=</span> <span class="n">chapter</span> <span class="o">/</span> <span class="s2">"chapter_08"</span>
+<span class="n">samples</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">chapter</span> <span class="o">/</span> <span class="s2">"data/calgary_ndvi.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"nir"</span><span class="p">]</span> <span class="o">+</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"red"</span><span class="p">]</span>
+<span class="n">samples</span><span class="p">[</span><span class="s2">"ndvi"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">samples</span><span class="p">[</span><span class="s2">"nir"</span><span class="p">]</span> <span class="o">-</span> <span class="n">samples</span><span class="p">[</span><span class="s2">"red"</span><span class="p">])</span> <span class="o">/</span> <span class="n">total</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">total</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">daily</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])[</span><span class="s2">"ndvi"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>
+<span class="n">paired</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"West"</span><span class="p">,</span> <span class="s2">"East"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Usable dates per point"</span><span class="p">,</span> <span class="n">daily</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Shared dates"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paired</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Difference of available means"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">West</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">daily</span><span class="o">.</span><span class="n">East</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Mean paired difference"</span><span class="p">,</span> <span class="nb">round</span><span class="p">((</span><span class="n">paired</span><span class="o">.</span><span class="n">West</span> <span class="o">-</span> <span class="n">paired</span><span class="o">.</span><span class="n">East</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Usable dates per point {'East': 23, 'West': 9}
+Shared dates 8
+Difference of available means 0.225
+Mean paired difference 0.212
+</pre></div>
+</div>
+</div>
+</div>
+<figure class="align-center" id="fig-ch08-paired-dates">
+<a class="reference internal image-reference" href="../_images/GeoData_C08S04_paired_dates.png"><img alt="Vertical lines join the two Calgary points on eight shared dates. Other dates have one marker." src="../_images/GeoData_C08S04_paired_dates.png" style="width: 750px;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 8.7 </span><span class="caption-text">Summer 2023 NDVI at two Calgary points. Each vertical line joins measurements on the same UTC date. Unconnected symbols contribute only to the separate site means.</span><a class="headerlink" href="#fig-ch08-paired-dates" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The western point has 9 usable dates and the eastern point has 23. Subtracting the eastern mean from the western mean gives <strong>0.225</strong>. Only eight dates have a line in <a class="reference internal" href="#fig-ch08-paired-dates"><span class="std std-numref">Fig. 8.7</span></a>. On those dates the mean west–east difference is <strong>0.212</strong> NDVI units. Matching dates narrows the gap slightly and leaves the western point higher on every shared date.</p>
+<p><strong>Check your interpretation.</strong> Which western observation drops out? On August 4 the western point has a valid value but the eastern point has none. Entering zero for the missing value would create an artificial difference of about 0.50. Even the paired estimate describes only eight dates and two pixels. It cannot establish a citywide pattern or explain the cause of the difference.</p>
+<p>A positive value alone  does not establish that a pixel is vegetation. Classification requires a decision rule and suitable validation data; see <a class="reference internal" href="GeoData_C08S10.html"><span class="doc std std-doc">Section 8.10</span></a>. SAVI and EVI introduce additional terms intended to address some limitations of simple normalized differences; they are covered in <a class="reference internal" href="GeoData_C08S05.html"><span class="doc std std-doc">Section 8.5</span></a>.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapter_08"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="GeoData_C08S03.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">8.3. </span>Designing and Interpreting Spectral Indices</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="GeoData_C08S05.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">8.5. </span>Vegetation Indices II: SAVI and EVI</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-objectives">8.4.1. Learning Objectives</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalized-difference-vegetation-index">8.4.2. Normalized Difference Vegetation Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#green-normalized-difference-vegetation-index">8.4.3. Green Normalized Difference Vegetation Index</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-compare-ndvi-and-gndvi">8.4.4. Example: Compare NDVI and GNDVI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-maps-and-time-series">8.4.5. Interpreting Maps and Time Series</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-ndvi-through-one-summer">8.4.5.1. Example: NDVI Through One Summer</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#do-the-two-points-have-the-same-observation-dates">8.4.6. Do the Two Points Have the Same Observation Dates?</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Hatef Dastour
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
