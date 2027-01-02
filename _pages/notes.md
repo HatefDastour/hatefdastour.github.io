@@ -5,7 +5,7 @@ permalink: /notes/
 author_profile: true
 ---
 
-<p style='text-align: justify;'>
+<!-- <p style='text-align: justify;'>
 <font size="+2"><b>
 <a href="https://hatefdastour.github.io/notes/Computer_Vision/" target="_blank" rel="noopener noreferrer">Computer Vision</a>
 </b></font>
@@ -13,7 +13,7 @@ author_profile: true
 This course introduces Python and OpenCV for computer vision tasks. Learn image and video manipulation, object detection, and deep learning integration. Gain practical skills for real-world applications in robotics, automation, and more.
 </p>
 
-<hr style="height:2px; visibility:hidden;" />
+<hr style="height:2px; visibility:hidden;" /> -->
 
 <p style='text-align: justify;'>
 <font size="+2"><b>
